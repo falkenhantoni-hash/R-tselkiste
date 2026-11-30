@@ -642,14 +642,30 @@ details ul{padding-left:18px;line-height:1.5}
         + '<div class="row" style="justify-content:center"><button id="vm-ki" class="primary">🤖 Gegen die KI</button></div>'
         + '<div class="row" style="justify-content:center"><button id="vm-new">🌐 Live: neuer Raum</button></div>'
         + '<div class="row" style="justify-content:center"><input id="vm-code" placeholder="Raumcode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6"><button id="vm-join">Beitreten</button></div>'
+        + '<div class="row" style="justify-content:center"><button id="vm-duel">⚔️ Duell: Code erstellen</button></div>'
+        + '<div class="row" style="justify-content:center"><input id="vm-dcode" placeholder="Duell-Code V-…-…" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="vm-accept">Annehmen</button></div>'
         + '<div id="vm-msg" class="muted" style="text-align:center"></div>'
-        + '<div class="muted" style="text-align:center">Live-Partien zählen nicht zum Tages-Score.</div>';
+        + '<div class="muted" style="text-align:center">Live-Partien und Duelle zählen nicht zum Tages-Score.</div>';
       root.querySelector('#vm-ki').addEventListener('click', () => { root.innerHTML = ''; inner = vierKI(ctx, root); });
       root.querySelector('#vm-new').addEventListener('click', () => startLive(randCode()));
       root.querySelector('#vm-join').addEventListener('click', () => {
         const code = root.querySelector('#vm-code').value.trim().toUpperCase();
         if (!/^[A-Z0-9]{6}$/.test(code)){ root.querySelector('#vm-msg').textContent = 'Der Raumcode hat 6 Zeichen, z. B. K7P2QX.'; return; }
         startLive(code);
+      });
+      // Duell per Code: beide Seiten spielen dieselbe, vom Code festgelegte KI-Partie.
+      root.querySelector('#vm-duel').addEventListener('click', () => {
+        const c6 = randCode();
+        leaveGame();
+        openGame('vier', { mode: 'host', code6: c6, seed: 'vier|d|' + c6 });
+      });
+      root.querySelector('#vm-accept').addEventListener('click', () => {
+        const raw = root.querySelector('#vm-dcode').value.trim().toUpperCase();
+        const m = raw.match(/^([SLBVKPUN])-([A-Z0-9]{6})-(\d+)$/);
+        if (!m){ root.querySelector('#vm-msg').textContent = 'Das sieht nicht nach einem Duell-Code aus. Beispiel: V-K7P2QX-840'; return; }
+        if (CODE_TO_GAME[m[1]] !== 'vier'){ root.querySelector('#vm-msg').textContent = 'Dieser Code gehört zu einem anderen Spiel.'; return; }
+        leaveGame();
+        openGame('vier', { mode: 'guest', code6: m[2], seed: 'vier|d|' + m[2], target: +m[3] });
       });
     };
     const startLive = code => {
