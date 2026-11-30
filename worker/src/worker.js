@@ -2,7 +2,7 @@
 // 1) Live-Duell für Vier gewinnt (WebSocket): der Server hält das Brett und prüft jeden Zug.
 // 2) Raum-Punkte (HTTP): Tagesergebnisse eines Raums, sichtbar für alle, die den Code kennen.
 
-const GAME_IDS = ['sonar', 'lights', 'blitz', 'vier', 'knacker', 'puzzle', 'sudoku', 'nono', 'wort', 'zahl', 'verb'];
+const GAME_IDS = ['sonar', 'lights', 'blitz', 'vier', 'knacker', 'puzzle', 'sudoku', 'nono', 'wort', 'zahl', 'verb', 'kette', 'mine'];
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',

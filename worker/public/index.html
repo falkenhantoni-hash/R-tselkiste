@@ -159,6 +159,14 @@ details ul{padding-left:18px;line-height:1.5}
 .vword{min-height:36px;text-align:center;font-size:1.4rem;font-weight:900;letter-spacing:.15em}
 .vchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .vchip{padding:4px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:700;font-size:.9rem}
+.kchip{min-width:52px;min-height:52px;border-radius:12px;background:var(--cell);color:var(--text);font-weight:900;font-size:1.25rem;margin:4px;border:0}
+.kchip:disabled{opacity:.35}
+.kchip.sel{background:var(--accent);color:var(--ink)}
+.mgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:360px;margin:0 auto;touch-action:manipulation}
+.mc{aspect-ratio:1;border-radius:6px;background:var(--cell);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1rem;user-select:none}
+.mc.o{background:#0a2236}
+.mc.m{background:#ff4d5e}
+.mc.f{background:var(--c3)}
 </style>
 </head>
 <body>
@@ -678,7 +686,7 @@ details ul{padding-left:18px;line-height:1.5}
       });
       root.querySelector('#vm-accept').addEventListener('click', () => {
         const raw = root.querySelector('#vm-dcode').value.trim().toUpperCase();
-        const m = raw.match(/^([SLBVKPUNWZO])-([A-Z0-9]{6})-(\d+)$/);
+        const m = raw.match(/^([SLBVKPUNWZORM])-([A-Z0-9]{6})-(\d+)$/);
         if (!m){ root.querySelector('#vm-msg').textContent = 'Das sieht nicht nach einem Duell-Code aus. Beispiel: V-K7P2QX-840'; return; }
         if (CODE_TO_GAME[m[1]] !== 'vier'){ root.querySelector('#vm-msg').textContent = 'Dieser Code gehört zu einem anderen Spiel.'; return; }
         leaveGame();
@@ -1264,7 +1272,16 @@ details ul{padding-left:18px;line-height:1.5}
   }
 
   /* ---------- Worträtsel (Wordle-artig, deutsche Wortliste ohne Umlaute) ---------- */
-  const WORT_LIST = ['BLUME','BRIEF','BRAND','BLATT','DRUCK','DRAHT','FLUSS','FRAGE','GEIST','HONIG','HOTEL','KERZE','KLEID','KRANZ','KREIS','LEBEN','LIEBE','MARKT','MAUER','MONAT','MUSIK','NACHT','NEBEL','PFERD','PLATZ','RADIO','REGEN','ROSEN','SAMEN','SCHAF','SEGEL','SONNE','SPIEL','STEIN','STERN','TASSE','TIGER','TRAUM','UHREN','VOGEL','WAGEN','WOLKE','WALZE','FEDER','KARTE','LAMPE','SCHUH','SCHAL','BERGE','OFFEN'];
+  const WORT_LIST = ["BLUME","BRIEF","BRAND","BLATT","DRUCK","DRAHT","FLUSS","FRAGE","GEIST","HONIG","HOTEL","KERZE","KLEID","KRANZ","KREIS","LEBEN","LIEBE","MARKT","MAUER","MONAT","MUSIK","NACHT","NEBEL","PFERD","PLATZ","RADIO","REGEN","ROSEN","SAMEN","SCHAF","SEGEL","SONNE","SPIEL","STEIN","STERN","TASSE","TIGER","TRAUM","UHREN","VOGEL","WAGEN","WOLKE","WALZE","FEDER","KARTE","LAMPE","SCHUH","SCHAL","BERGE","OFFEN","ANKER","APFEL","BADEN","BAUCH","BEUTE","BIRNE","BLECH","BRUCH","BRUST","DACHS","DOLCH","ELFEN","ENGEL","ERBSE","ESSEN","FAHNE","FALKE","FERNE","FESTE","FOLGE","FORST","FUNKE","GABEL","GEBET","GEIER","GEIGE","GLANZ","GREIS","GRUND","GRUBE","HAFEN","HAKEN","HALLE","HANDY","HASEN","HEBEL","HEFTE","HERDE","HOSEN","HUNDE","JAGEN","KABEL","KAMEL","KANNE","KANTE","KASSE","KEKSE","KISTE","KLANG","KNABE","KNOPF","KOHLE","KRONE","KUGEL","KUNST","LAGER","LANGE","LEDER","LEHRE","LINIE","LOCKE","LOTSE","MAGEN","MANGO","MASKE","MENGE","MESSE","METER","MIETE","MOTOR","NADEL","NAGEL","NUDEL","ORDEN","OLIVE","OPFER","PERLE","PILZE","PISTE","PLANE","PORTO","PUPPE","RABEN","RADAR","RAUCH","REGAL","REIHE","REISE","RINDE","RUDER","RUNDE","SALBE","SALAT","SEHNE","SEIDE","SEITE","SILBE","SPEER","STAUB","STIFT","STOLZ","STUFE","TAFEL","TANNE","TEICH","TEMPO","TONNE","TRUHE","VATER","VIELE","WARME","WASEN","WELLE","WERFT","WEIDE","WINDE","WINKE","WURST","ZANGE","ZEBRA","ZELLE","ZIEGE","ZUNGE"];
+
+  // Tagesauswahl ohne Wiederholung: die Liste wird einmal (fix) gemischt und dann der Reihe nach durchlaufen.
+  function dayNumOf(seed){ const m = /(\d{4})-(\d{2})-(\d{2})$/.exec(seed); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000 : null; }
+  function pickNoRepeat(pool, seed, salt){
+    const n = pool.length, perm = [...pool.keys()], rr = rng(hash(salt));
+    for (let i = n - 1; i > 0; i--){ const j = Math.floor(rr() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
+    const dn = dayNumOf(seed);
+    return pool[perm[dn === null ? hash(seed) % n : ((dn % n) + n) % n]];
+  }
 
   function wortEval(guess, target){
     const r = ['x','x','x','x','x'], used = [false,false,false,false,false];
@@ -1278,7 +1295,7 @@ details ul{padding-left:18px;line-height:1.5}
   }
 
   function wortStart(ctx, root){
-    const target = WORT_LIST[hash(ctx.seed) % WORT_LIST.length];
+    const target = pickNoRepeat(WORT_LIST, ctx.seed, 'wort');
     const s = ctx.load() || { rows: [], over: false, won: false };
     let gone = false;
     root.innerHTML = '<div class="bar"><span>Versuch <b id="w-n">0</b> / 6</span><span class="muted">Grün richtig · Gelb anderer Platz</span></div>'
@@ -1420,8 +1437,8 @@ details ul{padding-left:18px;line-height:1.5}
   }
 
   /* ---------- Wortverbinder: Wörter aus einer Buchstabenmenge bilden (ziehen oder tippen) ---------- */
-  const VERB_BASES = ['KARTEN', 'MARKEN', 'LICHTER', 'GARTEN'];
-  const VERB_DICT = ['KARTE','KARTEN','KERN','KRAN','KRANE','ANKER','RANKE','TANK','TRANK','KATER','TARN','KRAMEN','MARKE','MARKEN','MARK','ARMEN','ARM','MARE','LICHT','LICHTER','LEICHT','TIER','LITER','ECHT','HIRTE','RECHT','GARTEN','GARN','TRAGEN','RATE','TAGE'];
+  const VERB_BASES = ["KARTEN","MARKEN","LICHTER","GARTEN","SCHALE","FEDERN","STERNE","BERGEN","KANTEN","BAUERN","LIEBEN","SPIELER","FREUND"];
+  const VERB_DICT = ["KARTE","KARTEN","KERN","KRAN","KRANE","ANKER","RANKE","TANK","TRANK","KATER","TARN","KRAMEN","MARKE","MARKEN","MARK","ARMEN","ARM","MARE","LICHT","LICHTER","LEICHT","TIER","LITER","ECHT","HIRTE","RECHT","GARTEN","GARN","TRAGEN","RATE","TAGE","SCHALE","SCHAL","ACHSE","SACHE","HALS","HASE","ASCHE","LASCHE","FEDERN","FEDER","ERDE","REDE","FERN","STERNE","STERN","RENTE","ERNTE","NEST","REST","BERGEN","BERG","GEBEN","REGEN","REBE","GENE","KANTEN","KANTE","TANKEN","TANNE","KANNE","BAUERN","BAUER","RABE","NABE","RUNE","LIEBEN","LIEBE","BLEI","BEIN","NEBEL","LEBEN","SPIELER","SPIELE","SPIEL","LEISE","PIER","SEIL","LEIER","FREUND","FUND","RUNDE","RUND"];
 
   function verbCanForm(w, base){
     const cnt = {};
@@ -1432,13 +1449,8 @@ details ul{padding-left:18px;line-height:1.5}
 
   // Die Buchstabenmenge kommt aus dem Seed. Gewählt wird die erste Basis mit mindestens 5 Wörtern.
   function verbSetup(seed){
-    const h = hash(seed);
-    for (let k = 0; k < VERB_BASES.length; k++){
-      const base = VERB_BASES[(h + k) % VERB_BASES.length];
-      const valid = VERB_DICT.filter(w => w.length >= 3 && verbCanForm(w, base));
-      if (valid.length >= 5) return { base, valid };
-    }
-    const base = VERB_BASES[0];
+    const pool = VERB_BASES.filter(b => VERB_DICT.filter(w => w.length >= 3 && verbCanForm(w, b)).length >= 5);
+    const base = pickNoRepeat(pool, seed, 'verb');
     return { base, valid: VERB_DICT.filter(w => w.length >= 3 && verbCanForm(w, base)) };
   }
 
@@ -1539,6 +1551,198 @@ details ul{padding-left:18px;line-height:1.5}
     return { leave(){ gone = true; cleanup(); return null; } };
   }
 
+  /* ---------- Rechenkette: Zielzahl mit allen 4 Zahlen, Rechnung von links nach rechts ---------- */
+  const KETTE_OPS = ['+', '−', '×', '÷'];
+  function ketteApply(a, o, b){
+    let r;
+    if (o === 0) r = a + b;
+    else if (o === 1) r = a - b;
+    else if (o === 2) r = a * b;
+    else { if (b === 0 || a % b !== 0) return null; r = a / b; }
+    return r >= 0 && r <= 999 ? r : null;
+  }
+  // Die Aufgabe entsteht aus einer echten Rechnung, ist also immer lösbar.
+  function ketteSetup(seed){
+    const rnd = rng(hash(seed + ':kette'));
+    for (let tries = 0; tries < 3000; tries++){
+      const nums = [0, 1, 2, 3].map(() => 1 + Math.floor(rnd() * 9));
+      let v = nums[0], ok = true;
+      for (let k = 0; k < 3 && ok; k++){
+        v = ketteApply(v, Math.floor(rnd() * 4), nums[k + 1]);
+        if (v === null) ok = false;
+      }
+      if (!ok || v < 2 || v > 200 || nums.includes(v)) continue;
+      const shown = nums.slice();
+      for (let i = shown.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [shown[i], shown[j]] = [shown[j], shown[i]]; }
+      return { nums: shown, target: v };
+    }
+    return { nums: [1, 2, 3, 4], target: 10 };
+  }
+
+  function ketteStart(ctx, root){
+    const { nums, target } = ketteSetup(ctx.seed);
+    const s = ctx.load() || { cur: null, used: [false, false, false, false], op: null, stack: [], undo: 0, over: false, won: false };
+    let gone = false;
+    const snap = () => JSON.stringify({ cur: s.cur, used: s.used, op: s.op });
+    const q = id => root.querySelector('#' + id);
+    root.innerHTML = '<div class="bar"><span>Ziel <b>' + target + '</b></span><span class="muted">Von links nach rechts rechnen</span></div>'
+      + '<div id="k2-r" class="readout">Wähle eine Startzahl.</div>'
+      + '<div class="bar"><span>Aktuell <b id="k2-c">–</b></span><span>Zurück genutzt <b id="k2-u">0</b></span></div>'
+      + '<div id="k2-n" class="row" style="justify-content:center"></div>'
+      + '<div id="k2-o" class="row" style="justify-content:center"></div>'
+      + '<div class="row" style="justify-content:center"><button id="k2-undo">↶ Zurück</button><button id="k2-give">Aufgeben</button></div>';
+    function msg(t, cls){ q('k2-r').className = 'readout' + (cls ? ' ' + cls : ''); q('k2-r').textContent = t; }
+    function render(){
+      q('k2-c').textContent = s.cur === null ? '–' : s.cur;
+      q('k2-u').textContent = s.undo;
+      const nb = q('k2-n'); nb.innerHTML = '';
+      nums.forEach((n, i) => {
+        const b = document.createElement('button'); b.textContent = n; b.className = 'kchip';
+        b.disabled = s.used[i] || s.over;
+        b.addEventListener('click', () => tapNum(i));
+        nb.appendChild(b);
+      });
+      const ob = q('k2-o'); ob.innerHTML = '';
+      KETTE_OPS.forEach((o, k) => {
+        const b = document.createElement('button'); b.textContent = o; b.className = 'kchip' + (s.op === k ? ' sel' : '');
+        b.disabled = s.over;
+        b.addEventListener('click', () => tapOp(k));
+        ob.appendChild(b);
+      });
+      q('k2-undo').disabled = s.over || !s.stack.length;
+      q('k2-give').disabled = s.over;
+    }
+    function finish(won){
+      if (s.over) return;
+      s.over = true; s.won = won;
+      ctx.save(null);
+      render();
+      const pts = won ? Math.max(200, 1000 - 100 * s.undo) : 0;
+      msg(won ? '🎉 Gelöst! ' + pts + ' Punkte' : 'Aufgegeben.', won ? 'win' : '');
+      setTimeout(() => { if (gone) return; gone = true; ctx.done({ value: pts, won, undo: s.undo }); }, 1100);
+    }
+    function after(){
+      if (s.over) return;
+      if (s.used.every(Boolean)){
+        if (s.cur === target) return finish(true);
+        msg('Ergebnis ' + s.cur + ', Ziel ist ' + target + '. Zurück nehmen oder aufgeben.', 'c1');
+      } else if (s.cur === target){
+        msg('Das Ziel steht schon – nutze noch alle Zahlen!');
+      }
+      ctx.save(s);
+      render();
+    }
+    function tapNum(i){
+      if (gone || s.over || s.used[i]) return;
+      if (s.cur === null){
+        s.stack.push(snap()); s.cur = nums[i]; s.used[i] = true;
+        msg('Jetzt eine Rechenart wählen.');
+      } else if (s.op === null){
+        msg('Wähle zuerst eine Rechenart.', 'c1'); return;
+      } else {
+        const res = ketteApply(s.cur, s.op, nums[i]);
+        if (res === null){ msg('Das geht nicht auf (nur ganze, nicht negative Zahlen bis 999).', 'c1'); return; }
+        s.stack.push(snap()); s.cur = res; s.used[i] = true; s.op = null;
+        msg('Gut. Nächste Rechenart wählen.');
+      }
+      after();
+    }
+    function tapOp(k){
+      if (gone || s.over) return;
+      if (s.cur === null){ msg('Wähle zuerst eine Startzahl.', 'c1'); return; }
+      s.op = k; render();
+    }
+    q('k2-undo').addEventListener('click', () => {
+      if (gone || s.over || !s.stack.length) return;
+      const prev = JSON.parse(s.stack.pop());
+      s.cur = prev.cur; s.used = prev.used; s.op = prev.op; s.undo++;
+      msg('Schritt zurückgenommen.');
+      after();
+    });
+    q('k2-give').addEventListener('click', () => finish(false));
+    render();
+    return { leave(){ gone = true; return null; } };
+  }
+
+  /* ---------- Minenfeld: 8×8, 10 Minen, täglich dieselben, Start in der Mitte ---------- */
+  function adjOf(i){
+    const r = Math.floor(i / 8), c = i % 8, out = [];
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++){
+      if (!dr && !dc) continue;
+      const rr = r + dr, cc = c + dc;
+      if (rr >= 0 && rr < 8 && cc >= 0 && cc < 8) out.push(rr * 8 + cc);
+    }
+    return out;
+  }
+  function mineLayout(seed){
+    const rnd = rng(hash(seed + ':mine'));
+    const free = new Set([27, 18, 19, 20, 26, 28, 34, 35, 36]); // Mitte und Nachbarn bleiben frei
+    const mines = new Set();
+    while (mines.size < 10){ const i = Math.floor(rnd() * 64); if (!free.has(i)) mines.add(i); }
+    return mines;
+  }
+
+  function mineStart(ctx, root){
+    const mines = mineLayout(ctx.seed);
+    const count = Array.from({ length: 64 }, (_, i) => adjOf(i).filter(j => mines.has(j)).length);
+    const s = ctx.load() || { open: new Array(64).fill(false), flag: new Array(64).fill(false), over: false, won: false, sec: 0 };
+    let gone = false, flagMode = false;
+    const q = id => root.querySelector('#' + id);
+    root.innerHTML = '<div class="bar"><span>⏱ <b id="m-t">0:00</b></span><span class="muted">Mine = verloren</span></div>'
+      + '<div id="m-r" class="readout">Starte in der Mitte.</div>'
+      + '<div id="m-g" class="mgrid"></div>'
+      + '<div class="row" style="justify-content:center"><button id="m-mode">🚩 Modus: Aufdecken</button><button id="m-give">Aufgeben</button></div>';
+    function msg(t, cls){ q('m-r').className = 'readout' + (cls ? ' ' + cls : ''); q('m-r').textContent = t; }
+    function render(){
+      q('m-t').textContent = fmtTime(s.sec * 1000);
+      const g = q('m-g'); g.innerHTML = '';
+      for (let i = 0; i < 64; i++){
+        const c = document.createElement('div'); c.className = 'mc'; c.dataset.i = i;
+        if (s.over && mines.has(i)){ c.classList.add('m'); c.textContent = '💣'; }
+        else if (s.flag[i]){ c.classList.add('f'); c.textContent = '🚩'; }
+        else if (s.open[i]){ c.classList.add('o'); if (count[i]) c.textContent = count[i]; }
+        g.appendChild(c);
+      }
+      q('m-mode').textContent = flagMode ? '🚩 Modus: Markieren' : '🚩 Modus: Aufdecken';
+      q('m-give').disabled = s.over;
+    }
+    function openFrom(i){
+      const stack = [i];
+      while (stack.length){
+        const k = stack.pop();
+        if (s.open[k] || s.flag[k] || mines.has(k)) continue;
+        s.open[k] = true;
+        if (count[k] === 0) adjOf(k).forEach(j => { if (!s.open[j]) stack.push(j); });
+      }
+    }
+    function end(won){
+      s.over = true; s.won = won;
+      clearInterval(iv);
+      ctx.save(null);
+      render();
+      msg(won ? '🎉 Geschafft in ' + fmtTime(s.sec * 1000) + '!' : '💥 Auf eine Mine getreten.', won ? 'win' : 'c1');
+      setTimeout(() => { if (gone) return; gone = true; ctx.done({ value: won ? s.sec : 999, won, sec: s.sec }); }, 1100);
+    }
+    function tapCell(i){
+      if (gone || s.over) return;
+      if (flagMode){ if (!s.open[i]){ s.flag[i] = !s.flag[i]; render(); ctx.save(s); } return; }
+      if (s.flag[i] || s.open[i]) return;
+      if (mines.has(i)){ end(false); return; }
+      openFrom(i);
+      if (s.open.filter(Boolean).length === 64 - mines.size){ end(true); return; }
+      ctx.save(s); render();
+    }
+    const iv = setInterval(() => {
+      if (gone || s.over) return;
+      s.sec++; q('m-t').textContent = fmtTime(s.sec * 1000);
+    }, 1000);
+    q('m-g').addEventListener('click', e => { const c = e.target.closest('.mc'); if (c) tapCell(+c.dataset.i); });
+    q('m-mode').addEventListener('click', () => { flagMode = !flagMode; render(); });
+    q('m-give').addEventListener('click', () => { if (!s.over) end(false); });
+    render();
+    return { leave(){ gone = true; clearInterval(iv); return null; } };
+  }
+
   /* ---------- Spiele-Register ---------- */
   const GAMES = {
     sonar: { code: 'S', icon: '📡', name: 'SONAR', desc: '3 U-Boote im 15×15-Nebel finden', better: 'low',
@@ -1586,12 +1790,22 @@ details ul{padding-left:18px;line-height:1.5}
       points: r => clamp(r.value),
       share: r => '🔗 Wortverbinder: ' + r.found + '/' + r.total + ' Wörter',
       start: verbStart },
+    kette: { code: 'R', icon: '🧮', name: 'Rechenkette', desc: 'Erreiche die Zielzahl mit allen 4 Zahlen · von links nach rechts', better: 'high',
+      fmt: r => r.won ? 'Gelöst · ' + r.value + ' Punkte' : 'Nicht gelöst',
+      points: r => clamp(r.value),
+      share: r => (r.won ? '🧮 Rechenkette: gelöst' : '🧮 Rechenkette: ✗') + ' · ' + r.value,
+      start: ketteStart },
+    mine: { code: 'M', icon: '💣', name: 'Minenfeld', desc: '8×8 Felder, 10 Minen · finde alle sicheren Felder', better: 'low',
+      fmt: r => r.won ? fmtTime(r.value * 1000) : 'Auf eine Mine getreten',
+      points: r => r.won ? clamp(1000 - r.value * 2) : 0,
+      share: r => r.won ? '💣 Minenfeld: ' + fmtTime(r.value * 1000) : '💣 Minenfeld: 💥',
+      start: mineStart },
     lights: { code: 'L', icon: '💡', name: 'Lichter', desc: 'Alle Lichter aus, möglichst wenige Züge', better: 'low',
       fmt: r => r.value + ' Züge (Par ' + r.par + ')',
       points: r => clamp(1000 - Math.max(0, r.value - r.par) * 60),
       share: r => 'Lichter: ' + r.value + ' Züge, Par ' + r.par, start: lightsStart }
   };
-  const CODE_TO_GAME = { S: 'sonar', L: 'lights', B: 'blitz', V: 'vier', K: 'knacker', P: 'puzzle', U: 'sudoku', N: 'nono', W: 'wort', Z: 'zahl', O: 'verb' };
+  const CODE_TO_GAME = { S: 'sonar', L: 'lights', B: 'blitz', V: 'vier', K: 'knacker', P: 'puzzle', U: 'sudoku', N: 'nono', W: 'wort', Z: 'zahl', O: 'verb', R: 'kette', M: 'mine' };
 
   /* ---------- Hub ---------- */
   function renderHub(){
@@ -1983,7 +2197,7 @@ details ul{padding-left:18px;line-height:1.5}
   });
   $('accept').addEventListener('click', () => {
     const raw = $('code').value.trim().toUpperCase();
-    const m = raw.match(/^([SLBVKPUNWZO])-([A-Z0-9]{6})-(\d+)$/);
+    const m = raw.match(/^([SLBVKPUNWZORM])-([A-Z0-9]{6})-(\d+)$/);
     if (!m){ $('duel-msg').textContent = 'Das sieht nicht nach einem Code aus. Beispiel: V-K7P2QX-840'; return; }
     const gid = CODE_TO_GAME[m[1]];
     $('duel-msg').textContent = '';
