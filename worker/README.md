@@ -1,17 +1,24 @@
-# Live-Server für die Rätselkiste
+# Rätselkiste: Spielseite und Server
 
-Ein Cloudflare Worker mit einem Durable Object pro Raumcode. Er leitet die Züge für Vier gewinnt zwischen zwei Spielern weiter und prüft sie.
+Ein einziger Cloudflare Worker `r-tselkiste`. Er liefert die Spielseite (`public/index.html`) aus und stellt die Server-Funktionen bereit:
+- Live-Duell Vier gewinnt über WebSocket (`/ws`)
+- Räume: Tagespunkte speichern und abrufen (`/room/<CODE>/submit`, `/room/<CODE>/board`)
 
-## Deployment (einmalig, am PC)
+Die einzige Adresse ist `https://r-tselkiste.falkenhantoni.workers.dev`.
 
-1. Node.js installieren, falls nicht vorhanden.
-2. Im Ordner `worker` ausführen:
-   ```
-   npx wrangler login
-   npx wrangler deploy
-   ```
-3. Wrangler zeigt die URL an, z. B. `https://raetselkiste-live.falkenhantoni.workers.dev`.
-   Die WebSocket-Adresse in `index.html` (Konstante `LIVE_WS`) muss dazu passen: `wss://…/ws`.
-   Stimmt sie nicht, dort anpassen und neu pushen.
+## Cloudflare-Einstellungen (Git-Verbindung)
 
-Alternativ kannst du das Repo im Cloudflare-Dashboard unter Workers & Pages mit Git verbinden. Dann ist der Root-Ordner `worker`.
+- Projekt: `r-tselkiste`
+- Repo: `falkenhantoni-hash/R-tselkiste`, Branch `main`
+- Stammverzeichnis: `worker`
+- Bereitstellungsbefehl: `npx wrangler deploy`
+
+Nach jedem Push auf `main` wird neu deployt.
+
+## Manuell deployen
+
+Im Ordner `worker`:
+```
+npx wrangler login
+npx wrangler deploy
+```

@@ -170,6 +170,7 @@ export default {
       return env.ROOM.get(env.ROOM.idFromName(m[1].toUpperCase())).fetch(req);
     }
 
-    return new Response('Rätselkiste Server läuft.', { status: 200, headers: { ...CORS, 'content-type': 'text/plain; charset=utf-8' } });
+    // Alles andere ist die Spielseite (public/index.html).
+    return env.ASSETS.fetch(req);
   }
 };

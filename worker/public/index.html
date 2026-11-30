@@ -1415,7 +1415,7 @@ details ul{padding-left:18px;line-height:1.5}
 
   /* ---------- Live-Duell Vier gewinnt (Cloudflare Worker) ---------- */
   // Nach dem Deploy des Workers ggf. anpassen: wss://<name>.<subdomain>.workers.dev/ws
-  const LIVE_WS = 'wss://raetselkiste.falkenhantoni.workers.dev/ws';
+  const LIVE_WS = 'wss://r-tselkiste.falkenhantoni.workers.dev/ws';
   const LIVE_HTTP = LIVE_WS.replace(/^wss:/, 'https:').replace(/\/ws$/, '');
 
   function liveStart(code, root){

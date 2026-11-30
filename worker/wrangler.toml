@@ -1,6 +1,11 @@
-name = "raetselkiste-live"
+name = "r-tselkiste"
 main = "src/worker.js"
 compatibility_date = "2024-09-23"
+
+# Die Spielseite liegt in public/ und wird vom Worker mit ausgeliefert.
+[assets]
+directory = "./public"
+binding = "ASSETS"
 
 [[durable_objects.bindings]]
 name = "ROOM"
