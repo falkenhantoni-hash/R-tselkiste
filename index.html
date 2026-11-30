@@ -167,16 +167,6 @@ details ul{padding-left:18px;line-height:1.5}
   <div id="games" class="games"></div>
 
   <section class="panel">
-    <h2 style="margin:4px 0 8px;font-size:1.6rem;font-weight:900">🔴 Vier gewinnt live</h2>
-    <div class="row">
-      <button id="live-new" class="primary">Neuer Raum</button>
-      <input id="live-code" placeholder="Raumcode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6">
-      <button id="live-join">Beitreten</button>
-    </div>
-    <div id="live-msg" class="muted"></div>
-  </section>
-
-  <section class="panel">
     <div class="kicker">Duell per Code</div>
     <div class="row">
       <input id="code" placeholder="z. B. V-K7P2QX-840" autocomplete="off" autocapitalize="characters" spellcheck="false">
@@ -627,6 +617,41 @@ details ul{padding-left:18px;line-height:1.5}
   }
 
   function vierStart(ctx, root){
+    // Tages- und Übungsmodus: erst wählen, ob gegen die KI oder live gegen einen Freund gespielt wird.
+    // Ein laufendes gespeichertes KI-Spiel wird direkt fortgesetzt. Duelle gehen direkt zur KI-Partie.
+    if ((ctx.mode !== 'daily' && ctx.mode !== 'practice') || ctx.load()) return vierKI(ctx, root);
+    let inner = null;
+    const showChoice = () => {
+      if (inner && inner.leave){ try { inner.leave(); } catch (e) {} }
+      inner = null;
+      root.innerHTML = '<div class="readout">Wie möchtest du spielen?</div>'
+        + '<div class="row" style="justify-content:center"><button id="vm-ki" class="primary">🤖 Gegen die KI</button></div>'
+        + '<div class="row" style="justify-content:center"><button id="vm-new">🌐 Live: neuer Raum</button></div>'
+        + '<div class="row" style="justify-content:center"><input id="vm-code" placeholder="Raumcode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6"><button id="vm-join">Beitreten</button></div>'
+        + '<div id="vm-msg" class="muted" style="text-align:center"></div>'
+        + '<div class="muted" style="text-align:center">Live-Partien zählen nicht zum Tages-Score.</div>';
+      root.querySelector('#vm-ki').addEventListener('click', () => { root.innerHTML = ''; inner = vierKI(ctx, root); });
+      root.querySelector('#vm-new').addEventListener('click', () => startLive(randCode()));
+      root.querySelector('#vm-join').addEventListener('click', () => {
+        const code = root.querySelector('#vm-code').value.trim().toUpperCase();
+        if (!/^[A-Z0-9]{6}$/.test(code)){ root.querySelector('#vm-msg').textContent = 'Der Raumcode hat 6 Zeichen, z. B. K7P2QX.'; return; }
+        startLive(code);
+      });
+    };
+    const startLive = code => {
+      root.innerHTML = '';
+      inner = liveStart(code, root);
+      const back = document.createElement('button');
+      back.textContent = '← Zurück';
+      back.style.marginTop = '10px';
+      back.addEventListener('click', showChoice);
+      root.appendChild(back);
+    };
+    showChoice();
+    return { leave(){ return inner && inner.leave ? inner.leave() : null; } };
+  }
+
+  function vierKI(ctx, root){
     const s = ctx.load() || { b: new Array(42).fill(0), moves: 0, over: false, res: null };
     let gone = false, busy = false, fresh = -1, hov = -1;
     root.innerHTML = '<div class="bar"><span>Du <b style="color:var(--c1)">●</b></span><span>KI <b style="color:var(--c3)">●</b></span><span>Deine Züge <b id="v-m">0</b></span></div>'
@@ -1452,27 +1477,6 @@ details ul{padding-left:18px;line-height:1.5}
       }
     };
   }
-
-  function openLive(code){
-    if (current) leaveGame();
-    const ctx = { mode: 'live', gid: 'vier', save(){}, load(){ return null; }, done(){} };
-    $('gtitle').textContent = '🔴 Live-Duell';
-    $('gmeta').textContent = 'Vier gewinnt';
-    $('play').innerHTML = '';
-    $('hub').hidden = true; $('game').hidden = false;
-    window.scrollTo(0, 0);
-    current = { ctx, inst: null };
-    current.inst = liveStart(code, $('play'));
-  }
-
-  $('live-new').addEventListener('click', () => openLive(randCode()));
-  $('live-join').addEventListener('click', () => {
-    const code = $('live-code').value.trim().toUpperCase();
-    if (!/^[A-Z0-9]{6}$/.test(code)){ $('live-msg').textContent = 'Der Raumcode hat 6 Zeichen, z. B. K7P2QX.'; return; }
-    $('live-msg').textContent = '';
-    $('live-code').value = '';
-    openLive(code);
-  });
 
   /* ---------- Ereignisse ---------- */
   $('games').addEventListener('click', e => {
