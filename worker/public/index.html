@@ -144,6 +144,15 @@ details ul{padding-left:18px;line-height:1.5}
 @keyframes npop{from{transform:scale(.6)}to{transform:none}}
 .ncell.rb{border-right:2px solid #5d8bb0}
 .ncell.bb{border-bottom:2px solid #5d8bb0}
+.wgrid{display:grid;gap:6px;max-width:320px;margin:0 auto}
+.wrow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.wcell{aspect-ratio:1;border-radius:10px;background:var(--cell);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.3rem}
+.wcell.wg{background:var(--accent);color:var(--ink)}
+.wcell.wy{background:var(--c3);color:var(--ink)}
+.wcell.wx{background:#2a3d4e}
+.zgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#0a2236;padding:8px;border-radius:16px;max-width:340px;margin:0 auto;touch-action:none}
+.zcell{aspect-ratio:1;border-radius:10px;background:#153247;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.2rem;color:var(--ink)}
+.dpad{display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center}
 </style>
 </head>
 <body>
@@ -663,7 +672,7 @@ details ul{padding-left:18px;line-height:1.5}
       });
       root.querySelector('#vm-accept').addEventListener('click', () => {
         const raw = root.querySelector('#vm-dcode').value.trim().toUpperCase();
-        const m = raw.match(/^([SLBVKPUN])-([A-Z0-9]{6})-(\d+)$/);
+        const m = raw.match(/^([SLBVKPUNWZ])-([A-Z0-9]{6})-(\d+)$/);
         if (!m){ root.querySelector('#vm-msg').textContent = 'Das sieht nicht nach einem Duell-Code aus. Beispiel: V-K7P2QX-840'; return; }
         if (CODE_TO_GAME[m[1]] !== 'vier'){ root.querySelector('#vm-msg').textContent = 'Dieser Code gehört zu einem anderen Spiel.'; return; }
         leaveGame();
@@ -1248,6 +1257,162 @@ details ul{padding-left:18px;line-height:1.5}
     };
   }
 
+  /* ---------- Worträtsel (Wordle-artig, deutsche Wortliste ohne Umlaute) ---------- */
+  const WORT_LIST = ['BLUME','BRIEF','BRAND','BLATT','DRUCK','DRAHT','FLUSS','FRAGE','GEIST','HONIG','HOTEL','KERZE','KLEID','KRANZ','KREIS','LEBEN','LIEBE','MARKT','MAUER','MONAT','MUSIK','NACHT','NEBEL','PFERD','PLATZ','RADIO','REGEN','ROSEN','SAMEN','SCHAF','SEGEL','SONNE','SPIEL','STEIN','STERN','TASSE','TIGER','TRAUM','UHREN','VOGEL','WAGEN','WOLKE','WALZE','FEDER','KARTE','LAMPE','SCHUH','SCHAL','BERGE','OFFEN'];
+
+  function wortEval(guess, target){
+    const r = ['x','x','x','x','x'], used = [false,false,false,false,false];
+    for (let i = 0; i < 5; i++) if (guess[i] === target[i]){ r[i] = 'g'; used[i] = true; }
+    for (let i = 0; i < 5; i++){
+      if (r[i] === 'g') continue;
+      const j = [0,1,2,3,4].findIndex(j => !used[j] && target[j] === guess[i]);
+      if (j >= 0){ r[i] = 'y'; used[j] = true; }
+    }
+    return r;
+  }
+
+  function wortStart(ctx, root){
+    const target = WORT_LIST[hash(ctx.seed) % WORT_LIST.length];
+    const s = ctx.load() || { rows: [], over: false, won: false };
+    let gone = false;
+    root.innerHTML = '<div class="bar"><span>Versuch <b id="w-n">0</b> / 6</span><span class="muted">Grün richtig · Gelb anderer Platz</span></div>'
+      + '<div id="w-r" class="readout">Errate das 5-Buchstaben-Wort.</div>'
+      + '<div id="w-g" class="wgrid"></div>'
+      + '<div class="row" style="justify-content:center"><input id="w-in" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Wort"><button id="w-ok" class="primary">Raten</button></div>';
+    const q = id => root.querySelector('#' + id);
+    function rowsText(){ return s.rows.map(r => r.ev.map(c => c === 'g' ? '🟩' : c === 'y' ? '🟨' : '⬛').join('')).join('\n'); }
+    function render(){
+      q('w-n').textContent = s.rows.length;
+      const g = q('w-g'); g.innerHTML = '';
+      for (let k = 0; k < 6; k++){
+        const row = document.createElement('div'); row.className = 'wrow';
+        for (let i = 0; i < 5; i++){
+          const c = document.createElement('div'); c.className = 'wcell';
+          const rr = s.rows[k];
+          if (rr){ c.textContent = rr.g[i]; c.classList.add(rr.ev[i] === 'g' ? 'wg' : rr.ev[i] === 'y' ? 'wy' : 'wx'); }
+          row.appendChild(c);
+        }
+        g.appendChild(row);
+      }
+    }
+    function submit(){
+      if (gone || s.over) return;
+      const g = q('w-in').value.trim().toUpperCase();
+      if (!/^[A-Z]{5}$/.test(g)){ q('w-r').textContent = 'Genau 5 Buchstaben von A bis Z, ohne Umlaute.'; return; }
+      s.rows.push({ g, ev: wortEval(g, target) });
+      q('w-in').value = '';
+      if (g === target){ s.won = true; s.over = true; }
+      else if (s.rows.length >= 6) s.over = true;
+      render();
+      if (s.over){
+        q('w-r').textContent = s.won ? '🎉 Gelöst in ' + s.rows.length + (s.rows.length === 1 ? ' Versuch.' : ' Versuchen.') : 'Das Wort war ' + target + '.';
+        q('w-ok').disabled = true; q('w-in').disabled = true;
+        ctx.save(null);
+        setTimeout(() => { if (gone) return; gone = true; ctx.done({ value: s.won ? s.rows.length : 7, won: s.won, rows: rowsText() }); }, 1100);
+      } else {
+        ctx.save(s);
+        q('w-r').textContent = 'Noch ' + (6 - s.rows.length) + (6 - s.rows.length === 1 ? ' Versuch.' : ' Versuche.');
+      }
+    }
+    q('w-ok').addEventListener('click', submit);
+    q('w-in').addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+    render();
+    if (s.over){ q('w-ok').disabled = true; q('w-in').disabled = true; }
+    return { leave(){ gone = true; return null; } };
+  }
+
+  /* ---------- 2048 (täglich gleiche Startkacheln, Züge bestimmen den Nachschub) ---------- */
+  function zahlStart(ctx, root){
+    const sd = ctx.seed;
+    const saved = ctx.load();
+    const st = saved || { b: new Array(16).fill(0), score: 0, moves: 0, over: false };
+    let gone = false;
+    const keyMap = { ArrowLeft: 0, ArrowRight: 1, ArrowUp: 2, ArrowDown: 3 };
+
+    function spawn(b, r){
+      const e = [];
+      b.forEach((v, i) => { if (!v) e.push(i); });
+      if (!e.length) return;
+      b[e[Math.floor(r() * e.length)]] = r() < 0.9 ? 2 : 4;
+    }
+    function canMove(b){
+      for (let i = 0; i < 16; i++){
+        if (!b[i]) return true;
+        if (i % 4 < 3 && b[i] === b[i + 1]) return true;
+        if (i < 12 && b[i] === b[i + 4]) return true;
+      }
+      return false;
+    }
+    function slideRow(row){
+      const t = row.filter(v => v), out = []; let gain = 0;
+      for (let i = 0; i < t.length; i++){
+        if (i + 1 < t.length && t[i] === t[i + 1]){ out.push(t[i] * 2); gain += t[i] * 2; i++; }
+        else out.push(t[i]);
+      }
+      while (out.length < 4) out.push(0);
+      return { row: out, gain };
+    }
+    function render(){
+      const g = root.querySelector('#z-g'); g.innerHTML = '';
+      st.b.forEach(v => {
+        const c = document.createElement('div'); c.className = 'zcell';
+        if (v){ c.textContent = v; c.style.background = 'hsl(' + ((Math.log2(v) * 38) % 360) + ' 70% 60%)'; }
+        g.appendChild(c);
+      });
+      root.querySelector('#z-s').textContent = st.score;
+    }
+    function finish(){
+      if (st.over) return;
+      st.over = true;
+      ctx.save(null);
+      root.querySelector('#z-r').textContent = 'Endstand: ' + st.score + ' Punkte';
+      setTimeout(() => { if (gone) return; gone = true; cleanup(); ctx.done({ value: st.score }); }, 1000);
+    }
+    function step(dir){
+      if (gone || st.over) return;
+      const b = st.b.slice(); let moved = false, gain = 0;
+      for (let k = 0; k < 4; k++){
+        const idx = [0,1,2,3].map(j => dir === 0 ? k * 4 + j : dir === 1 ? k * 4 + 3 - j : dir === 2 ? j * 4 + k : (3 - j) * 4 + k);
+        const res = slideRow(idx.map(i => b[i]));
+        idx.forEach((i, j) => { if (b[i] !== res.row[j]) moved = true; b[i] = res.row[j]; });
+        gain += res.gain;
+      }
+      if (!moved) return;
+      st.b = b; st.score += gain; st.moves++;
+      spawn(st.b, rng(hash(sd + ':' + st.moves)));
+      render();
+      if (!canMove(st.b)) finish(); else ctx.save(st);
+    }
+    const onKey = e => { if (keyMap[e.key] !== undefined){ e.preventDefault(); step(keyMap[e.key]); } };
+    function cleanup(){ document.removeEventListener('keydown', onKey); }
+
+    root.innerHTML = '<div class="bar"><span>Punkte <b id="z-s">0</b></span><span class="muted">Wische oder nutze die Pfeile</span></div>'
+      + '<div id="z-r" class="readout">Schiebe gleiche Kacheln zusammen.</div>'
+      + '<div id="z-g" class="zgrid"></div>'
+      + '<div class="dpad"><span></span><button data-d="2">▲</button><span></span><button data-d="0">◀</button><button data-d="3">▼</button><button data-d="1">▶</button></div>'
+      + '<div class="row" style="justify-content:center"><button id="z-end">Beenden</button></div>';
+
+    if (!saved){
+      const r0 = rng(hash(sd + ':0'));
+      spawn(st.b, r0); spawn(st.b, r0);
+    }
+    root.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => step(+b.dataset.d)));
+    root.querySelector('#z-end').addEventListener('click', finish);
+    let px = 0, py = 0;
+    const zg = root.querySelector('#z-g');
+    zg.addEventListener('pointerdown', e => { px = e.clientX; py = e.clientY; });
+    zg.addEventListener('pointerup', e => {
+      const dx = e.clientX - px, dy = e.clientY - py;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+      if (Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 0 : 1);
+      else step(dy < 0 ? 2 : 3);
+    });
+    document.addEventListener('keydown', onKey);
+    render();
+    if (!canMove(st.b) && !st.over) finish();
+    return { leave(){ gone = true; cleanup(); return null; } };
+  }
+
   /* ---------- Spiele-Register ---------- */
   const GAMES = {
     sonar: { code: 'S', icon: '📡', name: 'SONAR', desc: '3 U-Boote im 15×15-Nebel finden', better: 'low',
@@ -1280,12 +1445,22 @@ details ul{padding-left:18px;line-height:1.5}
       fmt: r => fmtTime(r.sec * 1000) + ' · ' + r.mistakes + ' Fehler',
       points: r => clamp(1000 - Math.max(0, r.value - NONO_PAR) * 2),
       share: r => '🖼️ Nonogramm: ' + fmtTime(r.sec * 1000) + ' · ' + r.mistakes + ' Fehler', start: nonoStart },
+    wort: { code: 'W', icon: '🔤', name: 'Worträtsel', desc: 'Errate das Wort in höchstens 6 Versuchen', better: 'low',
+      fmt: r => r.won ? 'Gelöst in ' + r.value + (r.value === 1 ? ' Versuch' : ' Versuchen') : 'Nicht gelöst',
+      points: r => r.won ? clamp(1000 - (r.value - 1) * 160) : 0,
+      share: r => (r.won ? '🔤 ' + r.value + '/6' : '🔤 X/6') + '\n' + r.rows,
+      start: wortStart },
+    zahl: { code: 'Z', icon: '🧱', name: '2048', desc: 'Schiebe Kacheln zusammen · Punkte zählen', better: 'high',
+      fmt: r => r.value + ' Punkte',
+      points: r => clamp(r.value / 10),
+      share: r => '🧱 2048: ' + r.value + ' Punkte',
+      start: zahlStart },
     lights: { code: 'L', icon: '💡', name: 'Lichter', desc: 'Alle Lichter aus, möglichst wenige Züge', better: 'low',
       fmt: r => r.value + ' Züge (Par ' + r.par + ')',
       points: r => clamp(1000 - Math.max(0, r.value - r.par) * 60),
       share: r => 'Lichter: ' + r.value + ' Züge, Par ' + r.par, start: lightsStart }
   };
-  const CODE_TO_GAME = { S: 'sonar', L: 'lights', B: 'blitz', V: 'vier', K: 'knacker', P: 'puzzle', U: 'sudoku', N: 'nono' };
+  const CODE_TO_GAME = { S: 'sonar', L: 'lights', B: 'blitz', V: 'vier', K: 'knacker', P: 'puzzle', U: 'sudoku', N: 'nono', W: 'wort', Z: 'zahl' };
 
   /* ---------- Hub ---------- */
   function renderHub(){
@@ -1677,7 +1852,7 @@ details ul{padding-left:18px;line-height:1.5}
   });
   $('accept').addEventListener('click', () => {
     const raw = $('code').value.trim().toUpperCase();
-    const m = raw.match(/^([SLBVKPUN])-([A-Z0-9]{6})-(\d+)$/);
+    const m = raw.match(/^([SLBVKPUNWZ])-([A-Z0-9]{6})-(\d+)$/);
     if (!m){ $('duel-msg').textContent = 'Das sieht nicht nach einem Code aus. Beispiel: V-K7P2QX-840'; return; }
     const gid = CODE_TO_GAME[m[1]];
     $('duel-msg').textContent = '';
