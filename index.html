@@ -167,6 +167,16 @@ details ul{padding-left:18px;line-height:1.5}
   <div id="games" class="games"></div>
 
   <section class="panel">
+    <div class="kicker">Live-Duell · Vier gewinnt</div>
+    <div class="row">
+      <button id="live-new" class="primary">Neuer Raum</button>
+      <input id="live-code" placeholder="Raumcode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6">
+      <button id="live-join">Beitreten</button>
+    </div>
+    <div id="live-msg" class="muted"></div>
+  </section>
+
+  <section class="panel">
     <div class="kicker">Duell per Code</div>
     <div class="row">
       <input id="code" placeholder="z. B. V-K7P2QX-840" autocomplete="off" autocapitalize="characters" spellcheck="false">
@@ -1362,6 +1372,107 @@ details ul{padding-left:18px;line-height:1.5}
   }
 
   function paintSound(){ $('sound').textContent = soundOn ? '🔊' : '🔇'; }
+
+  /* ---------- Live-Duell Vier gewinnt (Cloudflare Worker) ---------- */
+  // Nach dem Deploy des Workers ggf. anpassen: wss://<name>.<subdomain>.workers.dev/ws
+  const LIVE_WS = 'wss://raetselkiste-live.falkenhantoni.workers.dev/ws';
+
+  function liveStart(code, root){
+    let seat = 0, game = null, present = 1, closedByUs = false;
+    root.innerHTML = '<div class="bar"><span>Du <b id="lv-me">–</b></span><span>Raum <b>' + code + '</b></span><span id="lv-p" class="muted"></span></div>'
+      + '<div id="lv-r" class="readout">Verbinde …</div>'
+      + '<div id="lv-top" class="c4top"></div>'
+      + '<div id="lv-b" class="c4board"></div>'
+      + '<div class="row" style="justify-content:center"><button id="lv-new" hidden>Revanche</button></div>';
+    const q = id => root.querySelector('#' + id);
+    const dropRow = q('lv-top'), bd = q('lv-b'), rd = q('lv-r');
+    const ws = new WebSocket(LIVE_WS + '?room=' + encodeURIComponent(code));
+    const send = o => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); };
+    const myTurn = () => !!game && !game.over && game.turn === seat;
+    for (let c = 0; c < 7; c++){
+      const b = document.createElement('button');
+      b.className = 'c4drop'; b.textContent = '▼';
+      b.setAttribute('aria-label', 'Spalte ' + (c + 1));
+      b.addEventListener('click', () => move(c));
+      dropRow.appendChild(b);
+    }
+    for (let i = 0; i < 42; i++){ const d = document.createElement('div'); d.className = 'c4cell'; bd.appendChild(d); }
+    bd.addEventListener('click', e => {
+      const el = e.target.closest('.c4cell');
+      const i = el ? [...bd.children].indexOf(el) : -1;
+      if (i >= 0) move(i % 7);
+    });
+    function move(c){
+      if (!myTurn() || game.b[c] !== 0) return;
+      send({ type: 'move', col: c });
+    }
+    function render(){
+      const meEl = q('lv-me');
+      meEl.textContent = seat === 1 ? '● Rot' : seat === 2 ? '● Gelb' : '–';
+      meEl.style.color = seat === 1 ? 'var(--c1)' : 'var(--c3)';
+      q('lv-p').textContent = present >= 2 ? 'Gegner verbunden' : 'warte auf Gegner';
+      if (!game) return;
+      const cells = bd.children;
+      for (let i = 0; i < 42; i++){
+        const v = game.b[i], nw = i === game.last;
+        cells[i].className = 'c4cell' + (v === 1 ? ' p1' : v === 2 ? ' p2' : '') + (game.cells && game.cells.includes(i) ? ' hl' : '') + (nw ? ' drop' : '');
+        if (nw) cells[i].style.setProperty('--from', 'calc(-' + (Math.floor(i / 7) + 1) + ' * (100% + 6px))');
+      }
+      dropRow.querySelectorAll('button').forEach((btn, c) => { btn.disabled = !myTurn() || game.b[c] !== 0; });
+      q('lv-new').hidden = !game.over;
+      if (game.over){
+        rd.className = 'readout' + (game.winner === seat ? ' win' : '');
+        rd.textContent = game.winner === 0 ? 'Unentschieden.' : game.winner === seat ? '🏆 Du hast gewonnen!' : 'Der Gegner hat gewonnen.';
+      } else if (present < 2){
+        rd.className = 'readout';
+        rd.textContent = 'Warte auf Gegner. Teile den Code: ' + code;
+      } else {
+        rd.className = 'readout';
+        rd.textContent = myTurn() ? 'Dein Zug.' : 'Gegner ist am Zug …';
+      }
+    }
+    ws.onmessage = ev => {
+      let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.type === 'hello'){ seat = m.seat; game = m.game; present = m.present; render(); }
+      else if (m.type === 'state'){ game = m.game; render(); }
+      else if (m.type === 'presence'){ present = m.count; render(); }
+      else if (m.type === 'error'){ rd.className = 'readout c1'; rd.textContent = m.text; }
+    };
+    ws.onclose = () => {
+      if (closedByUs) return;
+      rd.className = 'readout c1';
+      rd.textContent = 'Verbindung getrennt oder Raum voll.';
+    };
+    q('lv-new').addEventListener('click', () => send({ type: 'rematch' }));
+    return {
+      leave(){
+        closedByUs = true;
+        try { ws.close(); } catch (e) {}
+        return null;
+      }
+    };
+  }
+
+  function openLive(code){
+    if (current) leaveGame();
+    const ctx = { mode: 'live', gid: 'vier', save(){}, load(){ return null; }, done(){} };
+    $('gtitle').textContent = '🔴 Live-Duell';
+    $('gmeta').textContent = 'Vier gewinnt';
+    $('play').innerHTML = '';
+    $('hub').hidden = true; $('game').hidden = false;
+    window.scrollTo(0, 0);
+    current = { ctx, inst: null };
+    current.inst = liveStart(code, $('play'));
+  }
+
+  $('live-new').addEventListener('click', () => openLive(randCode()));
+  $('live-join').addEventListener('click', () => {
+    const code = $('live-code').value.trim().toUpperCase();
+    if (!/^[A-Z0-9]{6}$/.test(code)){ $('live-msg').textContent = 'Der Raumcode hat 6 Zeichen, z. B. K7P2QX.'; return; }
+    $('live-msg').textContent = '';
+    $('live-code').value = '';
+    openLive(code);
+  });
 
   /* ---------- Ereignisse ---------- */
   $('games').addEventListener('click', e => {
