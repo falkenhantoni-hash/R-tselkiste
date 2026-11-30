@@ -305,7 +305,9 @@ details ul{padding-left:18px;line-height:1.5}
     store.days[k] = store.days[k] || {};
     if (store.days[k][ctx.gid]) return store.days[k][ctx.gid].points;
     const pts = GAMES[ctx.gid].points(res);
-    store.days[k][ctx.gid] = { points: pts, value: res.value, par: res.par == null ? null : res.par };
+    let fmt = '';
+    try { fmt = GAMES[ctx.gid].fmt(res); } catch (e) {}
+    store.days[k][ctx.gid] = { points: pts, value: res.value, par: res.par == null ? null : res.par, fmt };
     save();
     return pts;
   }
@@ -1526,11 +1528,16 @@ details ul{padding-left:18px;line-height:1.5}
   }
 
   // Beim Beitritt: bereits heute abgeschlossene Spiele nachreichen (ohne Detailtext).
+  // Alle heutigen Ergebnisse an einen Raum senden. Gibt die Anzahl fehlgeschlagener Sendungen zurück.
+  async function syncRoom(code){
+    const day = dayKey(), e = dayEntries(day);
+    const jobs = Object.keys(e).map(gid => roomPost(code, { day, gid, name: store.name, points: Math.round(e[gid].points), fmt: e[gid].fmt || '' }));
+    const res = await Promise.allSettled(jobs);
+    return res.filter(r => r.status === 'rejected').length;
+  }
+
   function publishToward(code){
-    const day = dayKey();
-    for (const gid of Object.keys(dayEntries(day))){
-      roomPost(code, { day, gid, name: store.name, points: Math.round(dayEntries(day)[gid].points), fmt: '' }).catch(() => {});
-    }
+    syncRoom(code);
   }
 
   function renderRooms(){
@@ -1581,10 +1588,23 @@ details ul{padding-left:18px;line-height:1.5}
     $('hub').hidden = true; $('game').hidden = false;
     window.scrollTo(0, 0);
     current = { ctx, inst: { leave(){ return null; } } };
-    loadRoom(code, ctx.key);
+    syncRoom(code).then(failed => { if (current && current.ctx === ctx) loadRoom(code, ctx.key, failed); });
   }
 
-  async function loadRoom(code, day){
+  // Vier gewinnt gegeneinander im Raum: der Raumcode ist der Live-Code, kein extra Code nötig.
+  function playLiveInRoom(code){
+    leaveGame();
+    const ctx = { mode: 'live', gid: 'vier', key: dayKey(), save(){}, load(){ return null; }, done(){} };
+    $('gtitle').textContent = '🔴 Vier gewinnt';
+    $('gmeta').textContent = 'Live im Raum ' + code;
+    $('play').innerHTML = '';
+    $('hub').hidden = true; $('game').hidden = false;
+    window.scrollTo(0, 0);
+    current = { ctx, inst: null };
+    current.inst = liveStart(code, $('play'));
+  }
+
+  async function loadRoom(code, day, failed = 0){
     const play = $('play');
     let data;
     try {
@@ -1614,6 +1634,11 @@ details ul{padding-left:18px;line-height:1.5}
     const head = document.createElement('div'); head.className = 'readout';
     head.textContent = rows.length ? 'Code zum Teilen: ' + code : 'Noch niemand hat heute im Raum gespielt.';
     play.appendChild(head);
+    if (failed){
+      const warn = document.createElement('div'); warn.className = 'readout c1';
+      warn.textContent = failed + (failed === 1 ? ' Ergebnis konnte' : ' Ergebnisse konnten') + ' nicht gesendet werden. Prüfe deine Verbindung und öffne den Raum erneut.';
+      play.appendChild(warn);
+    }
 
     rows.forEach((p, idx) => {
       const card = document.createElement('section'); card.className = 'panel';
@@ -1635,7 +1660,9 @@ details ul{padding-left:18px;line-height:1.5}
     refresh.addEventListener('click', () => { play.innerHTML = '<div class="muted" style="text-align:center">Lade …</div>'; loadRoom(code, day); });
     const leaveRoom = document.createElement('button'); leaveRoom.textContent = 'Raum entfernen';
     leaveRoom.addEventListener('click', () => { store.rooms = store.rooms.filter(c => c !== code); save(); leaveGame(); });
-    btns.append(refresh, leaveRoom);
+    const live = document.createElement('button'); live.className = 'primary'; live.textContent = '🔴 Vier gewinnt gegeneinander';
+    live.addEventListener('click', () => playLiveInRoom(code));
+    btns.append(live, refresh, leaveRoom);
     play.appendChild(btns);
   }
 
