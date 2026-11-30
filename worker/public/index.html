@@ -1272,7 +1272,7 @@ details ul{padding-left:18px;line-height:1.5}
   }
 
   /* ---------- Worträtsel (Wordle-artig, deutsche Wortliste ohne Umlaute) ---------- */
-  const WORT_LIST = ["BLUME","BRIEF","BRAND","BLATT","DRUCK","DRAHT","FLUSS","FRAGE","GEIST","HONIG","HOTEL","KERZE","KLEID","KRANZ","KREIS","LEBEN","LIEBE","MARKT","MAUER","MONAT","MUSIK","NACHT","NEBEL","PFERD","PLATZ","RADIO","REGEN","ROSEN","SAMEN","SCHAF","SEGEL","SONNE","SPIEL","STEIN","STERN","TASSE","TIGER","TRAUM","UHREN","VOGEL","WAGEN","WOLKE","WALZE","FEDER","KARTE","LAMPE","SCHUH","SCHAL","BERGE","OFFEN","ANKER","APFEL","BADEN","BAUCH","BEUTE","BIRNE","BLECH","BRUCH","BRUST","DACHS","DOLCH","ELFEN","ENGEL","ERBSE","ESSEN","FAHNE","FALKE","FERNE","FESTE","FOLGE","FORST","FUNKE","GABEL","GEBET","GEIER","GEIGE","GLANZ","GREIS","GRUND","GRUBE","HAFEN","HAKEN","HALLE","HANDY","HASEN","HEBEL","HEFTE","HERDE","HOSEN","HUNDE","JAGEN","KABEL","KAMEL","KANNE","KANTE","KASSE","KEKSE","KISTE","KLANG","KNABE","KNOPF","KOHLE","KRONE","KUGEL","KUNST","LAGER","LANGE","LEDER","LEHRE","LINIE","LOCKE","LOTSE","MAGEN","MANGO","MASKE","MENGE","MESSE","METER","MIETE","MOTOR","NADEL","NAGEL","NUDEL","ORDEN","OLIVE","OPFER","PERLE","PILZE","PISTE","PLANE","PORTO","PUPPE","RABEN","RADAR","RAUCH","REGAL","REIHE","REISE","RINDE","RUDER","RUNDE","SALBE","SALAT","SEHNE","SEIDE","SEITE","SILBE","SPEER","STAUB","STIFT","STOLZ","STUFE","TAFEL","TANNE","TEICH","TEMPO","TONNE","TRUHE","VATER","VIELE","WARME","WASEN","WELLE","WERFT","WEIDE","WINDE","WINKE","WURST","ZANGE","ZEBRA","ZELLE","ZIEGE","ZUNGE"];
+  const WORT_LIST = ["BLUME","BRIEF","BRAND","BLATT","DRUCK","DRAHT","FLUSS","FRAGE","GEIST","HONIG","HOTEL","KERZE","KLEID","KRANZ","KREIS","LEBEN","LIEBE","MARKT","MAUER","MONAT","MUSIK","NACHT","NEBEL","PFERD","PLATZ","RADIO","REGEN","ROSEN","SAMEN","SCHAF","SEGEL","SONNE","SPIEL","STEIN","STERN","TASSE","TIGER","TRAUM","UHREN","VOGEL","WAGEN","WOLKE","WALZE","FEDER","KARTE","LAMPE","SCHUH","SCHAL","BERGE","OFFEN","ANKER","APFEL","BADEN","BAUCH","BEUTE","BIRNE","BLECH","BRUCH","BRUST","DACHS","DOLCH","ELFEN","ENGEL","ERBSE","ESSEN","FAHNE","FALKE","FERNE","FESTE","FOLGE","FORST","FUNKE","GABEL","GEBET","GEIER","GEIGE","GLANZ","GREIS","GRUND","GRUBE","HAFEN","HAKEN","HALLE","HASEN","HEBEL","HEFTE","HERDE","HOSEN","HUNDE","JAGEN","KABEL","KAMEL","KANNE","KANTE","KASSE","KEKSE","KISTE","KLANG","KNABE","KNOPF","KOHLE","KRONE","KUGEL","KUNST","LAGER","LANGE","LEDER","LEHRE","LINIE","LOCKE","LOTSE","MAGEN","MASKE","MENGE","MESSE","METER","MIETE","MOTOR","NADEL","NAGEL","NUDEL","ORDEN","OLIVE","OPFER","PERLE","PILZE","PUPPE","RABEN","RAUCH","REGAL","REIHE","REISE","RINDE","RUDER","RUNDE","SALBE","SALAT","SEHNE","SEIDE","SEITE","SILBE","SPEER","STAUB","STIFT","STOLZ","STUFE","TAFEL","TANNE","TEICH","TONNE","TRUHE","VATER","VIELE","WARME","WASEN","WELLE","WERFT","WEIDE","WINDE","WINKE","WURST","ZANGE","ZEBRA","ZELLE","ZIEGE","ZUNGE"];
 
   // Tagesauswahl ohne Wiederholung: die Liste wird einmal (fix) gemischt und dann der Reihe nach durchlaufen.
   function dayNumOf(seed){ const m = /(\d{4})-(\d{2})-(\d{2})$/.exec(seed); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000 : null; }
@@ -1298,16 +1298,18 @@ details ul{padding-left:18px;line-height:1.5}
     const target = pickNoRepeat(WORT_LIST, ctx.seed, 'wort');
     const s = ctx.load() || { rows: [], over: false, won: false };
     let gone = false;
-    root.innerHTML = '<div class="bar"><span>Versuch <b id="w-n">0</b> / 6</span><span class="muted">Grün richtig · Gelb anderer Platz</span></div>'
-      + '<div id="w-r" class="readout">Errate das 5-Buchstaben-Wort.</div>'
+    root.innerHTML = '<div class="bar"><span>Versuch <b id="w-n">0</b></span><span class="muted">🇩🇪 Deutsche Wörter</span></div>'
+      + '<div id="w-r" class="readout">Errate das 5-Buchstaben-Wort. Die Versuche sind unbegrenzt.</div>'
       + '<div id="w-g" class="wgrid"></div>'
-      + '<div class="row" style="justify-content:center"><input id="w-in" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Wort"><button id="w-ok" class="primary">Raten</button></div>';
+      + '<div class="row" style="justify-content:center"><input id="w-in" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Wort"><button id="w-ok" class="primary">Raten</button></div>'
+      + '<div class="row" style="justify-content:center"><button id="w-give">Aufgeben</button></div>';
     const q = id => root.querySelector('#' + id);
     function rowsText(){ return s.rows.map(r => r.ev.map(c => c === 'g' ? '🟩' : c === 'y' ? '🟨' : '⬛').join('')).join('\n'); }
     function render(){
       q('w-n').textContent = s.rows.length;
       const g = q('w-g'); g.innerHTML = '';
-      for (let k = 0; k < 6; k++){
+      const n = Math.max(6, s.rows.length + 1);
+      for (let k = 0; k < n; k++){
         const row = document.createElement('div'); row.className = 'wrow';
         for (let i = 0; i < 5; i++){
           const c = document.createElement('div'); c.className = 'wcell';
@@ -1318,29 +1320,33 @@ details ul{padding-left:18px;line-height:1.5}
         g.appendChild(row);
       }
     }
+    function finish(won){
+      if (s.over) return;
+      s.over = true; s.won = won;
+      ctx.save(null);
+      q('w-ok').disabled = true; q('w-in').disabled = true; q('w-give').disabled = true;
+      q('w-r').textContent = won ? '🎉 Gelöst in ' + s.rows.length + (s.rows.length === 1 ? ' Versuch.' : ' Versuchen.') : 'Das Wort war ' + target + '.';
+      render();
+      setTimeout(() => { if (gone) return; gone = true; ctx.done({ value: won ? s.rows.length : 99, won, rows: rowsText() }); }, 1100);
+    }
     function submit(){
       if (gone || s.over) return;
       const g = q('w-in').value.trim().toUpperCase();
       if (!/^[A-Z]{5}$/.test(g)){ q('w-r').textContent = 'Genau 5 Buchstaben von A bis Z, ohne Umlaute.'; return; }
+      if (!WORT_LIST.includes(g)){ q('w-r').textContent = g + ' steht nicht in der deutschen Wortliste. Probier ein anderes Wort.'; return; }
+      if (s.rows.some(r => r.g === g)){ q('w-r').textContent = g + ' hast du schon probiert.'; return; }
       s.rows.push({ g, ev: wortEval(g, target) });
       q('w-in').value = '';
-      if (g === target){ s.won = true; s.over = true; }
-      else if (s.rows.length >= 6) s.over = true;
+      if (g === target){ render(); return finish(true); }
+      ctx.save(s);
       render();
-      if (s.over){
-        q('w-r').textContent = s.won ? '🎉 Gelöst in ' + s.rows.length + (s.rows.length === 1 ? ' Versuch.' : ' Versuchen.') : 'Das Wort war ' + target + '.';
-        q('w-ok').disabled = true; q('w-in').disabled = true;
-        ctx.save(null);
-        setTimeout(() => { if (gone) return; gone = true; ctx.done({ value: s.won ? s.rows.length : 7, won: s.won, rows: rowsText() }); }, 1100);
-      } else {
-        ctx.save(s);
-        q('w-r').textContent = 'Noch ' + (6 - s.rows.length) + (6 - s.rows.length === 1 ? ' Versuch.' : ' Versuche.');
-      }
+      q('w-r').textContent = 'Versuch ' + s.rows.length + ' – nicht ganz. Weiter probieren!';
     }
     q('w-ok').addEventListener('click', submit);
     q('w-in').addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+    q('w-give').addEventListener('click', () => finish(false));
     render();
-    if (s.over){ q('w-ok').disabled = true; q('w-in').disabled = true; }
+    if (s.over){ q('w-ok').disabled = true; q('w-in').disabled = true; q('w-give').disabled = true; }
     return { leave(){ gone = true; return null; } };
   }
 
@@ -1438,7 +1444,7 @@ details ul{padding-left:18px;line-height:1.5}
 
   /* ---------- Wortverbinder: Wörter aus einer Buchstabenmenge bilden (ziehen oder tippen) ---------- */
   const VERB_BASES = ["KARTEN","MARKEN","LICHTER","GARTEN","SCHALE","FEDERN","STERNE","BERGEN","KANTEN","BAUERN","LIEBEN","SPIELER","FREUND"];
-  const VERB_DICT = ["KARTE","KARTEN","KERN","KRAN","KRANE","ANKER","RANKE","TANK","TRANK","KATER","TARN","KRAMEN","MARKE","MARKEN","MARK","ARMEN","ARM","MARE","LICHT","LICHTER","LEICHT","TIER","LITER","ECHT","HIRTE","RECHT","GARTEN","GARN","TRAGEN","RATE","TAGE","SCHALE","SCHAL","ACHSE","SACHE","HALS","HASE","ASCHE","LASCHE","FEDERN","FEDER","ERDE","REDE","FERN","STERNE","STERN","RENTE","ERNTE","NEST","REST","BERGEN","BERG","GEBEN","REGEN","REBE","GENE","KANTEN","KANTE","TANKEN","TANNE","KANNE","BAUERN","BAUER","RABE","NABE","RUNE","LIEBEN","LIEBE","BLEI","BEIN","NEBEL","LEBEN","SPIELER","SPIELE","SPIEL","LEISE","PIER","SEIL","LEIER","FREUND","FUND","RUNDE","RUND"];
+  const VERB_DICT = ["KARTE","KARTEN","KERN","KRAN","KRANE","ANKER","RANKE","TANK","TRANK","KATER","TARN","KRAMEN","MARKE","MARKEN","MARK","ARMEN","ARM","LICHT","LICHTER","LEICHT","TIER","LITER","ECHT","HIRTE","RECHT","GARTEN","GARN","TRAGEN","RATE","TAGE","SCHALE","SCHAL","ACHSE","SACHE","HALS","HASE","ASCHE","LASCHE","FEDERN","FEDER","ERDE","REDE","FERN","STERNE","STERN","RENTE","ERNTE","NEST","REST","BERGEN","BERG","GEBEN","REGEN","REBE","GENE","KANTEN","KANTE","TANKEN","TANNE","KANNE","BAUERN","BAUER","RABE","NABE","RUNE","LIEBEN","LIEBE","BLEI","BEIN","NEBEL","LEBEN","SPIELER","SPIELE","SPIEL","LEISE","SEIL","LEIER","FREUND","FUND","RUNDE","RUND"];
 
   function verbCanForm(w, base){
     const cnt = {};
@@ -1775,17 +1781,17 @@ details ul{padding-left:18px;line-height:1.5}
       fmt: r => fmtTime(r.sec * 1000) + ' · ' + r.mistakes + ' Fehler',
       points: r => clamp(1000 - Math.max(0, r.value - NONO_PAR) * 2),
       share: r => '🖼️ Nonogramm: ' + fmtTime(r.sec * 1000) + ' · ' + r.mistakes + ' Fehler', start: nonoStart },
-    wort: { code: 'W', icon: '🔤', name: 'Worträtsel', desc: 'Errate das Wort in höchstens 6 Versuchen', better: 'low',
-      fmt: r => r.won ? 'Gelöst in ' + r.value + (r.value === 1 ? ' Versuch' : ' Versuchen') : 'Nicht gelöst',
-      points: r => r.won ? clamp(1000 - (r.value - 1) * 160) : 0,
-      share: r => (r.won ? '🔤 ' + r.value + '/6' : '🔤 X/6') + '\n' + r.rows,
+    wort: { code: 'W', icon: '🔤', name: 'Worträtsel', desc: 'Errate das deutsche Wort · unbegrenzt Versuche', better: 'low',
+      fmt: r => r.won ? 'Gelöst in ' + r.value + (r.value === 1 ? ' Versuch' : ' Versuchen') : 'Aufgegeben',
+      points: r => r.won ? clamp(Math.max(100, 1000 - (r.value - 1) * 120)) : 0,
+      share: r => (r.won ? '🔤 ' + r.value + ' Versuche' : '🔤 aufgegeben') + '\n' + r.rows,
       start: wortStart },
     zahl: { code: 'Z', icon: '🧱', name: '2048', desc: 'Schiebe Kacheln zusammen · Punkte zählen', better: 'high',
       fmt: r => r.value + ' Punkte',
       points: r => clamp(r.value / 10),
       share: r => '🧱 2048: ' + r.value + ' Punkte',
       start: zahlStart },
-    verb: { code: 'O', icon: '🔗', name: 'Wortverbinder', desc: 'Ziehe Buchstaben zu Wörtern · finde möglichst viele', better: 'high',
+    verb: { code: 'O', icon: '🔗', name: 'Wortverbinder', desc: 'Ziehe deutsche Buchstaben zu Wörtern · finde möglichst viele', better: 'high',
       fmt: r => r.found + ' / ' + r.total + ' Wörter',
       points: r => clamp(r.value),
       share: r => '🔗 Wortverbinder: ' + r.found + '/' + r.total + ' Wörter',
