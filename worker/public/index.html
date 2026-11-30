@@ -1406,7 +1406,7 @@ details ul{padding-left:18px;line-height:1.5}
     let tileEls = new Array(16).fill(null);   // Kachel-Element je Feld (null = leer)
 
     root.innerHTML = '<div id="z-area" class="z-area">'
-      + '<div class="bar"><span>Punkte <b id="z-s">0</b></span><span class="muted">Wischen oder Pfeiltasten</span></div>'
+      + '<div class="bar"><span>Punkte <b id="z-s">0</b></span><span class="muted">Überall wischen</span></div>'
       + '<div id="z-r" class="readout">Schiebe gleiche Kacheln zusammen.</div>'
       + '<div id="z-board" class="z-board"><div class="z-bg">' + '<i></i>'.repeat(16) + '</div><div id="z-tiles" class="z-tiles"></div></div>'
       + '</div>'
@@ -1508,7 +1508,28 @@ details ul{padding-left:18px;line-height:1.5}
       if (!canMove(st.b)) finish(); else ctx.save(st);
     }
     const onKey = e => { if (keyMap[e.key] !== undefined){ e.preventDefault(); step(keyMap[e.key]); } };
-    function cleanup(){ document.removeEventListener('keydown', onKey); }
+    // Wischen überall auf dem Spielbildschirm: Pointer-Events am Dokument, solange 2048 läuft
+    const game = document.getElementById('game');
+    const prevTouch = game.style.touchAction;
+    game.style.touchAction = 'none';
+    let sx = 0, sy = 0, tracking = false;
+    const onDown = e => { sx = e.clientX; sy = e.clientY; tracking = true; };
+    const onUp = e => {
+      if (!tracking) return;
+      tracking = false;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+      if (Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 0 : 1);
+      else step(dy < 0 ? 2 : 3);
+    };
+    const onCancel = () => { tracking = false; };
+    function cleanup(){
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('pointerup', onUp);
+      document.removeEventListener('pointercancel', onCancel);
+      game.style.touchAction = prevTouch;
+    }
 
     if (!saved){
       const r0 = rng(hash(sd + ':0'));
@@ -1517,23 +1538,10 @@ details ul{padding-left:18px;line-height:1.5}
     build();
     q('z-end').addEventListener('click', finish);
 
-    // Wischen: auf dem ganzen Spielfeld (Pointer-Events funktionieren mit Maus, Touch und Stift)
-    const area = q('z-area');
-    let sx = 0, sy = 0, tracking = false;
-    area.addEventListener('pointerdown', e => {
-      sx = e.clientX; sy = e.clientY; tracking = true;
-      try { area.setPointerCapture(e.pointerId); } catch (_) {}
-    });
-    area.addEventListener('pointerup', e => {
-      if (!tracking) return;
-      tracking = false;
-      const dx = e.clientX - sx, dy = e.clientY - sy;
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
-      if (Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 0 : 1);
-      else step(dy < 0 ? 2 : 3);
-    });
-    area.addEventListener('pointercancel', () => { tracking = false; });
     document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('pointerup', onUp);
+    document.addEventListener('pointercancel', onCancel);
     if (!canMove(st.b) && !st.over) finish();
     return { leave(){ gone = true; cleanup(); return null; } };
   }
