@@ -153,6 +153,12 @@ details ul{padding-left:18px;line-height:1.5}
 .zgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#0a2236;padding:8px;border-radius:16px;max-width:340px;margin:0 auto;touch-action:none}
 .zcell{aspect-ratio:1;border-radius:10px;background:#153247;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.2rem;color:var(--ink)}
 .dpad{display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center}
+.vwheel{position:relative;width:260px;height:260px;margin:8px auto;touch-action:none}
+.vl{position:absolute;width:46px;height:46px;border-radius:50%;background:var(--cell);color:var(--text);font-weight:900;font-size:1.2rem;display:flex;align-items:center;justify-content:center;user-select:none;touch-action:none;transition:background .15s,transform .15s}
+.vl.on{background:var(--accent);color:var(--ink);transform:scale(1.08)}
+.vword{min-height:36px;text-align:center;font-size:1.4rem;font-weight:900;letter-spacing:.15em}
+.vchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.vchip{padding:4px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:700;font-size:.9rem}
 </style>
 </head>
 <body>
@@ -672,7 +678,7 @@ details ul{padding-left:18px;line-height:1.5}
       });
       root.querySelector('#vm-accept').addEventListener('click', () => {
         const raw = root.querySelector('#vm-dcode').value.trim().toUpperCase();
-        const m = raw.match(/^([SLBVKPUNWZ])-([A-Z0-9]{6})-(\d+)$/);
+        const m = raw.match(/^([SLBVKPUNWZO])-([A-Z0-9]{6})-(\d+)$/);
         if (!m){ root.querySelector('#vm-msg').textContent = 'Das sieht nicht nach einem Duell-Code aus. Beispiel: V-K7P2QX-840'; return; }
         if (CODE_TO_GAME[m[1]] !== 'vier'){ root.querySelector('#vm-msg').textContent = 'Dieser Code gehört zu einem anderen Spiel.'; return; }
         leaveGame();
@@ -1413,6 +1419,126 @@ details ul{padding-left:18px;line-height:1.5}
     return { leave(){ gone = true; cleanup(); return null; } };
   }
 
+  /* ---------- Wortverbinder: Wörter aus einer Buchstabenmenge bilden (ziehen oder tippen) ---------- */
+  const VERB_BASES = ['KARTEN', 'MARKEN', 'LICHTER', 'GARTEN'];
+  const VERB_DICT = ['KARTE','KARTEN','KERN','KRAN','KRANE','ANKER','RANKE','TANK','TRANK','KATER','TARN','KRAMEN','MARKE','MARKEN','MARK','ARMEN','ARM','MARE','LICHT','LICHTER','LEICHT','TIER','LITER','ECHT','HIRTE','RECHT','GARTEN','GARN','TRAGEN','RATE','TAGE'];
+
+  function verbCanForm(w, base){
+    const cnt = {};
+    for (const c of base) cnt[c] = (cnt[c] || 0) + 1;
+    for (const c of w){ if (!cnt[c]) return false; cnt[c]--; }
+    return true;
+  }
+
+  // Die Buchstabenmenge kommt aus dem Seed. Gewählt wird die erste Basis mit mindestens 5 Wörtern.
+  function verbSetup(seed){
+    const h = hash(seed);
+    for (let k = 0; k < VERB_BASES.length; k++){
+      const base = VERB_BASES[(h + k) % VERB_BASES.length];
+      const valid = VERB_DICT.filter(w => w.length >= 3 && verbCanForm(w, base));
+      if (valid.length >= 5) return { base, valid };
+    }
+    const base = VERB_BASES[0];
+    return { base, valid: VERB_DICT.filter(w => w.length >= 3 && verbCanForm(w, base)) };
+  }
+
+  function verbStart(ctx, root){
+    const { base, valid } = verbSetup(ctx.seed);
+    const weight = w => w.length * w.length;
+    const total = valid.reduce((a, w) => a + weight(w), 0);
+    const saved = ctx.load();
+    const s = saved || { found: [], over: false };
+    let gone = false, drawing = false, path = [];
+
+    // Anfangsreihenfolge der Buchstaben ist für alle am Tag gleich.
+    let letters = base.split('');
+    const rr = rng(hash(ctx.seed + ':l'));
+    for (let i = letters.length - 1; i > 0; i--){ const j = Math.floor(rr() * (i + 1)); [letters[i], letters[j]] = [letters[j], letters[i]]; }
+
+    root.innerHTML = '<div class="bar"><span>Gefunden <b id="v-n">0</b> / ' + valid.length + '</span><span class="muted">Ziehe über die Buchstaben</span></div>'
+      + '<div id="v-w" class="vword"></div>'
+      + '<div id="v-r" class="readout">Bilde Wörter aus diesen Buchstaben.</div>'
+      + '<div id="v-wheel" class="vwheel"></div>'
+      + '<div class="row" style="justify-content:center"><button id="v-sh">🔀 Mischen</button><button id="v-del">Löschen</button><button id="v-end" class="primary">Fertig</button></div>'
+      + '<div id="v-chips" class="vchips"></div>';
+    const q = id => root.querySelector('#' + id);
+
+    function buildWheel(){
+      const wheel = q('v-wheel'); wheel.innerHTML = '';
+      const N = letters.length, R = 95, C = 130;
+      letters.forEach((ch, i) => {
+        const a = -Math.PI / 2 + 2 * Math.PI * i / N;
+        const el = document.createElement('div');
+        el.className = 'vl'; el.dataset.i = i; el.textContent = ch;
+        el.style.left = (C + R * Math.cos(a) - 23) + 'px';
+        el.style.top = (C + R * Math.sin(a) - 23) + 'px';
+        wheel.appendChild(el);
+      });
+      markPath();
+    }
+    function markPath(){
+      root.querySelectorAll('.vl').forEach(el => el.classList.toggle('on', path.includes(+el.dataset.i)));
+      q('v-w').textContent = path.map(i => letters[i]).join('');
+    }
+    function clearPath(){ path = []; markPath(); }
+    function addLetter(i){ if (!path.includes(i)){ path.push(i); markPath(); } }
+    function renderChips(){
+      q('v-n').textContent = s.found.length;
+      const c = q('v-chips'); c.innerHTML = '';
+      s.found.slice().sort((a, b) => b.length - a.length || a.localeCompare(b)).forEach(w => {
+        const chip = document.createElement('span'); chip.className = 'vchip'; chip.textContent = w; c.appendChild(chip);
+      });
+    }
+    function pct(){ return Math.round(1000 * s.found.reduce((a, w) => a + weight(w), 0) / total); }
+    function finish(){
+      if (s.over) return;
+      s.over = true;
+      ctx.save(null);
+      q('v-r').textContent = s.found.length === valid.length ? '🎉 Alle Wörter gefunden!' : 'Fertig. ' + s.found.length + ' von ' + valid.length + ' Wörtern.';
+      setTimeout(() => { if (gone) return; gone = true; cleanup(); ctx.done({ value: pct(), found: s.found.length, total: valid.length }); }, 900);
+    }
+    function submitPath(){
+      const w = path.map(i => letters[i]).join('');
+      clearPath();
+      if (gone || s.over || !w) return;
+      if (w.length < 3){ q('v-r').textContent = 'Mindestens 3 Buchstaben.'; return; }
+      if (s.found.includes(w)){ q('v-r').textContent = w + ' hast du schon.'; return; }
+      if (!valid.includes(w)){ q('v-r').textContent = w + ' ist nicht dabei.'; return; }
+      s.found.push(w);
+      q('v-r').textContent = '✓ ' + w;
+      renderChips();
+      if (s.found.length === valid.length) finish(); else ctx.save(s);
+    }
+
+    const wheel = q('v-wheel');
+    wheel.addEventListener('pointerdown', e => {
+      const el = e.target.closest('.vl');
+      if (!el || gone || s.over) return;
+      drawing = true; clearPath(); addLetter(+el.dataset.i);
+    });
+    wheel.addEventListener('pointermove', e => {
+      if (!drawing) return;
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const t = el && el.closest ? el.closest('.vl') : null;
+      if (t) addLetter(+t.dataset.i);
+    });
+    const onUp = () => { if (!drawing) return; drawing = false; submitPath(); };
+    function cleanup(){ document.removeEventListener('pointerup', onUp); }
+    document.addEventListener('pointerup', onUp);
+
+    q('v-sh').addEventListener('click', () => {
+      for (let i = letters.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [letters[i], letters[j]] = [letters[j], letters[i]]; }
+      buildWheel();
+    });
+    q('v-del').addEventListener('click', clearPath);
+    q('v-end').addEventListener('click', finish);
+
+    buildWheel();
+    renderChips();
+    if (s.over) finish();
+    return { leave(){ gone = true; cleanup(); return null; } };
+  }
+
   /* ---------- Spiele-Register ---------- */
   const GAMES = {
     sonar: { code: 'S', icon: '📡', name: 'SONAR', desc: '3 U-Boote im 15×15-Nebel finden', better: 'low',
@@ -1455,12 +1581,17 @@ details ul{padding-left:18px;line-height:1.5}
       points: r => clamp(r.value / 10),
       share: r => '🧱 2048: ' + r.value + ' Punkte',
       start: zahlStart },
+    verb: { code: 'O', icon: '🔗', name: 'Wortverbinder', desc: 'Ziehe Buchstaben zu Wörtern · finde möglichst viele', better: 'high',
+      fmt: r => r.found + ' / ' + r.total + ' Wörter',
+      points: r => clamp(r.value),
+      share: r => '🔗 Wortverbinder: ' + r.found + '/' + r.total + ' Wörter',
+      start: verbStart },
     lights: { code: 'L', icon: '💡', name: 'Lichter', desc: 'Alle Lichter aus, möglichst wenige Züge', better: 'low',
       fmt: r => r.value + ' Züge (Par ' + r.par + ')',
       points: r => clamp(1000 - Math.max(0, r.value - r.par) * 60),
       share: r => 'Lichter: ' + r.value + ' Züge, Par ' + r.par, start: lightsStart }
   };
-  const CODE_TO_GAME = { S: 'sonar', L: 'lights', B: 'blitz', V: 'vier', K: 'knacker', P: 'puzzle', U: 'sudoku', N: 'nono', W: 'wort', Z: 'zahl' };
+  const CODE_TO_GAME = { S: 'sonar', L: 'lights', B: 'blitz', V: 'vier', K: 'knacker', P: 'puzzle', U: 'sudoku', N: 'nono', W: 'wort', Z: 'zahl', O: 'verb' };
 
   /* ---------- Hub ---------- */
   function renderHub(){
@@ -1852,7 +1983,7 @@ details ul{padding-left:18px;line-height:1.5}
   });
   $('accept').addEventListener('click', () => {
     const raw = $('code').value.trim().toUpperCase();
-    const m = raw.match(/^([SLBVKPUNWZ])-([A-Z0-9]{6})-(\d+)$/);
+    const m = raw.match(/^([SLBVKPUNWZO])-([A-Z0-9]{6})-(\d+)$/);
     if (!m){ $('duel-msg').textContent = 'Das sieht nicht nach einem Code aus. Beispiel: V-K7P2QX-840'; return; }
     const gid = CODE_TO_GAME[m[1]];
     $('duel-msg').textContent = '';
