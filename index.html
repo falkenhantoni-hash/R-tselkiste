@@ -167,6 +167,18 @@ details ul{padding-left:18px;line-height:1.5}
   <div id="games" class="games"></div>
 
   <section class="panel">
+    <div class="kicker">Räume · Punkte teilen</div>
+    <input id="rm-name" placeholder="Dein Name (max. 20 Zeichen)" maxlength="20" autocomplete="off">
+    <div class="row">
+      <button id="rm-new" class="primary">Neuer Raum</button>
+      <input id="rm-code" placeholder="Raumcode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6">
+      <button id="rm-join">Beitreten</button>
+    </div>
+    <div id="rm-list"></div>
+    <div id="rm-msg" class="muted"></div>
+  </section>
+
+  <section class="panel">
     <div class="kicker">Duell per Code</div>
     <div class="row">
       <input id="code" placeholder="z. B. V-K7P2QX-840" autocomplete="off" autocapitalize="characters" spellcheck="false">
@@ -246,6 +258,8 @@ details ul{padding-left:18px;line-height:1.5}
 
   const store = load();
   store.days = store.days || {};
+  store.rooms = store.rooms || [];
+  store.name = store.name || '';
   store.live = store.live || {};
   let soundOn = !!store.sound;
   let current = null;
@@ -1257,6 +1271,7 @@ details ul{padding-left:18px;line-height:1.5}
 
   /* ---------- Hub ---------- */
   function renderHub(){
+    renderRooms();
     $('today').textContent = dateLabel() + ' · ' + Object.keys(GAMES).length + ' Spiele, ein Tages-Score';
     $('max').textContent = MAXP().toLocaleString('de-DE');
     const today = dayEntries(dayKey());
@@ -1342,7 +1357,7 @@ details ul{padding-left:18px;line-height:1.5}
     $('play').innerHTML = '';
     $('game').hidden = true; $('hub').hidden = false;
     let pts = null;
-    if (ctx.mode === 'daily'){ pts = recordDaily(ctx, res); ctx.save(null); }
+    if (ctx.mode === 'daily'){ pts = recordDaily(ctx, res); ctx.save(null); publishResult(ctx, res, Math.round(pts)); }
     renderHub();
     showResult(ctx, res, pts);
   }
@@ -1401,6 +1416,7 @@ details ul{padding-left:18px;line-height:1.5}
   /* ---------- Live-Duell Vier gewinnt (Cloudflare Worker) ---------- */
   // Nach dem Deploy des Workers ggf. anpassen: wss://<name>.<subdomain>.workers.dev/ws
   const LIVE_WS = 'wss://raetselkiste.falkenhantoni.workers.dev/ws';
+  const LIVE_HTTP = LIVE_WS.replace(/^wss:/, 'https:').replace(/\/ws$/, '');
 
   function liveStart(code, root){
     let seat = 0, game = null, present = 1, closedByUs = false;
@@ -1476,6 +1492,135 @@ details ul{padding-left:18px;line-height:1.5}
         return null;
       }
     };
+  }
+
+  /* ---------- Räume: Tagespunkte mit anderen teilen (Cloudflare Worker) ---------- */
+  async function roomPost(code, body){
+    const r = await fetch(LIVE_HTTP + '/room/' + code + '/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+  }
+
+  // Nach jedem fertigen Tagesspiel an alle Räume senden. Die Punkte sind nur Zahlen, keine Spielstände.
+  function publishResult(ctx, res, pts){
+    if (!store.rooms.length || !store.name || pts == null) return;
+    let fmt = '';
+    try { fmt = GAMES[ctx.gid].fmt(res); } catch (e) {}
+    const body = { day: ctx.key, gid: ctx.gid, name: store.name, points: pts, fmt };
+    for (const code of store.rooms) roomPost(code, body).catch(() => {});
+  }
+
+  // Beim Beitritt: bereits heute abgeschlossene Spiele nachreichen (ohne Detailtext).
+  function publishToward(code){
+    const day = dayKey();
+    for (const gid of Object.keys(dayEntries(day))){
+      roomPost(code, { day, gid, name: store.name, points: Math.round(dayEntries(day)[gid].points), fmt: '' }).catch(() => {});
+    }
+  }
+
+  function renderRooms(){
+    if (!$('rm-name').value) $('rm-name').value = store.name || '';
+    const list = $('rm-list'); list.innerHTML = '';
+    if (!store.rooms.length){ list.innerHTML = '<div class="muted">Noch kein Raum. Lege einen an oder tritt einem bei.</div>'; return; }
+    for (const code of store.rooms){
+      const row = document.createElement('div'); row.className = 'btns';
+      const open = document.createElement('button'); open.className = 'primary'; open.textContent = 'Raum ' + code + ' öffnen';
+      open.addEventListener('click', () => openRoom(code));
+      const leave = document.createElement('button'); leave.textContent = '✕'; leave.setAttribute('aria-label', 'Raum ' + code + ' entfernen');
+      leave.addEventListener('click', () => { store.rooms = store.rooms.filter(c => c !== code); save(); renderRooms(); });
+      row.append(open, leave);
+      list.appendChild(row);
+    }
+  }
+
+  function roomNameOk(){
+    const n = $('rm-name').value.trim().slice(0, 20);
+    if (!n){ $('rm-msg').textContent = 'Bitte zuerst deinen Namen eintragen.'; return false; }
+    store.name = n; save(); return true;
+  }
+
+  function addRoom(code){
+    if (!store.rooms.includes(code)) store.rooms.push(code);
+    save();
+    publishToward(code);
+    renderRooms();
+    openRoom(code);
+  }
+
+  $('rm-new').addEventListener('click', () => { if (roomNameOk()) addRoom(randCode()); });
+  $('rm-join').addEventListener('click', () => {
+    if (!roomNameOk()) return;
+    const code = $('rm-code').value.trim().toUpperCase();
+    if (!/^[A-Z0-9]{6}$/.test(code)){ $('rm-msg').textContent = 'Der Raumcode hat 6 Zeichen, z. B. K7P2QX.'; return; }
+    $('rm-msg').textContent = '';
+    $('rm-code').value = '';
+    addRoom(code);
+  });
+
+  function openRoom(code){
+    if (current) leaveGame();
+    const ctx = { mode: 'room', gid: 'room', key: dayKey(), save(){}, load(){ return null; }, done(){} };
+    $('gtitle').textContent = '👥 Raum ' + code;
+    $('gmeta').textContent = 'Punkte heute';
+    $('play').innerHTML = '<div class="muted" style="text-align:center">Lade …</div>';
+    $('hub').hidden = true; $('game').hidden = false;
+    window.scrollTo(0, 0);
+    current = { ctx, inst: { leave(){ return null; } } };
+    loadRoom(code, ctx.key);
+  }
+
+  async function loadRoom(code, day){
+    const play = $('play');
+    let data;
+    try {
+      const r = await fetch(LIVE_HTTP + '/room/' + code + '/board?day=' + day);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      data = await r.json();
+    } catch (e) {
+      if (!current || current.ctx.mode !== 'room') return;
+      play.innerHTML = '';
+      const msg = document.createElement('div'); msg.className = 'readout c1';
+      msg.textContent = 'Der Raum konnte nicht geladen werden. Prüfe deine Verbindung.';
+      play.appendChild(msg);
+      return;
+    }
+    if (!current || current.ctx.mode !== 'room') return;
+    play.innerHTML = '';
+
+    const players = {};
+    for (const e of data.entries){
+      const p = players[e.name] = players[e.name] || { name: e.name, total: 0, games: [] };
+      p.total += e.points;
+      p.games.push(e);
+    }
+    const order = Object.keys(GAMES);
+    const rows = Object.values(players).sort((a, b) => b.total - a.total);
+
+    const head = document.createElement('div'); head.className = 'readout';
+    head.textContent = rows.length ? 'Code zum Teilen: ' + code : 'Noch niemand hat heute im Raum gespielt.';
+    play.appendChild(head);
+
+    rows.forEach((p, idx) => {
+      const card = document.createElement('section'); card.className = 'panel';
+      const top = document.createElement('div'); top.className = 'bar';
+      const nm = document.createElement('b'); nm.textContent = (idx === 0 && rows.length > 1 ? '🏆 ' : '') + p.name;
+      const tot = document.createElement('span'); tot.textContent = p.total.toLocaleString('de-DE') + ' / ' + MAXP().toLocaleString('de-DE');
+      top.append(nm, tot);
+      card.appendChild(top);
+      p.games.sort((a, b) => order.indexOf(a.gid) - order.indexOf(b.gid)).forEach(e => {
+        const line = document.createElement('div'); line.className = 'muted';
+        line.textContent = GAMES[e.gid].icon + ' ' + GAMES[e.gid].name + ': ' + e.points + (e.fmt ? ' · ' + e.fmt : '');
+        card.appendChild(line);
+      });
+      play.appendChild(card);
+    });
+
+    const btns = document.createElement('div'); btns.className = 'btns';
+    const refresh = document.createElement('button'); refresh.textContent = '🔄 Aktualisieren';
+    refresh.addEventListener('click', () => { play.innerHTML = '<div class="muted" style="text-align:center">Lade …</div>'; loadRoom(code, day); });
+    const leaveRoom = document.createElement('button'); leaveRoom.textContent = 'Raum entfernen';
+    leaveRoom.addEventListener('click', () => { store.rooms = store.rooms.filter(c => c !== code); save(); leaveGame(); });
+    btns.append(refresh, leaveRoom);
+    play.appendChild(btns);
   }
 
   /* ---------- Ereignisse ---------- */

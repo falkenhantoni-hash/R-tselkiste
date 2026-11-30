@@ -1,5 +1,19 @@
-// Live-Duell für Vier gewinnt: ein Durable Object pro Raumcode.
-// Der Server hält das Brett und prüft jeden Zug, damit beide Seiten denselben Stand sehen.
+// Rätselkiste-Server: ein Durable Object pro Raumcode.
+// 1) Live-Duell für Vier gewinnt (WebSocket): der Server hält das Brett und prüft jeden Zug.
+// 2) Raum-Punkte (HTTP): Tagesergebnisse eines Raums, sichtbar für alle, die den Code kennen.
+
+const GAME_IDS = ['sonar', 'lights', 'blitz', 'vier', 'knacker', 'puzzle', 'sudoku', 'nono'];
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Max-Age': '86400'
+};
+
+function json(obj, status = 200){
+  return new Response(JSON.stringify(obj), { status, headers: { ...CORS, 'content-type': 'application/json; charset=utf-8' } });
+}
 
 const C4W = (() => {
   const out = [];
@@ -39,7 +53,41 @@ export class Room {
 
   async fetch(req){
     await this.ready;
-    if (req.headers.get('Upgrade') !== 'websocket') return new Response('Erwartet WebSocket', { status: 426 });
+    const url = new URL(req.url);
+    if (req.headers.get('Upgrade') === 'websocket') return this.join(req);
+    if (req.method === 'POST' && url.pathname.endsWith('/submit')) return this.submit(req);
+    if (req.method === 'GET' && url.pathname.endsWith('/board')) return this.board(url);
+    return json({ error: 'Nicht gefunden.' }, 404);
+  }
+
+  // ---------- Raum-Punkte ----------
+
+  async submit(req){
+    let m;
+    try { m = await req.json(); } catch (e) { return json({ error: 'Ungültige Daten.' }, 400); }
+    const day = String(m.day || '');
+    const gid = String(m.gid || '');
+    const name = String(m.name || '').trim();
+    const points = Number(m.points);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return json({ error: 'Ungültiges Datum.' }, 400);
+    if (!GAME_IDS.includes(gid)) return json({ error: 'Unbekanntes Spiel.' }, 400);
+    if (!name || name.length > 20) return json({ error: 'Name fehlt oder ist zu lang (max. 20 Zeichen).' }, 400);
+    if (!Number.isInteger(points) || points < 0 || points > 1000) return json({ error: 'Ungültige Punkte.' }, 400);
+    const fmt = String(m.fmt || '').slice(0, 60);
+    await this.state.storage.put('s:' + day + ':' + gid + ':' + name, { name, gid, points, fmt });
+    return json({ ok: true });
+  }
+
+  async board(url){
+    const day = url.searchParams.get('day') || '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return json({ error: 'Ungültiges Datum.' }, 400);
+    const map = await this.state.storage.list({ prefix: 's:' + day + ':' });
+    return json({ day, entries: [...map.values()] });
+  }
+
+  // ---------- Live-Duell (WebSocket) ----------
+
+  async join(req){
     const existing = this.state.getWebSockets();
     if (existing.length >= 2) return new Response('Raum ist voll', { status: 409 });
     const taken = existing.map(ws => ws.deserializeAttachment()?.seat);
@@ -108,13 +156,20 @@ export class Room {
 
 export default {
   async fetch(req, env){
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const url = new URL(req.url);
+
     if (url.pathname === '/ws'){
       const code = (url.searchParams.get('room') || '').toUpperCase();
       if (!/^[A-Z0-9]{6}$/.test(code)) return new Response('Ungültiger Raumcode', { status: 400 });
-      const stub = env.ROOM.get(env.ROOM.idFromName(code));
-      return stub.fetch(req);
+      return env.ROOM.get(env.ROOM.idFromName(code)).fetch(req);
     }
-    return new Response('Rätselkiste Live-Server läuft.', { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+
+    const m = url.pathname.match(/^\/room\/([A-Z0-9]{6})\/(submit|board)$/i);
+    if (m){
+      return env.ROOM.get(env.ROOM.idFromName(m[1].toUpperCase())).fetch(req);
+    }
+
+    return new Response('Rätselkiste Server läuft.', { status: 200, headers: { ...CORS, 'content-type': 'text/plain; charset=utf-8' } });
   }
 };
