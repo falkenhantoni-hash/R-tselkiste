@@ -14,7 +14,7 @@ body{display:flex;justify-content:center;padding:calc(env(safe-area-inset-top) +
 header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 h1{margin:0;font-size:1.5rem;letter-spacing:.1em;font-weight:900}
 .tag{color:var(--muted);font-size:.8rem;margin-top:3px}
-button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 13px;cursor:pointer;touch-action:manipulation}
+button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 13px;cursor:pointer;touch-action:manipulation;transition:transform .12s ease,background-color .2s ease,opacity .2s ease,box-shadow .2s ease}
 button:active{transform:scale(.96)}
 button:disabled{opacity:.5}
 input{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px;flex:1;min-width:0;text-transform:uppercase}
@@ -89,6 +89,8 @@ details ul{padding-left:18px;line-height:1.5}
 .word{font-size:3.2rem;font-weight:900;text-align:center;padding:14px 0;min-height:86px}
 .chips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .chip{font-size:1.1rem;font-weight:900;padding:18px 8px;border-radius:16px;border:0;color:#0b0b0b}
+.bump{animation:bump .4s cubic-bezier(.2,.9,.3,1)}
+@keyframes bump{0%{transform:scale(.97);opacity:.6}55%{transform:scale(1.02);opacity:1}100%{transform:none}}
 .flashok{animation:fok .25s}
 .flashbad{animation:fbad .25s}
 @keyframes fok{50%{transform:scale(1.08)}}
@@ -150,9 +152,6 @@ details ul{padding-left:18px;line-height:1.5}
 .wcell.wg{background:var(--accent);color:var(--ink)}
 .wcell.wy{background:var(--c3);color:var(--ink)}
 .wcell.wx{background:#2a3d4e}
-.zgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#0a2236;padding:8px;border-radius:16px;max-width:340px;margin:0 auto;touch-action:none}
-.zcell{aspect-ratio:1;border-radius:10px;background:#153247;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.2rem;color:var(--ink)}
-.dpad{display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center}
 .vwheel{position:relative;width:260px;height:260px;margin:8px auto;touch-action:none}
 .vl{position:absolute;width:46px;height:46px;border-radius:50%;background:var(--cell);color:var(--text);font-weight:900;font-size:1.2rem;display:flex;align-items:center;justify-content:center;user-select:none;touch-action:none;transition:background .15s,transform .15s}
 .vl.on{background:var(--accent);color:var(--ink);transform:scale(1.08)}
@@ -162,11 +161,54 @@ details ul{padding-left:18px;line-height:1.5}
 .kchip{min-width:52px;min-height:52px;border-radius:12px;background:var(--cell);color:var(--text);font-weight:900;font-size:1.25rem;margin:4px;border:0}
 .kchip:disabled{opacity:.35}
 .kchip.sel{background:var(--accent);color:var(--ink)}
-.mgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:360px;margin:0 auto;touch-action:manipulation}
+.mgrid{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);gap:5px;width:min(100%,calc(100vh - 250px),440px);width:min(100%,calc(100dvh - 250px),440px);aspect-ratio:1;margin:0 auto;touch-action:manipulation}
 .mc{aspect-ratio:1;border-radius:6px;background:var(--cell);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1rem;user-select:none}
 .mc.o{background:#0a2236}
 .mc.m{background:#ff4d5e}
 .mc.f{background:var(--c3)}
+/* ---- 2048: Spielfeld passt sich dem Bildschirm an ---- */
+#game:has(.z-area){max-width:580px}
+.z-area{display:flex;flex-direction:column;gap:10px;position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+.z-board{position:relative;--pad:10px;--gap:10px;width:min(100%,calc(100vh - 240px),560px);width:min(100%,calc(100dvh - 240px),560px);aspect-ratio:1;margin:0 auto;background:#0a2236;border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 32px rgba(0,0,0,.35);container-type:inline-size}
+.z-bg,.z-tiles{position:absolute;inset:var(--pad)}
+.z-bg{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:var(--gap)}
+.z-bg i{display:block;border-radius:12px;background:#153247}
+.z-tiles{pointer-events:none}
+.z-tile{position:absolute;left:0;top:0;width:calc((100% - 3 * var(--gap)) / 4);aspect-ratio:1;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:9cqw;line-height:1;color:#06202b;transition:transform .14s ease-out}
+.z-tile.l3{font-size:7.4cqw}
+.z-tile.l4{font-size:5.6cqw}
+.z-tile.l5{font-size:4.6cqw}
+.z-tile.z-new{animation:zin .22s ease-out .13s backwards}
+.z-tile.z-pop{animation:zpop .26s ease-out}
+@keyframes zin{from{scale:0}to{scale:1}}
+@keyframes zpop{40%{scale:1.14}to{scale:1}}
+.z-plus{position:absolute;left:50%;top:44%;width:80px;margin-left:-40px;text-align:center;font-weight:900;font-size:1.35rem;color:var(--c3);text-shadow:0 2px 8px #000;pointer-events:none;animation:zplus .8s ease-out forwards}
+@keyframes zplus{0%{opacity:1;transform:translateY(0) scale(.8)}35%{transform:translateY(-14px) scale(1.15)}100%{opacity:0;transform:translateY(-64px)}}
+.z-board.z-over{animation:fbad .4s}
+/* ---- Animationen in den Spielen ---- */
+.bar b.bump{display:inline-block}
+.wcell.reveal{animation:wreveal .45s ease-out backwards;animation-delay:calc(var(--i,0) * 110ms)}
+@keyframes wreveal{from{transform:rotateX(90deg);opacity:0}to{transform:none;opacity:1}}
+.vchip.new{animation:chipIn .4s cubic-bezier(.2,1.4,.4,1)}
+@keyframes chipIn{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.kchip{transition:transform .15s ease,background-color .2s ease,color .2s ease}
+.kchip:not(:disabled):active{transform:scale(.9)}
+.kchip.sel{transform:scale(1.06)}
+.mc{transition:background-color .25s ease}
+.mc.o.new{animation:mreveal .3s ease-out backwards}
+@keyframes mreveal{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.mc.m{animation:mbomb .5s ease-out}
+@keyframes mbomb{0%{transform:scale(1.6)}100%{transform:none}}
+/* ---- Ergebnis-Fenster ---- */
+.overlay.show{animation:ofade .25s ease-out}
+@keyframes ofade{from{opacity:0}to{opacity:1}}
+.card.sad{animation:pop .35s cubic-bezier(.2,1.4,.4,1),fbad .45s .3s}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+.confetti i{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;animation-name:cfall;animation-timing-function:linear;animation-fill-mode:forwards}
+@keyframes cfall{to{transform:translate3d(var(--dx,0px),110vh,0) rotate(var(--rot,540deg))}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.mc.hint{animation:mhint 1.1s ease-in-out infinite alternate}
+@keyframes mhint{from{box-shadow:0 0 0 0 rgba(61,220,151,0)}to{box-shadow:0 0 0 3px var(--accent)}}
 </style>
 </head>
 <body>
@@ -1298,7 +1340,7 @@ details ul{padding-left:18px;line-height:1.5}
   function wortStart(ctx, root){
     const target = pickNoRepeat(WORT_LIST, ctx.seed, 'wort');
     const s = ctx.load() || { rows: [], over: false, won: false };
-    let gone = false;
+    let gone = false, fresh = -1;
     root.innerHTML = '<div class="bar"><span>Tries <b id="w-n">0</b></span><span class="muted">🇬🇧 English words</span></div>'
       + '<div id="w-r" class="readout">Guess the 5-letter English word. Unlimited tries.</div>'
       + '<div id="w-g" class="wgrid"></div>'
@@ -1316,6 +1358,7 @@ details ul{padding-left:18px;line-height:1.5}
           const c = document.createElement('div'); c.className = 'wcell';
           const rr = s.rows[k];
           if (rr){ c.textContent = rr.g[i]; c.classList.add(rr.ev[i] === 'g' ? 'wg' : rr.ev[i] === 'y' ? 'wy' : 'wx'); }
+          if (rr && k === fresh){ c.classList.add('reveal'); c.style.setProperty('--i', i); }
           row.appendChild(c);
         }
         g.appendChild(row);
@@ -1323,7 +1366,7 @@ details ul{padding-left:18px;line-height:1.5}
     }
     function finish(won){
       if (s.over) return;
-      s.over = true; s.won = won;
+      s.over = true; s.won = won; fresh = -1;
       ctx.save(null);
       q('w-ok').disabled = true; q('w-in').disabled = true; q('w-give').disabled = true;
       q('w-r').textContent = won ? '🎉 Solved in ' + s.rows.length + (s.rows.length === 1 ? ' try.' : ' tries.') : 'The word was ' + target + '.';
@@ -1337,6 +1380,7 @@ details ul{padding-left:18px;line-height:1.5}
       if (!WORT_GUESSES.has(g)){ q('w-r').textContent = g + ' is not in the word list. Try another word.'; return; }
       if (s.rows.some(r => r.g === g)){ q('w-r').textContent = g + ' was already tried.'; return; }
       s.rows.push({ g, ev: wortEval(g, target) });
+      fresh = s.rows.length - 1;
       q('w-in').value = '';
       if (g === target){ render(); return finish(true); }
       ctx.save(s);
@@ -1356,14 +1400,25 @@ details ul{padding-left:18px;line-height:1.5}
     const sd = ctx.seed;
     const saved = ctx.load();
     const st = saved || { b: new Array(16).fill(0), score: 0, moves: 0, over: false };
-    let gone = false;
     const keyMap = { ArrowLeft: 0, ArrowRight: 1, ArrowUp: 2, ArrowDown: 3 };
+    const q = id => root.querySelector('#' + id);
+    let gone = false;
+    let tileEls = new Array(16).fill(null);   // Kachel-Element je Feld (null = leer)
+
+    root.innerHTML = '<div id="z-area" class="z-area">'
+      + '<div class="bar"><span>Punkte <b id="z-s">0</b></span><span class="muted">Wischen oder Pfeiltasten</span></div>'
+      + '<div id="z-r" class="readout">Schiebe gleiche Kacheln zusammen.</div>'
+      + '<div id="z-board" class="z-board"><div class="z-bg">' + '<i></i>'.repeat(16) + '</div><div id="z-tiles" class="z-tiles"></div></div>'
+      + '</div>'
+      + '<div class="row" style="justify-content:center"><button id="z-end">Beenden</button></div>';
 
     function spawn(b, r){
       const e = [];
       b.forEach((v, i) => { if (!v) e.push(i); });
-      if (!e.length) return;
-      b[e[Math.floor(r() * e.length)]] = r() < 0.9 ? 2 : 4;
+      if (!e.length) return -1;
+      const at = e[Math.floor(r() * e.length)];
+      b[at] = r() < 0.9 ? 2 : 4;
+      return at;
     }
     function canMove(b){
       for (let i = 0; i < 16; i++){
@@ -1373,72 +1428,112 @@ details ul{padding-left:18px;line-height:1.5}
       }
       return false;
     }
-    function slideRow(row){
-      const t = row.filter(v => v), out = []; let gain = 0;
-      for (let i = 0; i < t.length; i++){
-        if (i + 1 < t.length && t[i] === t[i + 1]){ out.push(t[i] * 2); gain += t[i] * 2; i++; }
-        else out.push(t[i]);
-      }
-      while (out.length < 4) out.push(0);
-      return { row: out, gain };
+    // Felder einer Zeile/Spalte in Schieberichtung: idx[0] ist die Kante, zu der geschoben wird
+    const lineIdx = (dir, k) => [0, 1, 2, 3].map(j => dir === 0 ? k * 4 + j : dir === 1 ? k * 4 + 3 - j : dir === 2 ? j * 4 + k : (3 - j) * 4 + k);
+    const place = (el, i) => { el.style.transform = 'translate(calc(' + (i % 4) + ' * (100% + var(--gap))), calc(' + Math.floor(i / 4) + ' * (100% + var(--gap))))'; };
+    function setVal(el, v){
+      el.textContent = v;
+      el.style.background = 'hsl(' + ((Math.log2(v) * 38) % 360) + ' 70% 60%)';
+      el.classList.toggle('l3', v >= 100 && v < 1000);
+      el.classList.toggle('l4', v >= 1000 && v < 10000);
+      el.classList.toggle('l5', v >= 10000);
     }
-    function render(){
-      const g = root.querySelector('#z-g'); g.innerHTML = '';
-      st.b.forEach(v => {
-        const c = document.createElement('div'); c.className = 'zcell';
-        if (v){ c.textContent = v; c.style.background = 'hsl(' + ((Math.log2(v) * 38) % 360) + ' 70% 60%)'; }
-        g.appendChild(c);
-      });
-      root.querySelector('#z-s').textContent = st.score;
+    function makeTile(v, i, fresh){
+      const el = document.createElement('div');
+      el.className = 'z-tile';
+      setVal(el, v); place(el, i);
+      if (fresh) el.classList.add('z-new');
+      q('z-tiles').appendChild(el);
+      return el;
+    }
+    function build(){
+      q('z-tiles').innerHTML = '';
+      tileEls = st.b.map((v, i) => v ? makeTile(v, i, false) : null);
+      q('z-s').textContent = st.score;
+    }
+    function plus(n){
+      const p = document.createElement('div');
+      p.className = 'z-plus'; p.textContent = '+' + n;
+      q('z-board').appendChild(p);
+      setTimeout(() => p.remove(), 800);
     }
     function finish(){
       if (st.over) return;
       st.over = true;
       ctx.save(null);
-      root.querySelector('#z-r').textContent = 'Endstand: ' + st.score + ' Punkte';
-      setTimeout(() => { if (gone) return; gone = true; cleanup(); ctx.done({ value: st.score }); }, 1000);
+      q('z-board').classList.add('z-over');
+      q('z-r').textContent = 'Endstand: ' + st.score + ' Punkte';
+      setTimeout(() => { if (gone) return; gone = true; cleanup(); ctx.done({ value: st.score }); }, 1100);
     }
     function step(dir){
       if (gone || st.over) return;
-      const b = st.b.slice(); let moved = false, gain = 0;
+      const from = st.b;
+      const to = new Array(16).fill(0);
+      const nextEls = new Array(16).fill(null);
+      const moves = [];
+      let gain = 0;
       for (let k = 0; k < 4; k++){
-        const idx = [0,1,2,3].map(j => dir === 0 ? k * 4 + j : dir === 1 ? k * 4 + 3 - j : dir === 2 ? j * 4 + k : (3 - j) * 4 + k);
-        const res = slideRow(idx.map(i => b[i]));
-        idx.forEach((i, j) => { if (b[i] !== res.row[j]) moved = true; b[i] = res.row[j]; });
-        gain += res.gain;
+        const idx = lineIdx(dir, k);
+        const src = idx.filter(i => from[i]).map(i => ({ v: from[i], el: tileEls[i] }));
+        let pos = 0;
+        for (let n = 0; n < src.length; n++){
+          const cur = src[n], dest = idx[pos];
+          if (n + 1 < src.length && src[n + 1].v === cur.v){
+            to[dest] = cur.v * 2; gain += cur.v * 2;
+            nextEls[dest] = cur.el;
+            moves.push({ el: cur.el, dest, merged: cur.v * 2 });
+            moves.push({ el: src[n + 1].el, dest, gone: true });
+            n++;
+          } else {
+            to[dest] = cur.v; nextEls[dest] = cur.el;
+            moves.push({ el: cur.el, dest });
+          }
+          pos++;
+        }
       }
-      if (!moved) return;
-      st.b = b; st.score += gain; st.moves++;
-      spawn(st.b, rng(hash(sd + ':' + st.moves)));
-      render();
+      if (!to.some((v, i) => v !== from[i])) return;   // keine Kachel hat sich bewegt
+      st.b = to; tileEls = nextEls; st.score += gain; st.moves++;
+      for (const m of moves){
+        place(m.el, m.dest);
+        if (m.gone) setTimeout(() => m.el.remove(), 150);
+        else if (m.merged){
+          setVal(m.el, m.merged);
+          setTimeout(() => { m.el.classList.remove('z-pop'); void m.el.offsetWidth; m.el.classList.add('z-pop'); }, 120);
+        }
+      }
+      if (gain){ plus(gain); bump(q('z-s')); }
+      const at = spawn(st.b, rng(hash(sd + ':' + st.moves)));
+      if (at >= 0) tileEls[at] = makeTile(st.b[at], at, true);
+      q('z-s').textContent = st.score;
       if (!canMove(st.b)) finish(); else ctx.save(st);
     }
     const onKey = e => { if (keyMap[e.key] !== undefined){ e.preventDefault(); step(keyMap[e.key]); } };
     function cleanup(){ document.removeEventListener('keydown', onKey); }
 
-    root.innerHTML = '<div class="bar"><span>Punkte <b id="z-s">0</b></span><span class="muted">Wische oder nutze die Pfeile</span></div>'
-      + '<div id="z-r" class="readout">Schiebe gleiche Kacheln zusammen.</div>'
-      + '<div id="z-g" class="zgrid"></div>'
-      + '<div class="dpad"><span></span><button data-d="2">▲</button><span></span><button data-d="0">◀</button><button data-d="3">▼</button><button data-d="1">▶</button></div>'
-      + '<div class="row" style="justify-content:center"><button id="z-end">Beenden</button></div>';
-
     if (!saved){
       const r0 = rng(hash(sd + ':0'));
       spawn(st.b, r0); spawn(st.b, r0);
     }
-    root.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => step(+b.dataset.d)));
-    root.querySelector('#z-end').addEventListener('click', finish);
-    let px = 0, py = 0;
-    const zg = root.querySelector('#z-g');
-    zg.addEventListener('pointerdown', e => { px = e.clientX; py = e.clientY; });
-    zg.addEventListener('pointerup', e => {
-      const dx = e.clientX - px, dy = e.clientY - py;
+    build();
+    q('z-end').addEventListener('click', finish);
+
+    // Wischen: auf dem ganzen Spielfeld (Pointer-Events funktionieren mit Maus, Touch und Stift)
+    const area = q('z-area');
+    let sx = 0, sy = 0, tracking = false;
+    area.addEventListener('pointerdown', e => {
+      sx = e.clientX; sy = e.clientY; tracking = true;
+      try { area.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    area.addEventListener('pointerup', e => {
+      if (!tracking) return;
+      tracking = false;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
       if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
       if (Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 0 : 1);
       else step(dy < 0 ? 2 : 3);
     });
+    area.addEventListener('pointercancel', () => { tracking = false; });
     document.addEventListener('keydown', onKey);
-    render();
     if (!canMove(st.b) && !st.over) finish();
     return { leave(){ gone = true; cleanup(); return null; } };
   }
@@ -1467,7 +1562,7 @@ details ul{padding-left:18px;line-height:1.5}
     const total = valid.reduce((a, w) => a + weight(w), 0);
     const saved = ctx.load();
     const s = saved || { found: [], over: false };
-    let gone = false, drawing = false, path = [];
+    let gone = false, drawing = false, path = [], lastNew = null;
 
     // The starting letter order is the same for everyone on a given day.
     let letters = base.split('');
@@ -1505,8 +1600,9 @@ details ul{padding-left:18px;line-height:1.5}
       q('v-n').textContent = s.found.length;
       const c = q('v-chips'); c.innerHTML = '';
       s.found.slice().sort((a, b) => b.length - a.length || a.localeCompare(b)).forEach(w => {
-        const chip = document.createElement('span'); chip.className = 'vchip'; chip.textContent = w; c.appendChild(chip);
+        const chip = document.createElement('span'); chip.className = 'vchip' + (w === lastNew ? ' new' : ''); chip.textContent = w; c.appendChild(chip);
       });
+      lastNew = null;
     }
     function pct(){ return Math.round(1000 * s.found.reduce((a, w) => a + weight(w), 0) / total); }
     function finish(){
@@ -1522,8 +1618,9 @@ details ul{padding-left:18px;line-height:1.5}
       if (gone || s.over || !w) return;
       if (w.length < 3){ q('v-r').textContent = 'At least 3 letters.'; return; }
       if (s.found.includes(w)){ q('v-r').textContent = w + ' already found.'; return; }
-      if (!valid.includes(w)){ q('v-r').textContent = w + ' is not in the list.'; return; }
-      s.found.push(w);
+      if (!valid.includes(w)){ flashEl(q('v-r'), 'flashbad'); q('v-r').textContent = w + ' is not in the list.'; return; }
+      s.found.push(w); lastNew = w;
+      flashEl(q('v-r'), 'flashok');
       q('v-r').textContent = '✓ ' + w;
       renderChips();
       if (s.found.length === valid.length) finish(); else ctx.save(s);
@@ -1681,9 +1778,10 @@ details ul{padding-left:18px;line-height:1.5}
     }
     return out;
   }
+  const MINE_FREE = new Set([27, 18, 19, 20, 26, 28, 34, 35, 36]); // Mitte und Nachbarn bleiben frei
   function mineLayout(seed){
     const rnd = rng(hash(seed + ':mine'));
-    const free = new Set([27, 18, 19, 20, 26, 28, 34, 35, 36]); // Mitte und Nachbarn bleiben frei
+    const free = MINE_FREE;
     const mines = new Set();
     while (mines.size < 10){ const i = Math.floor(rnd() * 64); if (!free.has(i)) mines.add(i); }
     return mines;
@@ -1691,7 +1789,14 @@ details ul{padding-left:18px;line-height:1.5}
 
   function mineStart(ctx, root){
     const mines = mineLayout(ctx.seed);
-    const count = Array.from({ length: 64 }, (_, i) => adjOf(i).filter(j => mines.has(j)).length);
+    let count = [];
+    const recount = () => { count = Array.from({ length: 64 }, (_, i) => adjOf(i).filter(j => mines.has(j)).length); };
+    recount();
+    // Der erste Zug ist immer sicher: liegt dort eine Mine, wandert sie an eine freie Stelle
+    const relocate = i => {
+      mines.delete(i);
+      for (let k = 1; k < 64; k++){ const j = (i + k * 17) % 64; if (j !== i && !mines.has(j) && !MINE_FREE.has(j)){ mines.add(j); return; } }
+    };
     const s = ctx.load() || { open: new Array(64).fill(false), flag: new Array(64).fill(false), over: false, won: false, sec: 0 };
     let gone = false, flagMode = false;
     const q = id => root.querySelector('#' + id);
@@ -1700,16 +1805,20 @@ details ul{padding-left:18px;line-height:1.5}
       + '<div id="m-g" class="mgrid"></div>'
       + '<div class="row" style="justify-content:center"><button id="m-mode">🚩 Modus: Aufdecken</button><button id="m-give">Aufgeben</button></div>';
     function msg(t, cls){ q('m-r').className = 'readout' + (cls ? ' ' + cls : ''); q('m-r').textContent = t; }
+    let prevOpen = s.open.slice();
     function render(){
       q('m-t').textContent = fmtTime(s.sec * 1000);
       const g = q('m-g'); g.innerHTML = '';
+      const started = s.open.some(Boolean);
       for (let i = 0; i < 64; i++){
         const c = document.createElement('div'); c.className = 'mc'; c.dataset.i = i;
         if (s.over && mines.has(i)){ c.classList.add('m'); c.textContent = '💣'; }
         else if (s.flag[i]){ c.classList.add('f'); c.textContent = '🚩'; }
-        else if (s.open[i]){ c.classList.add('o'); if (count[i]) c.textContent = count[i]; }
+        else if (s.open[i]){ c.classList.add('o'); if (count[i]) c.textContent = count[i]; if (!prevOpen[i]) c.classList.add('new'); }
+        if (i === 27 && !started && !s.over) c.classList.add('hint');
         g.appendChild(c);
       }
+      prevOpen = s.open.slice();
       q('m-mode').textContent = flagMode ? '🚩 Modus: Markieren' : '🚩 Modus: Aufdecken';
       q('m-give').disabled = s.over;
     }
@@ -1734,6 +1843,7 @@ details ul{padding-left:18px;line-height:1.5}
       if (gone || s.over) return;
       if (flagMode){ if (!s.open[i]){ s.flag[i] = !s.flag[i]; render(); ctx.save(s); } return; }
       if (s.flag[i] || s.open[i]) return;
+      if (mines.has(i) && !s.open.some(Boolean)){ relocate(i); recount(); }
       if (mines.has(i)){ end(false); return; }
       openFrom(i);
       if (s.open.filter(Boolean).length === 64 - mines.size){ end(true); return; }
@@ -1815,6 +1925,39 @@ details ul{padding-left:18px;line-height:1.5}
   const CODE_TO_GAME = { S: 'sonar', L: 'lights', B: 'blitz', V: 'vier', K: 'knacker', P: 'puzzle', U: 'sudoku', N: 'nono', W: 'wort', Z: 'zahl', O: 'verb', R: 'kette', M: 'mine' };
 
   /* ---------- Hub ---------- */
+  /* ---------- Animationen: Hilfsfunktionen ---------- */
+  function bump(el){ if (!el) return; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+  function flashEl(el, cls){ el.classList.remove('flashok', 'flashbad'); void el.offsetWidth; el.classList.add(cls); }
+  function countUp(el, to){
+    const from = +(el.dataset.v || 0), id = (el._cu = (el._cu || 0) + 1);
+    el.dataset.v = to;
+    const t0 = performance.now();
+    const frame = now => {
+      if (id !== el._cu) return;
+      const k = Math.min(1, (now - t0) / 700), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(from + (to - from) * e).toLocaleString('de-DE');
+      if (k < 1) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+  function confetti(n = 90){
+    const box = document.createElement('div');
+    box.className = 'confetti';
+    const cols = ['#3ddc97', '#ffd23f', '#ff4d5e', '#4cc9f0', '#ff9f1c'];
+    for (let k = 0; k < n; k++){
+      const p = document.createElement('i');
+      p.style.left = (Math.random() * 100) + '%';
+      p.style.background = cols[k % cols.length];
+      p.style.animationDuration = (2.2 + Math.random() * 1.6) + 's';
+      p.style.animationDelay = (Math.random() * 0.4) + 's';
+      p.style.setProperty('--dx', ((Math.random() - 0.5) * 160) + 'px');
+      p.style.setProperty('--rot', (360 + Math.random() * 720) + 'deg');
+      box.appendChild(p);
+    }
+    document.body.appendChild(box);
+    setTimeout(() => box.remove(), 4200);
+  }
+
   function renderHub(){
     renderRooms();
     $('today').textContent = dateLabel() + ' · ' + Object.keys(GAMES).length + ' Spiele, ein Tages-Score';
@@ -1834,7 +1977,7 @@ details ul{padding-left:18px;line-height:1.5}
       list.appendChild(card);
     }
     const total = Object.values(today).reduce((a, r) => a + r.points, 0);
-    $('total').textContent = total.toLocaleString('de-DE');
+    countUp($('total'), total);
     $('meter').style.width = (total / MAXP() * 100) + '%';
     const s = streak();
     $('streak').textContent = s ? '🔥 ' + s + (s === 1 ? ' Tag' : ' Tage') + ' in Folge' : 'Serie startet mit dem ersten Spiel';
@@ -1913,9 +2056,11 @@ details ul{padding-left:18px;line-height:1.5}
     let title = G.icon + ' ' + G.name;
     let sub = pts != null ? '+' + pts + ' Punkte' : '';
     let code = '';
+    let sad = pts === 0, celebrate = pts != null ? pts >= 800 : res.won === true;
     if (ctx.mode === 'guest'){
       const won = res.value === ctx.target ? null : (G.better === 'low' ? res.value < ctx.target : res.value > ctx.target);
       title = won === null ? 'Unentschieden 🤝' : won ? 'Gewonnen 🏆' : 'Verloren';
+      sad = won === false; celebrate = won === true;
       sub = 'Du: ' + G.fmt(res) + ' · Gegner: ' + ctx.target;
     }
     if (ctx.mode === 'host'){
@@ -1932,6 +2077,8 @@ details ul{padding-left:18px;line-height:1.5}
     $('rs-code').hidden = !code;
     $('rs-lines').textContent = lines;
     $('res').classList.add('show');
+    document.querySelector('#res .card').classList.toggle('sad', sad);
+    if (celebrate) setTimeout(() => confetti(), 250);
   }
 
   async function shareOut(btn, text){
@@ -2213,6 +2360,22 @@ details ul{padding-left:18px;line-height:1.5}
   });
   $('back').addEventListener('click', leaveGame);
   $('rs-share').addEventListener('click', e => shareOut(e.currentTarget, shareTxt));
+  // Meldungen (.readout) hüpfen bei jeder Textänderung – in allen Spielen
+  const bumpObs = new MutationObserver(recs => {
+    const hit = new Set();
+    for (const r of recs){
+      const el = r.target.nodeType === 1 ? r.target : r.target.parentElement;
+      const t = el && el.closest ? el.closest('.readout') : null;
+      if (t) hit.add(t);
+      r.addedNodes.forEach(n => {
+        if (n.nodeType !== 1) return;
+        if (n.matches('.readout')) hit.add(n);
+        n.querySelectorAll('.readout').forEach(x => hit.add(x));
+      });
+    }
+    hit.forEach(el => bump(el));
+  });
+  bumpObs.observe($('play'), { subtree: true, childList: true, characterData: true });
   $('rs-close').addEventListener('click', () => $('res').classList.remove('show'));
   $('res').addEventListener('click', e => { if (e.target === e.currentTarget) $('res').classList.remove('show'); });
   $('share-day').addEventListener('click', e => shareOut(e.currentTarget, shareDayText()));
