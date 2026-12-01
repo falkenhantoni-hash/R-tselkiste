@@ -1,7 +1,7 @@
 # Rätselkiste: Spielseite und Server
 
 Ein einziger Cloudflare Worker `r-tselkiste`. Er liefert die Spielseite (`public/index.html`) aus und stellt die Server-Funktionen bereit:
-- Live-Duell Vier gewinnt über WebSocket (`/ws`)
+- Live-Duelle über WebSocket (`/ws`): Vier gewinnt (der Server prüft jeden Zug) und Blockblast (Runden mit Bereit, Countdown, 120 Sekunden und Ergebnis; ohne Abschluss endet die Runde per Alarm)
 - Räume: Tagespunkte speichern und abrufen (`/room/<CODE>/submit`, `/room/<CODE>/board`)
 
 Die einzige Adresse ist `https://r-tselkiste.falkenhantoni.workers.dev`.

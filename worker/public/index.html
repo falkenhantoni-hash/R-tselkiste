@@ -236,6 +236,44 @@ details ul{padding-left:18px;line-height:1.5}
 .lvbar{height:8px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
 .lvbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#ffd23f);transition:width .4s ease}
 .bb-goal{text-align:center;font-size:.8rem;margin-top:-6px}
+/* Blockblast-Animationen: Punkte-Popup, Banner, Wackeln, Tablett-Einflug, Gegner-Minibrett */
+.bb-board{position:relative}
+.bb-float{position:absolute;pointer-events:none;z-index:3;font-weight:800;font-size:1.1rem;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.7);transform:translate(-50%,-100%);animation:bbfloat .9s ease-out forwards;white-space:nowrap}
+@keyframes bbfloat{0%{opacity:0;transform:translate(-50%,-70%) scale(.6)}25%{opacity:1;transform:translate(-50%,-110%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-200%) scale(1)}}
+.bb-banner{position:absolute;left:50%;top:44%;z-index:4;pointer-events:none;white-space:nowrap;padding:6px 16px;border-radius:999px;background:rgba(7,16,28,.85);border:1px solid var(--accent);font-weight:800;font-size:1.15rem;transform:translate(-50%,-50%);animation:bbban 1.2s ease-out forwards}
+@keyframes bbban{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}30%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}
+.bb-shake{animation:bbshake .35s ease-in-out}
+@keyframes bbshake{20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,0)}}
+.bb-slot.bb-in{animation:bbin .42s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes bbin{from{opacity:0;transform:translateY(26px) scale(.85)}to{opacity:1;transform:none}}
+.bb.over .bb-board{filter:grayscale(.5);transition:filter .6s ease}
+.bb-live .bar,.bb-live .lvbar{display:none}
+.bl{display:flex;flex-direction:column;gap:10px}
+.bl-top{display:grid;grid-template-columns:1fr 1.4fr 1fr;align-items:center;gap:8px}
+.bl-side{display:flex;flex-direction:column}
+.bl-side.r{align-items:flex-end}
+.bl-side b{font-size:1.5rem;font-variant-numeric:tabular-nums}
+.bl-clock{display:flex;flex-direction:column;align-items:center;gap:4px}
+.bl-track{width:100%;height:8px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+.bl-track i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#4cc9f0,var(--accent));transform-origin:left center}
+@keyframes blclk{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+#bl-time{font-variant-numeric:tabular-nums}
+#bl-time.bl-hot{color:#ff4d5e;animation:bbpulse .5s ease-in-out infinite alternate}
+@keyframes bbpulse{to{transform:scale(1.15)}}
+.bl-mini{display:grid;grid-template-columns:repeat(8,1fr);gap:1px;width:72px;margin-top:4px;padding:3px;box-sizing:border-box;border-radius:8px;background:#0a2236;border:1px solid var(--line)}
+.bl-mini .bb-c{aspect-ratio:1;border-radius:2px;box-shadow:none}
+.bl-stage{min-height:60px}
+.bl-btns{justify-content:center}
+.bl-count{font-size:4.5rem;font-weight:900;text-align:center;padding:24px 0;font-variant-numeric:tabular-nums}
+.bl-count.tick{animation:blcnt .9s ease-out}
+.bl-count.go{color:var(--accent);animation:blcnt .6s ease-out}
+@keyframes blcnt{0%{transform:scale(1.6);opacity:0}30%{opacity:1}100%{transform:scale(1);opacity:1}}
+.bl-end{text-align:center;padding:14px 10px;border-radius:16px;background:var(--panel);border:1px solid var(--line);animation:cardIn .4s ease-out both}
+.bl-end.win{border-color:var(--accent)}
+.bl-title{font-size:1.4rem;font-weight:800}
+.bl-end.win .bl-title{animation:popb .6s ease-out}
+.bl-scores{display:flex;justify-content:space-around;margin:10px 0}
+.bl-scores b{display:block;font-size:2rem;font-variant-numeric:tabular-nums}
 /* ---- Bubble Shooter ---- */
 .bu-c{display:block;width:100%;border-radius:16px;background:linear-gradient(180deg,#0b2a42,#061421);border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
 </style>
@@ -2017,6 +2055,7 @@ details ul{padding-left:18px;line-height:1.5}
       + '<div id="bb-r" class="readout">Ziehe ein Teil aufs Feld. Volle Reihen verschwinden.</div>'
       + '<div id="bb-board" class="bb-board"></div>'
       + '<div id="bb-tray" class="bb-tray"></div></div>';
+    if (ctx.live) root.querySelector('.bb').classList.add('bb-live');
     const q = id => root.querySelector('#' + id);
     const boardEl = q('bb-board'), trayEl = q('bb-tray'), readout = q('bb-r');
     const cells = [];
@@ -2028,11 +2067,13 @@ details ul{padding-left:18px;line-height:1.5}
       const p = b.left - a.left;
       return { x0: a.left, y0: a.top, p, cs: a.width, gap: p - a.width };
     };
-    function paintTray(){
+    // fresh: frisch gezogenes Tablett fliegt gestaffelt ein
+    function paintTray(fresh){
       trayEl.innerHTML = '';
       st.tray.forEach((p, i) => {
         const slot = document.createElement('div');
-        slot.className = 'bb-slot' + (p ? '' : ' empty');
+        slot.className = 'bb-slot' + (p ? '' : ' empty') + (fresh && p ? ' bb-in' : '');
+        if (fresh && p) slot.style.animationDelay = i * 90 + 'ms';
         slot.dataset.i = i;
         if (p){
           const w = bbW(p), h = bbH(p);
@@ -2049,7 +2090,7 @@ details ul{padding-left:18px;line-height:1.5}
       q('bb-s').textContent = st.score;
       q('bb-lv').textContent = L;
       q('bb-pg').style.width = Math.min(100, (st.lines - a) / (b - a) * 100) + '%';
-      q('bb-goal').textContent = 'Ziel: Level ' + (L + 1) + ' bei ' + b + ' Linien (noch ' + (b - st.lines) + ') · Rekord ' + bestOf('block');
+      if (!ctx.live) q('bb-goal').textContent = 'Ziel: Level ' + (L + 1) + ' bei ' + b + ' Linien (noch ' + (b - st.lines) + ') · Rekord ' + bestOf('block');
     }
     function makeClone(p){
       const g0 = geo();
@@ -2077,6 +2118,27 @@ details ul{padding-left:18px;line-height:1.5}
         if (X >= 0 && Y >= 0 && X < 8 && Y < 8) cells[Y * 8 + X].classList.add(drag.ok ? 'gh' : 'ghb');
       }
     }
+    // Punkte schweben über dem gesetzten Teil
+    function floatAt(idxs, text){
+      const xs = idxs.map(i => cells[i].offsetLeft), ys = idxs.map(i => cells[i].offsetTop);
+      const el = document.createElement('div');
+      el.className = 'bb-float';
+      el.textContent = text;
+      el.style.left = (Math.min(...xs) + Math.max(...xs) + cells[0].offsetWidth) / 2 + 'px';
+      el.style.top = Math.min(...ys) + 'px';
+      boardEl.appendChild(el);
+      setTimeout(() => el.remove(), 950);
+    }
+    // Großer Text auf dem Brett für Kombo und Level
+    function banner(text){
+      const el = document.createElement('div');
+      el.className = 'bb-banner';
+      el.textContent = text;
+      boardEl.appendChild(el);
+      setTimeout(() => el.remove(), 1200);
+    }
+    // Stand für den Gegner (Live-Duell) und für das Ende des Spiels
+    const snap = () => ({ value: st.score, lines: st.lines, moves: st.moves, level: bbLevel(st.lines), over: !!st.over, g: st.g.join('') });
     function place(d){
       const prev = st.g.slice();
       const idx = d.p.c.map(([x, y]) => (d.ty + y) * 8 + d.tx + x);
@@ -2097,20 +2159,25 @@ details ul{padding-left:18px;line-height:1.5}
       idx.forEach(i => cells[i].classList.add('pop'));
       cleared.forEach(i => { cells[i].className = 'bb-c bb-f bk' + prev[i] + ' clr'; });
       if (lines) setTimeout(() => { if (!gone) paint(); }, 280);
-      if (st.tray.every(v => v === null)){ st.trayN++; st.tray = bbNewTray(sd, st.trayN, L1, st.g); }
-      paintTray();
+      floatAt(idx, '+' + gain);
+      if (lines >= 2){ boardEl.classList.remove('bb-shake'); void boardEl.offsetWidth; boardEl.classList.add('bb-shake'); }
+      if (lines && before > 0) banner('Kombo ×' + (1 + 0.5 * before));
+      let refilled = false;
+      if (st.tray.every(v => v === null)){ st.trayN++; st.tray = bbNewTray(sd, st.trayN, L1, st.g); refilled = true; }
+      paintTray(refilled);
       bump(q('bb-s'));
       info();
-      if (L1 > L0) readout.textContent = 'Level ' + L1 + ' erreicht! Bonus +' + 100 * (L1 - L0);
+      if (L1 > L0){ banner('Level ' + L1 + '!'); readout.textContent = 'Level ' + L1 + ' erreicht! Bonus +' + 100 * (L1 - L0); }
       else readout.textContent = lines ? lines + (lines === 1 ? ' Linie' : ' Linien') + ' geräumt · +' + gain : '+' + gain + ' Punkte';
-      if (!bbAnyFit(st.g, st.tray.filter(Boolean))){ st.over = true; ctx.save(st); endGame(); return; }
+      if (!bbAnyFit(st.g, st.tray.filter(Boolean))){ st.over = true; boardEl.parentNode.classList.add('over'); ctx.save(st); ctx.onMove && ctx.onMove(snap()); endGame(); return; }
       ctx.save(st);
+      ctx.onMove && ctx.onMove(snap());
     }
     function endGame(){
       if (gone) return;
       stop();
       const level = bbLevel(st.lines);
-      setTimeout(() => ctx.done({ value: st.score, lines: st.lines, moves: st.moves, level }), 450);
+      setTimeout(() => ctx.done({ value: st.score, lines: st.lines, moves: st.moves, level, over: !!st.over, g: st.g.join('') }), 450);
     }
     const onDown = e => {
       if (st.over || drag || gone) return;
@@ -2144,14 +2211,250 @@ details ul{padding-left:18px;line-height:1.5}
       if (drag){ drag.el.remove(); drag = null; }
     }
     paint();
-    paintTray();
+    paintTray(true);
     info();
     trayEl.addEventListener('pointerdown', onDown);
     document.addEventListener('pointermove', onMove);
     document.addEventListener('pointerup', onUp);
     document.addEventListener('pointercancel', onCancel);
     if (st.over || !bbAnyFit(st.g, st.tray.filter(Boolean))) setTimeout(endGame, 0);
+    // Live-Duell: Rundenzeit läuft ab, dann endet das Spiel mit dem aktuellen Stand
+    if (ctx.limitMs) setTimeout(() => { if (!gone){ readout.textContent = 'Zeit ist um!'; endGame(); } }, ctx.limitMs);
     return { leave(){ stop(); return null; } };
+  }
+
+  // Zahl langsam hochzählen (Ergebnis)
+  function countUp(el, to){
+    const t0 = performance.now();
+    const step = t => {
+      const k = Math.min(1, (t - t0) / 700);
+      el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString('de-DE');
+      if (k < 1 && el.isConnected) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- BLOCKBLAST LIVE-DUELL (Cloudflare Worker) ---------- */
+  // Beide spielen dieselbe Runde (Seed aus Raumcode und Rundennummer). Der Gegner sieht Punkte und Brett live.
+  function blockLive(code, root){
+    let seat = 0, offset = 0, round = 0, present = 1, phase = 'lobby', closedByUs = false, oppScore = 0;
+    let ready = { 1: false, 2: false }, game = null, timer = null, clkTimer = null, oppG = '0'.repeat(64);
+    root.innerHTML = '<div class="bl">'
+      + '<div class="bl-top">'
+      +   '<div class="bl-side"><span class="muted">Du</span><b id="bl-me">0</b></div>'
+      +   '<div class="bl-clock"><div class="bl-track"><i id="bl-clk"></i></div><span id="bl-time" class="muted"></span></div>'
+      +   '<div class="bl-side r"><span class="muted">Gegner</span><b id="bl-op">0</b><div id="bl-mini" class="bl-mini"></div></div>'
+      + '</div>'
+      + '<div id="bl-r" class="readout">Verbinde …</div>'
+      + '<div id="bl-stage" class="bl-stage"></div>'
+      + '</div>';
+    const q = id => root.querySelector('#' + id);
+    const rd = q('bl-r'), stage = q('bl-stage'), mini = q('bl-mini'), clk = q('bl-clk'), timeEl = q('bl-time');
+    for (let i = 0; i < 64; i++){ const d = document.createElement('div'); d.className = 'bb-c'; mini.appendChild(d); }
+    const now = () => Date.now() + offset;
+    const opp = () => 3 - seat;
+    const ws = new WebSocket(LIVE_WS + '?room=' + encodeURIComponent(code));
+    const send = o => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); };
+    const progOf = s => ({ s: s.value, l: s.lines, lv: s.level, m: s.moves, o: !!s.over, g: s.g });
+
+    // Gegner-Minibrett: nur veränderte Felder werden neu gezeichnet und kurz eingeblendet
+    function paintMini(g, animate){
+      const cells = mini.children;
+      for (let i = 0; i < 64; i++){
+        if (g[i] === oppG[i]) continue;
+        const v = +g[i];
+        cells[i].className = 'bb-c' + (v ? ' bb-f bk' + v : '');
+        if (animate && v){ cells[i].classList.remove('pop'); void cells[i].offsetWidth; cells[i].classList.add('pop'); }
+      }
+      oppG = g;
+    }
+    // Während des Spiels zeigt die Live-Zeile den Gegnerstand
+    function setOp(v){
+      oppScore = v;
+      const el = q('bl-op'); el.textContent = v; bump(el);
+      if (phase === 'play'){ rd.className = 'readout'; rd.textContent = 'Gegner: ' + v + ' Punkte'; }
+    }
+    function setMe(v){ const el = q('bl-me'); if (el.textContent !== String(v)){ el.textContent = v; bump(el); } }
+
+    // Rundenzeit: Balken schrumpft linear bis endAt, die Zahl wird im Takt aktualisiert
+    function startClock(endAt){
+      clearInterval(clkTimer);
+      clk.style.animation = 'none'; void clk.offsetWidth;
+      clk.style.animation = 'blclk ' + Math.max(1, endAt - now()) + 'ms linear forwards';
+      const tick = () => {
+        const ms = Math.max(0, endAt - now()), left = Math.ceil(ms / 1000);
+        timeEl.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+        timeEl.classList.toggle('bl-hot', left <= 10 && ms > 0);
+        if (ms <= 0) clearInterval(clkTimer);
+      };
+      tick();
+      clkTimer = setInterval(tick, 250);
+    }
+    function stopClock(){
+      clearInterval(clkTimer);
+      clk.style.animation = 'none';
+      timeEl.textContent = '0:00';
+      timeEl.classList.remove('bl-hot');
+    }
+
+    function renderLobby(){
+      if (closedByUs) return;
+      phase = 'lobby';
+      const me = !!ready[seat], op = !!ready[opp()];
+      rd.className = 'readout';
+      rd.textContent = present < 2 ? 'Warte auf Gegner. Teile den Code: ' + code
+        : me && !op ? 'Du bist bereit. Warte auf Gegner …'
+        : !me && op ? 'Gegner ist bereit. Drück auf Bereit!'
+        : 'Beide auf Bereit: 2 Minuten, wer mehr Punkte hat, gewinnt.';
+      stage.innerHTML = '<div class="btns bl-btns"><button class="primary" id="bl-ready"' + (present < 2 || me ? ' disabled' : '') + '>Bereit</button></div>';
+      q('bl-ready').addEventListener('click', () => { ready[seat] = true; send({ type: 'bbready' }); renderLobby(); });
+    }
+    function endText(){
+      const me = !!ready[seat], op = !!ready[opp()];
+      rd.textContent = present < 2 ? 'Der Gegner ist nicht mehr im Raum.'
+        : me && !op ? 'Revanche angefragt. Warte auf Gegner …'
+        : !me && op ? 'Gegner will Revanche. Klick auf Revanche!'
+        : 'Noch eine Runde?';
+    }
+
+    // Countdown 3-2-1-Los, danach startet das Spiel mit der gemeinsamen Endzeit
+    function countdown(startAt, endAt, rnd){
+      phase = 'count';
+      clearInterval(timer);
+      stage.innerHTML = '<div class="bl-count" id="bl-cnt">3</div>';
+      rd.className = 'readout';
+      rd.textContent = 'Gleich geht’s los!';
+      const cnt = q('bl-cnt');
+      const tick = () => {
+        const left = startAt - now();
+        if (left <= 0){
+          clearInterval(timer);
+          cnt.textContent = 'Los!';
+          cnt.classList.remove('tick'); void cnt.offsetWidth; cnt.classList.add('go');
+          setTimeout(() => begin(endAt, rnd), 350);
+          return;
+        }
+        const n = String(Math.ceil(left / 1000));
+        if (cnt.textContent !== n){ cnt.textContent = n; cnt.classList.remove('go'); cnt.classList.remove('tick'); void cnt.offsetWidth; cnt.classList.add('tick'); }
+      };
+      tick();
+      timer = setInterval(tick, 100);
+    }
+
+    function begin(endAt, rnd){
+      if (closedByUs) return;
+      phase = 'play';
+      stage.innerHTML = '<div id="bl-game"></div>';
+      startClock(endAt);
+      setMe(0);
+      setOp(oppScore);
+      const ctx = {
+        mode: 'live', gid: 'block', live: true, seed: 'block|l|' + code + '|' + rnd,
+        limitMs: Math.max(1000, endAt - now()),
+        save(){}, load(){ return null; },
+        onMove: s => { setMe(s.value); send({ type: 'bbprog', round: rnd, prog: progOf(s) }); },
+        done: res => finishMine(res, rnd)
+      };
+      game = blockStart(ctx, stage.querySelector('#bl-game'));
+    }
+
+    function finishMine(res, rnd){
+      if (closedByUs) return;
+      game = null;
+      clearInterval(clkTimer);
+      setMe(res.value);
+      send({ type: 'bbfin', round: rnd, prog: progOf(res) });
+      phase = 'fin';
+      rd.className = 'readout';
+      rd.textContent = 'Fertig mit ' + res.value + ' Punkten. Warte auf das Ende der Runde …';
+    }
+
+    function showEnd(m){
+      clearInterval(timer);
+      if (game){ try { game.leave(); } catch (e) {} game = null; }
+      stopClock();
+      ready = { 1: false, 2: false };
+      if (m.progs && m.progs[opp()] && m.progs[opp()].g) paintMini(m.progs[opp()].g, false);
+      phase = 'end';
+      const won = m.winner === seat;
+      const title = m.winner === 0 ? 'Unentschieden 🤝' : won ? '🏆 Du gewinnst!' : 'Der Gegner gewinnt';
+      stage.innerHTML = '<div class="bl-end' + (won ? ' win' : '') + '">'
+        + '<div class="bl-title">' + title + '</div>'
+        + '<div class="bl-scores"><div><span class="muted">Du</span><b id="bl-e1">0</b></div><div><span class="muted">Gegner</span><b id="bl-e2">0</b></div></div>'
+        + '<div class="btns" style="justify-content:center"><button class="primary" id="bl-again">🔁 Revanche</button></div>'
+        + '</div>';
+      rd.className = 'readout' + (won ? ' win' : '');
+      setMe(m.scores[seat]);
+      setOp(m.scores[opp()]);
+      countUp(q('bl-e1'), m.scores[seat]);
+      countUp(q('bl-e2'), m.scores[opp()]);
+      if (won) setTimeout(() => confetti(), 250);
+      q('bl-again').addEventListener('click', () => { ready[seat] = true; send({ type: 'bbready' }); q('bl-again').disabled = true; endText(); });
+      endText();
+    }
+
+    ws.onmessage = ev => {
+      let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.type === 'hello'){
+        seat = m.seat; present = m.present;
+        const b = m.bb;
+        if (b){
+          offset = b.now - Date.now();
+          ready = b.ready || ready;
+          round = b.round;
+          if (b.status === 'live' && b.endAt > now()){
+            // Runde läuft schon: direkt einsteigen
+            const o = b.progs && b.progs[opp()];
+            if (o){ setOp(o.s); paintMini(o.g, false); }
+            begin(b.endAt, b.round);
+            return;
+          }
+        }
+        renderLobby();
+      }
+      else if (m.type === 'presence'){
+        present = m.count;
+        if (phase === 'lobby') renderLobby();
+        else if (phase === 'end') endText();
+        else if (phase === 'play' && present < 2){ rd.className = 'readout'; rd.textContent = 'Der Gegner hat den Raum verlassen. Die Runde läuft weiter.'; }
+      }
+      else if (m.type === 'bbwait'){
+        ready = m.ready;
+        if (phase === 'lobby') renderLobby();
+        else if (phase === 'end') endText();
+      }
+      else if (m.type === 'bbstart'){
+        offset = m.now - Date.now();
+        round = m.round;
+        ready = { 1: false, 2: false };
+        setOp(0); paintMini('0'.repeat(64), false);
+        countdown(m.startAt, m.endAt, m.round);
+      }
+      else if (m.type === 'bbprog'){
+        if (m.seat === opp() && m.prog){ setOp(m.prog.s); paintMini(m.prog.g, true); }
+      }
+      else if (m.type === 'bbend'){
+        if (m.round === round) showEnd(m);
+      }
+      else if (m.type === 'error'){ rd.className = 'readout c1'; rd.textContent = m.text; }
+    };
+    ws.onclose = () => {
+      if (closedByUs) return;
+      clearInterval(timer); clearInterval(clkTimer);
+      if (game){ try { game.leave(); } catch (e) {} game = null; }
+      phase = 'closed';
+      rd.className = 'readout c1';
+      rd.textContent = 'Verbindung getrennt oder Raum voll.';
+    };
+    return {
+      leave(){
+        closedByUs = true;
+        clearInterval(timer); clearInterval(clkTimer);
+        if (game){ try { game.leave(); } catch (e) {} game = null; }
+        try { ws.close(); } catch (e) {}
+        return null;
+      }
+    };
   }
 
   /* ---------- BUBBLE SHOOTER ---------- */
@@ -2692,8 +2995,9 @@ details ul{padding-left:18px;line-height:1.5}
 
   /* ---------- Live-Duell Vier gewinnt (Cloudflare Worker) ---------- */
   // Nach dem Deploy des Workers ggf. anpassen: wss://<name>.<subdomain>.workers.dev/ws
-  const LIVE_WS = 'wss://r-tselkiste.falkenhantoni.workers.dev/ws';
-  const LIVE_HTTP = LIVE_WS.replace(/^wss:/, 'https:').replace(/\/ws$/, '');
+  // Auf localhost wird der lokal laufende Worker benutzt, sonst die Produktions-Adresse
+  const LIVE_WS = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'ws://' + location.host : 'wss://r-tselkiste.falkenhantoni.workers.dev') + '/ws';
+  const LIVE_HTTP = LIVE_WS.replace(/^ws/, 'http').replace(/\/ws$/, '');
 
   function liveStart(code, root){
     let seat = 0, game = null, present = 1, closedByUs = false;
@@ -2863,6 +3167,19 @@ details ul{padding-left:18px;line-height:1.5}
     current.inst = liveStart(code, $('play'));
   }
 
+  // Blockblast gegeneinander im Raum: gleiche Runde für beide, Zeit läuft gemeinsam.
+  function playBlockLiveInRoom(code){
+    leaveGame();
+    const ctx = { mode: 'live', gid: 'block', key: dayKey(), save(){}, load(){ return null; }, done(){} };
+    $('gtitle').textContent = '🟦 Blockblast';
+    $('gmeta').textContent = 'Live-Duell im Raum ' + code;
+    $('play').innerHTML = '';
+    $('hub').hidden = true; $('game').hidden = false;
+    window.scrollTo(0, 0);
+    current = { ctx, inst: null };
+    current.inst = blockLive(code, $('play'));
+  }
+
   async function loadRoom(code, day, failed = 0){
     const play = $('play');
     let data;
@@ -2921,7 +3238,9 @@ details ul{padding-left:18px;line-height:1.5}
     leaveRoom.addEventListener('click', () => { store.rooms = store.rooms.filter(c => c !== code); save(); leaveGame(); });
     const live = document.createElement('button'); live.className = 'primary'; live.textContent = '🔴 Vier gewinnt gegeneinander';
     live.addEventListener('click', () => playLiveInRoom(code));
-    btns.append(live, refresh, leaveRoom);
+    const liveBb = document.createElement('button'); liveBb.textContent = '🟦 Blockblast gegeneinander';
+    liveBb.addEventListener('click', () => playBlockLiveInRoom(code));
+    btns.append(live, liveBb, refresh, leaveRoom);
     play.appendChild(btns);
   }
 
