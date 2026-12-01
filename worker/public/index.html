@@ -210,7 +210,7 @@ details ul{padding-left:18px;line-height:1.5}
 .mc.hint{animation:mhint 1.1s ease-in-out infinite alternate}
 @keyframes mhint{from{box-shadow:0 0 0 0 rgba(61,220,151,0)}to{box-shadow:0 0 0 3px var(--accent)}}
 /* ---- Blockblast ---- */
-.bb{display:flex;flex-direction:column;gap:12px;max-width:440px;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.bb{display:flex;flex-direction:column;gap:12px;width:100%;max-width:440px;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
 .bb-board{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;padding:8px;box-sizing:border-box;width:100%;aspect-ratio:1;background:#0a2236;border:1px solid var(--line);border-radius:16px}
 .bb-c{border-radius:6px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.04);transition:background-color .15s ease}
 .bb-f{box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.35)}
@@ -233,6 +233,9 @@ details ul{padding-left:18px;line-height:1.5}
 .bb-p{width:100%;height:100%;border-radius:5px;background:transparent}
 .bb-drag{position:fixed;left:0;top:0;pointer-events:none;z-index:30;display:grid;opacity:.95;filter:drop-shadow(0 10px 12px rgba(0,0,0,.45))}
 .bb.over .bb-board{opacity:.6}
+.lvbar{height:8px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+.lvbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#ffd23f);transition:width .4s ease}
+.bb-goal{text-align:center;font-size:.8rem;margin-top:-6px}
 /* ---- Bubble Shooter ---- */
 .bu-c{display:block;width:100%;border-radius:16px;background:linear-gradient(180deg,#0b2a42,#061421);border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
 </style>
@@ -1895,6 +1898,21 @@ details ul{padding-left:18px;line-height:1.5}
   }
 
   /* ---------- Spiele-Register ---------- */
+  /* ---------- REKORDE (Blockblast, Bubble Shooter) ---------- */
+  const RECORD_GAMES = ['block', 'bubble'];
+  function recordBest(ctx, res){
+    if (!RECORD_GAMES.includes(ctx.gid) || (ctx.mode !== 'daily' && ctx.mode !== 'practice')) return false;
+    store.records = store.records || {};
+    const rec = store.records[ctx.gid] || { best: 0, level: 0 };
+    const isNew = res.value > rec.best;
+    if (isNew) rec.best = res.value;
+    rec.level = Math.max(rec.level || 0, res.level || 0);
+    store.records[ctx.gid] = rec;
+    save();
+    return isNew && rec.best > 0;
+  }
+  const bestOf = gid => (store.records && store.records[gid] ? store.records[gid].best : 0);
+
   /* ---------- BLOCKBLAST ---------- */
   const BB_SHAPES = [
     [[0, 0]],
@@ -1909,18 +1927,25 @@ details ul{padding-left:18px;line-height:1.5}
     [[1, 0], [2, 0], [0, 1], [1, 1]],
     [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2]]
   ];
+  // Linien, ab denen ein Level beginnt: Level 1 = 0 Linien, Level 2 = 5, Level 3 = 12 …
+  const BB_LV = [0, 5, 12, 22, 35, 50, 70, 95, 125, 160, 200];
+  const bbThr = L => L <= BB_LV.length ? BB_LV[L - 1] : 200 + (L - BB_LV.length) * 40;
+  const bbLevel = lines => { let L = 1; while (bbThr(L + 1) <= lines) L++; return L; };
+  // Mit dem Level kommen größere Teile dazu
+  const bbPool = L => L === 1 ? [0, 1, 2, 5, 6] : L === 2 ? [0, 1, 2, 3, 5, 6, 7, 8, 9] : BB_SHAPES.map((_, i) => i);
   const bbNorm = cells => { const mx = Math.min(...cells.map(c => c[0])), my = Math.min(...cells.map(c => c[1])); return cells.map(([x, y]) => [x - mx, y - my]); };
   const bbRot = cells => bbNorm(cells.map(([x, y]) => [y, -x]));
   const bbW = p => Math.max(...p.c.map(c => c[0])) + 1;
   const bbH = p => Math.max(...p.c.map(c => c[1])) + 1;
-  function bbPiece(r){
-    let cells = BB_SHAPES[Math.floor(r() * BB_SHAPES.length)];
+  function bbPiece(r, L){
+    const pool = bbPool(L);
+    let cells = BB_SHAPES[pool[Math.floor(r() * pool.length)]];
     const turns = Math.floor(r() * 4);
     for (let i = 0; i < turns; i++) cells = bbRot(cells);
     return { c: bbNorm(cells), col: 1 + Math.floor(r() * 6) };
   }
-  // Jedes Tablett ist nur von Tagesseed und Nummer abhängig, damit Fortsetzen und Duell gleich bleiben
-  function bbNewTray(sd, n){ const r = rng(hash(sd + ':tray' + n)); return [bbPiece(r), bbPiece(r), bbPiece(r)]; }
+  // Jedes Tablett hängt nur von Tagesseed, Nummer und Level ab, damit Fortsetzen und Duell gleich bleiben
+  function bbNewTray(sd, n, L){ const r = rng(hash(sd + ':tray' + n)); return [bbPiece(r, L), bbPiece(r, L), bbPiece(r, L)]; }
   function bbFits(g, cells, ox, oy){
     return cells.every(([x, y]) => { const X = ox + x, Y = oy + y; return X >= 0 && Y >= 0 && X < 8 && Y < 8 && !g[Y * 8 + X]; });
   }
@@ -1951,10 +1976,12 @@ details ul{padding-left:18px;line-height:1.5}
     const sd = ctx.seed;
     const saved = ctx.load();
     const st = saved || { g: new Array(64).fill(0), score: 0, lines: 0, combo: 0, moves: 0, trayN: 0, tray: null, over: false };
-    if (!st.tray) st.tray = bbNewTray(sd, st.trayN);
+    if (!st.tray) st.tray = bbNewTray(sd, st.trayN, bbLevel(st.lines));
     const pc = Math.max(14, Math.min(22, Math.floor(root.clientWidth / 19)));
     root.innerHTML = '<div class="bb">'
-      + '<div class="bar"><span>Punkte <b id="bb-s">' + st.score + '</b></span><span class="muted">Linien <b id="bb-l">' + st.lines + '</b> · Serie <b id="bb-c">' + st.combo + '</b></span></div>'
+      + '<div class="bar"><span>Punkte <b id="bb-s"></b></span><span>Level <b id="bb-lv"></b></span></div>'
+      + '<div class="lvbar"><i id="bb-pg"></i></div>'
+      + '<div class="muted bb-goal" id="bb-goal"></div>'
       + '<div id="bb-r" class="readout">Ziehe ein Teil aufs Feld. Volle Reihen verschwinden.</div>'
       + '<div id="bb-board" class="bb-board"></div>'
       + '<div id="bb-tray" class="bb-tray"></div></div>';
@@ -1984,6 +2011,14 @@ details ul{padding-left:18px;line-height:1.5}
         trayEl.appendChild(slot);
       });
     }
+    // Ziel-Anzeige: Fortschritt zum nächsten Level und Rekord
+    function info(){
+      const L = bbLevel(st.lines), a = bbThr(L), b = bbThr(L + 1);
+      q('bb-s').textContent = st.score;
+      q('bb-lv').textContent = L;
+      q('bb-pg').style.width = Math.min(100, (st.lines - a) / (b - a) * 100) + '%';
+      q('bb-goal').textContent = 'Ziel: Level ' + (L + 1) + ' bei ' + b + ' Linien (noch ' + (b - st.lines) + ') · Rekord ' + bestOf('block');
+    }
     function makeClone(p){
       const g0 = geo();
       const el = document.createElement('div');
@@ -2010,16 +2045,12 @@ details ul{padding-left:18px;line-height:1.5}
         if (X >= 0 && Y >= 0 && X < 8 && Y < 8) cells[Y * 8 + X].classList.add(drag.ok ? 'gh' : 'ghb');
       }
     }
-    function hud(gain, lines){
-      q('bb-s').textContent = st.score; q('bb-l').textContent = st.lines; q('bb-c').textContent = st.combo;
-      bump(q('bb-s'));
-      readout.textContent = lines ? lines + (lines === 1 ? ' Linie' : ' Linien') + ' geräumt · +' + gain : '+' + gain + ' Punkte';
-    }
     function place(d){
       const prev = st.g.slice();
       const idx = d.p.c.map(([x, y]) => (d.ty + y) * 8 + d.tx + x);
       idx.forEach(i => { st.g[i] = d.p.col; });
       st.tray[d.i] = null;
+      const L0 = bbLevel(st.lines);
       const { lines, cells: cleared } = bbClear(st.g);
       const before = st.combo;
       let gain = d.p.c.length;
@@ -2027,21 +2058,27 @@ details ul{padding-left:18px;line-height:1.5}
         gain += Math.round(10 * lines * (lines + 1) / 2 * (1 + 0.5 * before));
         st.combo = before + 1; st.lines += lines;
       } else st.combo = 0;
+      const L1 = bbLevel(st.lines);
+      if (L1 > L0) gain += 100 * (L1 - L0);   // Level-Bonus
       st.score += gain; st.moves++;
       paint();
       idx.forEach(i => cells[i].classList.add('pop'));
       cleared.forEach(i => { cells[i].className = 'bb-c bb-f bk' + prev[i] + ' clr'; });
       if (lines) setTimeout(() => { if (!gone) paint(); }, 280);
-      if (st.tray.every(v => v === null)){ st.trayN++; st.tray = bbNewTray(sd, st.trayN); }
+      if (st.tray.every(v => v === null)){ st.trayN++; st.tray = bbNewTray(sd, st.trayN, L1); }
       paintTray();
-      hud(gain, lines);
+      bump(q('bb-s'));
+      info();
+      if (L1 > L0) readout.textContent = 'Level ' + L1 + ' erreicht! Bonus +' + 100 * (L1 - L0);
+      else readout.textContent = lines ? lines + (lines === 1 ? ' Linie' : ' Linien') + ' geräumt · +' + gain : '+' + gain + ' Punkte';
       if (!bbAnyFit(st.g, st.tray.filter(Boolean))){ st.over = true; ctx.save(st); endGame(); return; }
       ctx.save(st);
     }
     function endGame(){
       if (gone) return;
       stop();
-      setTimeout(() => ctx.done({ value: st.score, lines: st.lines, moves: st.moves }), 450);
+      const level = bbLevel(st.lines);
+      setTimeout(() => ctx.done({ value: st.score, lines: st.lines, moves: st.moves, level }), 450);
     }
     const onDown = e => {
       if (st.over || drag || gone) return;
@@ -2076,6 +2113,7 @@ details ul{padding-left:18px;line-height:1.5}
     }
     paint();
     paintTray();
+    info();
     trayEl.addEventListener('pointerdown', onDown);
     document.addEventListener('pointermove', onMove);
     document.addEventListener('pointerup', onUp);
@@ -2085,24 +2123,31 @@ details ul{padding-left:18px;line-height:1.5}
   }
 
   /* ---------- BUBBLE SHOOTER ---------- */
-  const BU_COLS = 9, BU_ROW_EVERY = 6, BU_SHOTS_MAX = 260, BU_SPEED = 1500;
+  const BU_COLS = 9, BU_SHOTS_MAX = 400, BU_SPEED = 1500;
   const BU_COL = ['#ff4d5e', '#ffd23f', '#3ddc97', '#4cc9f0', '#b388ff'];
-  function buInit(sd){
-    const r = rng(hash(sd + ':init'));
+  const buColors = L => Math.min(5, L + 2);          // Level 1: 3 Farben … ab Level 3: 5
+  const buEvery = L => Math.max(4, 7 - L);           // neue Reihe alle N Schüsse, mit dem Level schneller
+  function buBoard(sd, L){
+    const r = rng(hash(sd + ':lvl' + L));
+    const n = Math.min(9, 4 + L), nc = buColors(L);
     const rows = [];
-    for (let i = 0; i < 6; i++) rows.push({ off: i % 2, c: Array.from({ length: BU_COLS }, () => Math.floor(r() * 5)) });
-    return { rows, score: 0, shots: 0, popped: 0, rowN: 0, over: false, won: false };
+    for (let i = 0; i < n; i++) rows.push({ off: i % 2, c: Array.from({ length: BU_COLS }, () => Math.floor(r() * nc)) });
+    return rows;
+  }
+  function buInit(sd){
+    return { rows: buBoard(sd, 1), level: 1, score: 0, shots: 0, shotsLv: 0, popped: 0, rowN: 0, over: false };
   }
   function bubbleStart(ctx, root){
     const sd = ctx.seed;
     const saved = ctx.load();
     const st = saved || buInit(sd);
-    root.innerHTML = '<div class="bar"><span>Punkte <b id="bu-s">' + st.score + '</b></span><span class="muted">Schüsse <b id="bu-n">' + st.shots + '</b> · neue Reihe alle ' + BU_ROW_EVERY + '</span></div>'
+    root.innerHTML = '<div class="bar"><span>Punkte <b id="bu-s">' + st.score + '</b></span><span>Level <b id="bu-lv">' + st.level + '</b></span></div>'
+      + '<div class="muted bb-goal" id="bu-goal"></div>'
       + '<div id="bu-r" class="readout">Ziehen zum Zielen, loslassen zum Schießen.</div>'
       + '<canvas id="bu-c" class="bu-c"></canvas>';
     const q = id => root.querySelector('#' + id);
     const cv = q('bu-c'), g = cv.getContext('2d');
-    const scoreEl = q('bu-s'), shotEl = q('bu-n'), readout = q('bu-r');
+    const scoreEl = q('bu-s'), levelEl = q('bu-lv'), goalEl = q('bu-goal'), readout = q('bu-r');
     let W = 0, Hc = 0, D = 0, R = 0, H = 0, SX = 0, SY = 0, dpr = 1;
     let aim = Math.PI / 2, aiming = false, flying = null, fx = [], gone = false, ending = false;
     let last = performance.now();
@@ -2144,7 +2189,14 @@ details ul{padding-left:18px;line-height:1.5}
     function addRow(){
       const r = rng(hash(sd + ':row' + st.rowN)); st.rowN++;
       const off = st.rows.length ? 1 - st.rows[0].off : 0;
-      st.rows.unshift({ off, c: Array.from({ length: BU_COLS }, () => Math.floor(r() * 5)) });
+      const nc = buColors(st.level);
+      st.rows.unshift({ off, c: Array.from({ length: BU_COLS }, () => Math.floor(r() * nc)) });
+    }
+    function levelUp(){
+      st.score += 200 + 100 * st.level;   // Bonus für das geräumte Feld
+      st.level++;
+      st.shotsLv = 0;
+      st.rows = buBoard(sd, st.level);
     }
     function pickColor(n){
       const s = new Set();
@@ -2208,32 +2260,37 @@ details ul{padding-left:18px;line-height:1.5}
       for (let c = 0; c < BU_COLS; c++){ const d = Math.abs(ctr(0, c).x - x); if (d < hd){ hd = d; hc = c; } }
       return snapHit(0, hc, x, y);
     }
-    function hud(pts, newRow){
-      scoreEl.textContent = st.score; shotEl.textContent = st.shots; bump(scoreEl);
-      readout.textContent = newRow ? 'Neue Reihe von oben!' : pts ? 'Treffer! +' + pts : 'Ziehen zum Zielen, loslassen zum Schießen.';
+    function hud(pts, newRow, lvUp){
+      scoreEl.textContent = st.score; levelEl.textContent = st.level; bump(scoreEl);
+      const every = buEvery(st.level), left = every - (st.shotsLv % every);
+      goalEl.textContent = 'Ziel: Feld räumen · neue Reihe in ' + left + ' · Rekord ' + bestOf('bubble');
+      readout.textContent = lvUp ? 'Level ' + (st.level - 1) + ' geschafft! Neues Feld.'
+        : newRow ? 'Neue Reihe von oben!'
+        : pts ? 'Treffer! +' + pts
+        : 'Ziehen zum Zielen, loslassen zum Schießen.';
     }
     function endGame(){
       if (gone) return;
       stop();
-      ctx.done({ value: st.score, shots: st.shots, popped: st.popped, won: !!st.won });
+      ctx.done({ value: st.score, shots: st.shots, level: st.level, popped: st.popped });
     }
-    function end(won){
+    function end(){
       if (ending) return;
-      ending = true; st.over = true; st.won = won;
+      ending = true; st.over = true;
       ctx.save(st);
       setTimeout(endGame, 700);
     }
     function afterShot(pts){
-      if (!hasBubbles()){ st.score += 300; hud(pts, false); end(true); return; }
-      const newRow = st.shots % BU_ROW_EVERY === 0;
+      if (!hasBubbles()){ levelUp(); hud(pts, false, true); ctx.save(st); return; }
+      const newRow = st.shotsLv % buEvery(st.level) === 0;
       if (newRow) addRow();
-      hud(pts, newRow);
-      if (lost() || st.shots >= BU_SHOTS_MAX){ end(false); return; }
+      hud(pts, newRow, false);
+      if (lost() || st.shots >= BU_SHOTS_MAX){ end(); return; }
       ctx.save(st);
     }
     function endShot(tgt, col){
       flying = null;
-      st.shots++;
+      st.shots++; st.shotsLv++;
       let pts = 0;
       if (tgt){
         pts = land(tgt[0], tgt[1], col);
@@ -2333,14 +2390,15 @@ details ul{padding-left:18px;line-height:1.5}
       document.removeEventListener('pointercancel', onCancel);
     }
     layout();
+    hud(0, false, false);
     cv.addEventListener('pointerdown', onDown);
     cv.addEventListener('pointermove', onMove);
     document.addEventListener('pointerup', onUp);
     document.addEventListener('pointercancel', onCancel);
     requestAnimationFrame(frame);
     if (st.over) setTimeout(endGame, 0);
-    else if (!hasBubbles()) setTimeout(() => end(true), 0);
-    else if (lost()) setTimeout(() => end(false), 0);
+    else if (!hasBubbles()){ levelUp(); hud(0, false, true); ctx.save(st); }
+    else if (lost()) end();
     return { leave(){ stop(); return null; } };
   }
 
@@ -2404,15 +2462,15 @@ details ul{padding-left:18px;line-height:1.5}
       fmt: r => r.value + ' Züge (Par ' + r.par + ')',
       points: r => clamp(1000 - Math.max(0, r.value - r.par) * 60),
       share: r => 'Lichter: ' + r.value + ' Züge, Par ' + r.par, start: lightsStart },
-    block: { code: 'X', icon: '🟦', name: 'Blockblast', desc: 'Teile aufs 8×8-Feld ziehen · volle Reihen räumen', better: 'high',
-      fmt: r => r.value + ' Punkte · ' + r.lines + (r.lines === 1 ? ' Linie' : ' Linien'),
+    block: { code: 'X', icon: '🟦', name: 'Blockblast', desc: 'Teile aufs 8×8-Feld ziehen · Linien räumen, Level steigen', better: 'high',
+      fmt: r => 'Level ' + r.level + ' · ' + r.value + ' Punkte · ' + r.lines + (r.lines === 1 ? ' Linie' : ' Linien'),
       points: r => clamp(r.value),
-      share: r => '🟦 Blockblast: ' + r.value + ' Punkte · ' + r.lines + ' Linien',
+      share: r => '🟦 Blockblast: Level ' + r.level + ' · ' + r.value + ' Punkte · ' + r.lines + ' Linien',
       start: blockStart },
-    bubble: { code: 'Y', icon: '🫧', name: 'Bubble Shooter', desc: 'Blasen abschießen · 3 gleiche Farben lassen sie platzen', better: 'high',
-      fmt: r => r.value + ' Punkte · ' + r.shots + ' Schüsse' + (r.won ? ' · geräumt' : ''),
-      points: r => clamp(r.value / 2),
-      share: r => '🫧 Bubble Shooter: ' + r.value + ' Punkte' + (r.won ? ' · geräumt' : ''),
+    bubble: { code: 'Y', icon: '🫧', name: 'Bubble Shooter', desc: 'Räume jedes Feld leer · jedes Level hat mehr Reihen und Farben', better: 'high',
+      fmt: r => 'Level ' + r.level + ' · ' + r.value + ' Punkte · ' + r.shots + ' Schüsse',
+      points: r => clamp(r.value / 3),
+      share: r => '🫧 Bubble Shooter: Level ' + r.level + ' · ' + r.value + ' Punkte',
       start: bubbleStart }
   };
   const CODE_TO_GAME = { S: 'sonar', L: 'lights', B: 'blitz', V: 'vier', K: 'knacker', P: 'puzzle', U: 'sudoku', N: 'nono', W: 'wort', Z: 'zahl', O: 'verb', R: 'kette', M: 'mine', X: 'block', Y: 'bubble' };
@@ -2463,7 +2521,7 @@ details ul{padding-left:18px;line-height:1.5}
       card.className = 'panel gcard';
       card.style.animationDelay = (Object.keys(GAMES).indexOf(gid) * 0.07) + 's';
       card.innerHTML = '<div class="head"><span class="ic">' + G.icon + '</span><div><h3>' + G.name + '</h3><div class="muted">' + G.desc + '</div></div></div>'
-        + '<div class="muted">' + (r ? '✓ Erledigt · ' + r.points + ' Punkte' : 'Heute noch offen') + '</div>'
+        + '<div class="muted">' + (r ? '✓ Erledigt · ' + r.points + ' Punkte' : 'Heute noch offen') + (store.records && store.records[gid] ? ' · Rekord ' + store.records[gid].best : '') + '</div>'
         + '<div class="btns">'
         + '<button class="primary" data-gid="' + gid + '" data-act="' + (r ? 'practice' : 'play') + '">' + (r ? 'Üben' : 'Spielen') + '</button>'
         + '<button data-gid="' + gid + '" data-act="duel">⚔️ Duell</button></div>';
@@ -2539,6 +2597,7 @@ details ul{padding-left:18px;line-height:1.5}
     $('game').hidden = true; $('hub').hidden = false;
     let pts = null;
     if (ctx.mode === 'daily'){ pts = recordDaily(ctx, res); ctx.save(null); publishResult(ctx, res, Math.round(pts)); }
+    res.newBest = recordBest(ctx, res);
     renderHub();
     showResult(ctx, res, pts);
   }
@@ -2550,6 +2609,7 @@ details ul{padding-left:18px;line-height:1.5}
     let sub = pts != null ? '+' + pts + ' Punkte' : '';
     let code = '';
     let sad = pts === 0, celebrate = pts != null ? pts >= 800 : res.won === true;
+    if (res.newBest){ sub = (sub ? sub + ' · ' : '') + '🏆 Neuer Rekord'; celebrate = true; }
     if (ctx.mode === 'guest'){
       const won = res.value === ctx.target ? null : (G.better === 'low' ? res.value < ctx.target : res.value > ctx.target);
       title = won === null ? 'Unentschieden 🤝' : won ? 'Gewonnen 🏆' : 'Verloren';
