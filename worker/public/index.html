@@ -1944,8 +1944,40 @@ details ul{padding-left:18px;line-height:1.5}
     for (let i = 0; i < turns; i++) cells = bbRot(cells);
     return { c: bbNorm(cells), col: 1 + Math.floor(r() * 6) };
   }
-  // Jedes Tablett hängt nur von Tagesseed, Nummer und Level ab, damit Fortsetzen und Duell gleich bleiben
-  function bbNewTray(sd, n, L){ const r = rng(hash(sd + ':tray' + n)); return [bbPiece(r, L), bbPiece(r, L), bbPiece(r, L)]; }
+  // Prüft, ob alle Teile nacheinander in beliebiger Reihenfolge aufs Brett passen (Linienräume eingerechnet)
+  function bbPlaceAll(g, pieces){
+    const go = (board, left, used) => {
+      if (!left) return true;
+      for (let i = 0; i < pieces.length; i++){
+        if (used[i]) continue;
+        for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++){
+          if (!bbFits(board, pieces[i].c, x, y)) continue;
+          const nb = board.slice();
+          pieces[i].c.forEach(([cx, cy]) => { nb[(y + cy) * 8 + x + cx] = 1; });
+          bbClear(nb);
+          used[i] = true;
+          const ok = go(nb, left - 1, used);
+          used[i] = false;
+          if (ok) return true;
+        }
+      }
+      return false;
+    };
+    return go(g, pieces.length, new Array(pieces.length).fill(false));
+  }
+  // Tablett aus Tagesseed, Nummer und Level; passt es nicht vollständig aufs Brett, wird das nächste Kandidat-Tablett probiert.
+  // Das Brett fließt also ein: Fortsetzen (gespeichertes Tablett) bleibt gleich, Duelle mit unterschiedlichen Brettern können verschiedene Teile bekommen.
+  function bbNewTray(sd, n, L, g){
+    let best = null, bestScore = -1;
+    for (let a = 0; a < 40; a++){
+      const r = rng(hash(sd + ':tray' + n + ':' + a));
+      const t = [bbPiece(r, L), bbPiece(r, L), bbPiece(r, L)];
+      if (bbPlaceAll(g, t)) return t;
+      const score = t.filter(p => bbAnyFit(g, [p])).length;
+      if (score > bestScore){ best = t; bestScore = score; }
+    }
+    return best;   // Brett fast voll: lieber ein Tablett mit möglichst vielen passenden Teilen
+  }
   function bbFits(g, cells, ox, oy){
     return cells.every(([x, y]) => { const X = ox + x, Y = oy + y; return X >= 0 && Y >= 0 && X < 8 && Y < 8 && !g[Y * 8 + X]; });
   }
@@ -1976,7 +2008,7 @@ details ul{padding-left:18px;line-height:1.5}
     const sd = ctx.seed;
     const saved = ctx.load();
     const st = saved || { g: new Array(64).fill(0), score: 0, lines: 0, combo: 0, moves: 0, trayN: 0, tray: null, over: false };
-    if (!st.tray) st.tray = bbNewTray(sd, st.trayN, bbLevel(st.lines));
+    if (!st.tray) st.tray = bbNewTray(sd, st.trayN, bbLevel(st.lines), st.g);
     const pc = Math.max(14, Math.min(22, Math.floor(root.clientWidth / 19)));
     root.innerHTML = '<div class="bb">'
       + '<div class="bar"><span>Punkte <b id="bb-s"></b></span><span>Level <b id="bb-lv"></b></span></div>'
@@ -2065,7 +2097,7 @@ details ul{padding-left:18px;line-height:1.5}
       idx.forEach(i => cells[i].classList.add('pop'));
       cleared.forEach(i => { cells[i].className = 'bb-c bb-f bk' + prev[i] + ' clr'; });
       if (lines) setTimeout(() => { if (!gone) paint(); }, 280);
-      if (st.tray.every(v => v === null)){ st.trayN++; st.tray = bbNewTray(sd, st.trayN, L1); }
+      if (st.tray.every(v => v === null)){ st.trayN++; st.tray = bbNewTray(sd, st.trayN, L1, st.g); }
       paintTray();
       bump(q('bb-s'));
       info();
