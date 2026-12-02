@@ -337,6 +337,9 @@ details ul{padding-left:18px;line-height:1.5}
 .nx-over.show{opacity:1}
 .nx-over-t{font-size:1.6rem;font-weight:900;color:var(--accent);animation:pop .45s cubic-bezier(.2,.9,.3,1.3)}
 .nx-over-s{font-size:1.05rem;color:var(--text)}
+.nx-over.win .nx-over-t{color:#ffd23f}
+.nx-over-b{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px;pointer-events:auto}
+.nx-over-b button{min-width:0;padding:10px 14px}
 
 /* Reaktion */
 .rf-pad{margin:8px auto 0;width:100%;min-height:300px;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(160deg,#153a57,#0c2134);border:1px solid var(--line);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:background .18s,transform .12s;box-shadow:0 14px 36px rgba(0,0,0,.35)}
@@ -394,15 +397,27 @@ details ul{padding-left:18px;line-height:1.5}
 .rs-exit{position:absolute;right:0;top:calc(100% / 6 * 2);height:calc(100% / 6);width:16px;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,#ffd23f,#ffb300);border-radius:0 10px 10px 0;color:#1b2330;font-size:.7rem;font-weight:900}
 
 /* Kronen */
-.qn-board{display:grid;grid-template-columns:repeat(var(--n),1fr);width:min(100%,340px);aspect-ratio:1;margin:10px auto 0;border:3px solid #1b2330;border-radius:14px;overflow:hidden;box-sizing:border-box;box-shadow:0 14px 36px rgba(0,0,0,.35)}
-.qn-c{position:relative;border:0;border-radius:0;margin:0;padding:0;background:var(--rg);color:#1b2330;font-size:1.3rem;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color .2s,filter .2s;-webkit-tap-highlight-color:transparent}
+.qn-rules{width:min(100%,360px);margin:8px auto 0;padding:10px 12px;border-radius:14px;box-sizing:border-box;background:var(--panel);border:1px solid var(--line);font-size:.9rem;line-height:1.45;text-align:left}
+.qn-rules b{color:var(--accent)}
+.qn-rules .muted{font-size:.82rem;margin-top:4px}
+.qn-msg{width:min(100%,360px);min-height:1.5em;margin:8px auto 0;text-align:center;font-size:.92rem;font-weight:700;color:var(--muted);transition:color .2s}
+.qn-msg.ok{color:var(--accent)}
+.qn-msg.bad{color:#ff6b7a;animation:fbad .35s}
+.qn-frame{display:grid;grid-template-columns:24px minmax(0,1fr);grid-template-rows:24px auto;gap:4px;width:min(100%,360px);margin:6px auto 0;box-sizing:border-box}
+.qn-lbs{display:grid;align-items:center;justify-items:center;font-size:.82rem;font-weight:800;color:var(--muted);user-select:none;-webkit-user-select:none}
+.qn-lbs.top{grid-column:2;grid-row:1;grid-template-columns:repeat(var(--n),1fr)}
+.qn-lbs.left{grid-column:1;grid-row:2;grid-template-rows:repeat(var(--n),1fr)}
+.qn-lbs span{transition:color .2s}
+.qn-lbs span.bad{color:#ff6b7a}
+.qn-board{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(var(--n),1fr);aspect-ratio:1;border:3px solid #1b2330;border-radius:14px;overflow:hidden;box-sizing:border-box;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+.qn-c{position:relative;border:0;border-radius:0;margin:0;padding:0;background:var(--rg);color:#1b2330;font-size:1.6rem;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color .2s,filter .2s;-webkit-tap-highlight-color:transparent}
 .qn-c:active{filter:brightness(.92)}
 .qn-c.bt{box-shadow:inset 0 3px 0 #1b2330}
 .qn-c.bl{box-shadow:inset 3px 0 0 #1b2330}
 .qn-c.bt.bl{box-shadow:inset 0 3px 0 #1b2330,inset 3px 0 0 #1b2330}
 .qn-c.crown{animation:kpop .38s cubic-bezier(.2,.9,.3,1.4)}
 .qn-c.cross{color:#5d6b7a;font-weight:700}
-.qn-c.bad{color:#b0102a;background-image:linear-gradient(rgba(255,77,94,.42),rgba(255,77,94,.42))}
+.qn-c.bad{color:#b0102a;background-image:linear-gradient(rgba(255,77,94,.42),rgba(255,77,94,.42));outline:3px solid #e0102a;outline-offset:-3px}
 
 /* Röhrenwerk */
 .pp-board{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px;width:min(100%,340px);aspect-ratio:1;margin:10px auto 0;padding:6px;border-radius:16px;background:#0a1d2b;box-sizing:border-box;box-shadow:0 14px 36px rgba(0,0,0,.35)}
@@ -423,7 +438,7 @@ details ul{padding-left:18px;line-height:1.5}
 .pp-t.src .pp-hub{background:#ffd23f;box-shadow:0 0 14px #ffd23f}
 
 /* Farbsortierer */
-.so-board{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:14px 10px;margin:14px auto 0;max-width:420px}
+.so-board{display:grid;grid-template-columns:repeat(4,52px);justify-content:center;align-items:end;gap:16px 14px;margin:14px auto 0}
 .so-t{position:relative;width:52px;height:184px;display:flex;flex-direction:column-reverse;gap:4px;padding:8px 6px 6px;box-sizing:border-box;border:2px solid #3a5f7d;border-top:0;border-radius:0 0 26px 26px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015));cursor:pointer;transition:transform .28s cubic-bezier(.2,.9,.3,1.2),box-shadow .2s;-webkit-tap-highlight-color:transparent}
 .so-t.sel{transform:translateY(-16px);box-shadow:0 0 0 3px rgba(61,220,151,.7),0 10px 22px rgba(61,220,151,.25)}
 .so-t.no{animation:fbad .35s}
@@ -2547,6 +2562,7 @@ details ul{padding-left:18px;line-height:1.5}
     const draw = () => { const r = rnd(); return r < 0.55 ? 0 : r < 0.82 ? 1 : r < 0.94 ? 2 : 3; };
     let bodies = [], fx = [], score = 0, drops = 0, over = false, gone = false, raf = 0;
     let aimX = W / 2, cool = 0, cur = draw(), upcoming = draw(), pressing = false, t = 0;
+    let paused = false, reached = false; // reached: Kokosnuss erzeugt, Spiel kann danach weiterlaufen
     const prevTouch = document.body.style.touchAction;
     root.innerHTML = '<div class="nx"><div class="nx-top"><div class="nx-chip"><span>Punkte</span><b id="fr-s">0</b></div>'
       + '<div class="nx-chip"><span>Nächste</span><b id="fr-n"></b></div></div>'
@@ -2576,7 +2592,7 @@ details ul{padding-left:18px;line-height:1.5}
       document.body.style.touchAction = prevTouch;
     }
     function drop(){
-      if (over || cool > 0) return;
+      if (over || cool > 0 || paused) return;
       const r = FRUIT_R[cur];
       const x = Math.max(r, Math.min(W - r, aimX));
       bodies.push({ t: cur, x, y: 26, vx: 0, vy: 0, r, age: 0, zone: 0, dead: false, spawn: t });
@@ -2589,14 +2605,30 @@ details ul{padding-left:18px;line-height:1.5}
       a.dead = b.dead = true;
       const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
       const gain = (a.t + 1) * (a.t + 1) * 2;
-      score += a.t === 9 ? 200 : gain;
+      score += gain;
       fx.push({ x: mx, y: my, life: 1, r: FRUIT_R[a.t] });
-      if (a.t < 9){
-        const nt = a.t + 1;
-        bodies.push({ t: nt, x: mx, y: my, vx: (a.vx + b.vx) / 2, vy: Math.min(0, (a.vy + b.vy) / 2) - 0.6, r: FRUIT_R[nt], age: 0, zone: 0, dead: false, spawn: t });
-      }
+      const nt = a.t + 1;
+      bodies.push({ t: nt, x: mx, y: my, vx: (a.vx + b.vx) / 2, vy: Math.min(0, (a.vy + b.vy) / 2) - 0.6, r: FRUIT_R[nt], age: 0, zone: 0, dead: false, spawn: t });
       q('fr-s').textContent = score;
       bump(q('fr-s'));
+      if (nt === 9 && !reached){ reached = true; showWin(); }
+    }
+    // Gewonnen: die Kokosnuss ist da. Man kann weiterspielen oder zur Kiste zurück
+    function showWin(){
+      paused = true;
+      const o = nxOverlay(stage, 'Gewonnen! 🥥', 'Kokosnuss erreicht · ' + score + ' Punkte');
+      o.classList.add('win');
+      const b = document.createElement('div');
+      b.className = 'nx-over-b';
+      b.innerHTML = '<button class="fr-go">Weiterspielen</button><button class="fr-exit primary">Zur Kiste</button>';
+      o.appendChild(b);
+      b.querySelector('.fr-go').addEventListener('click', () => { o.remove(); paused = false; });
+      b.querySelector('.fr-exit').addEventListener('click', () => winExit());
+    }
+    function winExit(){
+      if (ended || gone) return;
+      ended = true; gone = true; cancelAnimationFrame(raf); unbind();
+      ctx.done({ value: score, score, drops, won: true });
     }
     function physics(){
       for (let s = 0; s < SUB; s++){
@@ -2614,7 +2646,7 @@ details ul{padding-left:18px;line-height:1.5}
             const b = bodies[j]; if (b.dead) continue;
             const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.001, minD = a.r + b.r;
             if (d >= minD) continue;
-            if (a.t === b.t && a.age > 4 && b.age > 4){ merge(a, b); break; }
+            if (a.t === b.t && a.t < 9 && a.age > 4 && b.age > 4){ merge(a, b); break; }
             const nx = dx / d, ny = dy / d, ov = minD - d;
             const ma = a.r * a.r, mb = b.r * b.r;
             a.x -= nx * ov * (mb / (ma + mb)); a.y -= ny * ov * (mb / (ma + mb));
@@ -2673,8 +2705,7 @@ details ul{padding-left:18px;line-height:1.5}
       if (gone) return;
       t++;
       if (cool > 0) cool--;
-      physics();
-      checkOver();
+      if (!paused){ physics(); checkOver(); }
       render();
       if (over){ finishGame(); return; }
       raf = requestAnimationFrame(loop);
@@ -2684,12 +2715,12 @@ details ul{padding-left:18px;line-height:1.5}
       if (ended || gone) return;
       ended = true; unbind();
       nxOverlay(stage, 'Gefäß übergelaufen', score + ' Punkte');
-      setTimeout(() => { if (gone) return; gone = true; ctx.done({ value: score, score, drops, won: score >= 800 }); }, 1400);
+      setTimeout(() => { if (gone) return; gone = true; ctx.done({ value: score, score, drops, won: reached }); }, 1400);
     }
     raf = requestAnimationFrame(loop);
     return { leave(){
       gone = true; cancelAnimationFrame(raf); unbind();
-      return over ? null : { value: score, score, drops };
+      return over || ended ? null : { value: score, score, drops, won: reached };
     } };
   }
 
@@ -3515,7 +3546,34 @@ details ul{padding-left:18px;line-height:1.5}
   }
 
   /* Kronen: eine Krone pro Reihe, Spalte und Farbfläche, keine zwei berühren sich */
-  const QN_COL = ['#ffd6d6', '#d6ecff', '#d9f7d0', '#fff0b8', '#e7d6ff', '#ffe0bf', '#cdf5ec'];
+  const QN_COL = ['#ff8fa3', '#7cc4ff', '#8fe3a8', '#ffd966', '#c9a7ff', '#ffb27a', '#6fe0d0'];
+  const QN_NAME = ['rosa', 'blaue', 'grüne', 'gelbe', 'lila', 'orange', 'türkise'];
+  const QN_LET = 'ABCDEFG';
+  // Was stimmt gerade nicht? Liefert betroffene Felder, Zeilen und Spalten sowie einen Satz für die Anzeige
+  function queensProblem(cr, n, reg){
+    const rowsN = Array(n).fill(0), colsN = Array(n).fill(0), regN = Array(n).fill(0);
+    for (const [r, c] of cr){ rowsN[r]++; colsN[c]++; regN[reg[r * n + c]]++; }
+    const out = { cells: new Set(), rows: new Set(), cols: new Set(), msg: '', bad: false };
+    const first = text => { if (!out.bad){ out.msg = text; out.bad = true; } };
+    for (let r = 0; r < n; r++) if (rowsN[r] > 1){ out.rows.add(r); first('Reihe ' + (r + 1) + ' hat ' + rowsN[r] + ' Kronen.'); }
+    for (let c = 0; c < n; c++) if (colsN[c] > 1){ out.cols.add(c); first('Spalte ' + QN_LET[c] + ' hat ' + colsN[c] + ' Kronen.'); }
+    for (let g = 0; g < n; g++) if (regN[g] > 1) first('Das ' + QN_NAME[g] + ' Feld hat ' + regN[g] + ' Kronen.');
+    for (const [r, c] of cr){
+      if (rowsN[r] > 1 || colsN[c] > 1 || regN[reg[r * n + c]] > 1) out.cells.add(r * n + c);
+    }
+    for (let a = 0; a < cr.length; a++) for (let b = a + 1; b < cr.length; b++){
+      const [r1, c1] = cr[a], [r2, c2] = cr[b];
+      if (Math.abs(r1 - r2) <= 1 && Math.abs(c1 - c2) <= 1){
+        out.cells.add(r1 * n + c1); out.cells.add(r2 * n + c2);
+        first(QN_LET[c1] + (r1 + 1) + ' und ' + QN_LET[c2] + (r2 + 1) + ' berühren sich.');
+      }
+    }
+    if (!out.bad){
+      const left = n - cr.length;
+      out.msg = cr.length === 0 ? 'Setze deine erste Krone.' : left > 0 ? 'Bisher kein Konflikt. Noch ' + left + (left === 1 ? ' Krone fehlt.' : ' Kronen fehlen.') : '';
+    }
+    return out;
+  }
   function queensStart(ctx, root){
     const n = 7;
     const rnd = rng(hash(ctx.seed + ':queens'));
@@ -3526,12 +3584,19 @@ details ul{padding-left:18px;line-height:1.5}
     const st = saved && saved.st && saved.st.length === n * n ? saved.st.slice() : Array(n * n).fill(0); // 0 leer, 1 Kreuz, 2 Krone
     const base = saved && saved.elapsed ? saved.elapsed : 0;
     let t0 = null, gone = false, ended = false, timer = 0;
+    const letters = [...Array(n).keys()];
     root.innerHTML = '<div class="nx"><div class="nx-top"><div class="nx-chip"><span>Zeit</span><b id="qn-t">' + fmtTime(base) + '</b></div>'
       + '<div class="nx-chip"><span>Kronen</span><b id="qn-k">0 / ' + n + '</b></div></div>'
-      + '<div class="nx-hint">Eine Krone pro Reihe, Spalte und Farbfläche. Kronen berühren sich nicht. Tippen: Krone, Kreuz, leer.</div>'
-      + '<div class="qn-board" id="qn-b" style="--n:' + n + '"></div></div>';
+      + '<div class="qn-rules"><b>Ziel:</b> ' + n + ' Kronen, genau eine pro Reihe, Spalte und Farbfeld. Kronen dürfen sich nicht berühren, auch nicht diagonal.'
+      + '<div class="muted">Antippen: leer → 👑 → ✕ → leer. Das ✕ markiert Felder ohne Krone.</div></div>'
+      + '<div class="qn-msg" id="qn-msg" aria-live="polite"></div>'
+      + '<div class="qn-frame" style="--n:' + n + '">'
+      + '<div class="qn-lbs top">' + letters.map(c => '<span>' + QN_LET[c] + '</span>').join('') + '</div>'
+      + '<div class="qn-lbs left">' + letters.map(r => '<span>' + (r + 1) + '</span>').join('') + '</div>'
+      + '<div class="qn-board" id="qn-b"></div></div></div>';
     const q = id => root.querySelector('#' + id);
     const board = q('qn-b');
+    const rowLbs = [...root.querySelectorAll('.qn-lbs.left span')], colLbs = [...root.querySelectorAll('.qn-lbs.top span')];
     const cells = [];
     for (let i = 0; i < n * n; i++){
       const r = Math.floor(i / n), c = i % n;
@@ -3545,17 +3610,19 @@ details ul{padding-left:18px;line-height:1.5}
     }
     const crowns = () => { const out = []; st.forEach((v, i) => { if (v === 2) out.push([Math.floor(i / n), i % n]); }); return out; };
     function render(){
-      const cr = crowns(), bad = new Set();
-      for (let a = 0; a < cr.length; a++) for (let b = a + 1; b < cr.length; b++){
-        const [r1, c1] = cr[a], [r2, c2] = cr[b];
-        if (r1 === r2 || c1 === c2 || reg[r1 * n + c1] === reg[r2 * n + c2] || (Math.abs(r1 - r2) <= 1 && Math.abs(c1 - c2) <= 1)){ bad.add(r1 * n + c1); bad.add(r2 * n + c2); }
-      }
+      const cr = crowns(), info = queensProblem(cr, n, reg);
       cells.forEach((el, i) => {
         el.textContent = st[i] === 2 ? '👑' : st[i] === 1 ? '✕' : '';
         el.classList.toggle('crown', st[i] === 2);
         el.classList.toggle('cross', st[i] === 1);
-        el.classList.toggle('bad', bad.has(i));
+        el.classList.toggle('bad', info.cells.has(i));
       });
+      rowLbs.forEach((el, r) => el.classList.toggle('bad', info.rows.has(r)));
+      colLbs.forEach((el, c) => el.classList.toggle('bad', info.cols.has(c)));
+      const msg = q('qn-msg');
+      msg.textContent = info.msg;
+      msg.classList.toggle('bad', info.bad);
+      msg.classList.toggle('ok', !info.bad && cr.length > 0 && info.msg !== '');
       q('qn-k').textContent = cr.length + ' / ' + n;
     }
     const elapsed = () => base + (t0 ? performance.now() - t0 : 0);
@@ -3664,7 +3731,7 @@ details ul{padding-left:18px;line-height:1.5}
   /* Farbsortierer: Röhren so umschichten, dass jede Röhre eine Farbe hat */
   const SO_COL = ['#ff4d5e', '#ffd23f', '#3ddc97', '#4cc9f0', '#9b5de5', '#ff9f1c'];
   function sortStart(ctx, root){
-    const COLS = 5, CAP = 4, TUBES = 7;
+    const COLS = 6, CAP = 4, TUBES = 8;
     const rnd = rng(hash(ctx.seed + ':sort'));
     const gen = sortGen(rnd, COLS, CAP, TUBES);
     if (!gen){ root.innerHTML = '<div class="nx-hint">Dieses Rätsel konnte nicht erzeugt werden.</div>'; return { leave(){ return null; } }; }
