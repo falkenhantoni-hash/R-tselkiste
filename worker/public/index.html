@@ -391,13 +391,19 @@ details ul{padding-left:18px;line-height:1.5}
 .fl-col:active{transform:scale(.88)}
 
 /* Ausparken */
-.rs-wrap{position:relative;width:min(100%,340px);margin:10px auto 0;padding-right:18px;box-sizing:border-box}
-.rs-board{position:relative;width:100%;aspect-ratio:1;border-radius:16px;background-color:#0a1d2b;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:16.6667% 16.6667%;border:3px solid #1f4663;box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 14px 36px rgba(0,0,0,.35)}
-.rs-car{position:absolute;box-sizing:border-box;padding:5px;border-radius:12px;background-image:linear-gradient(rgba(255,255,255,.32),rgba(255,255,255,0) 55%);border:2px solid rgba(0,0,0,.25);box-shadow:0 6px 12px rgba(0,0,0,.4),inset 0 -3px 0 rgba(0,0,0,.18);transition:left .16s ease,top .16s ease,transform .45s cubic-bezier(.5,0,.8,.4);cursor:grab;touch-action:none}
+.rs-wrap{position:relative;width:min(100%,340px);width:min(100%,calc(100dvh - 300px),420px);margin:10px auto 0;box-sizing:border-box}
+.rs-board{position:relative;overflow:hidden;width:100%;aspect-ratio:1;border-radius:16px;background-color:#0a1d2b;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:16.6667% 16.6667%;border:3px solid #1f4663;box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+.rs-car{position:absolute;box-sizing:border-box;padding:5px;border-radius:12px;background-image:linear-gradient(rgba(255,255,255,.32),rgba(255,255,255,0) 55%);border:2px solid rgba(0,0,0,.25);box-shadow:0 6px 12px rgba(0,0,0,.4),inset 0 -3px 0 rgba(0,0,0,.18);transition:left .24s cubic-bezier(.2,.9,.3,1.15),top .24s cubic-bezier(.2,.9,.3,1.15);cursor:grab;touch-action:none}
 .rs-car.red{box-shadow:0 0 0 3px rgba(255,77,94,.35),0 6px 12px rgba(0,0,0,.4)}
 .rs-car.drag{transition:none;z-index:3;filter:brightness(1.12);box-shadow:0 14px 22px rgba(0,0,0,.5)}
-.rs-car.out{transform:translateX(420%)}
-.rs-exit{position:absolute;right:0;top:calc(100% / 6 * 2);height:calc(100% / 6);width:16px;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,#ffd23f,#ffb300);border-radius:0 10px 10px 0;color:#1b2330;font-size:.7rem;font-weight:900}
+.rs-car.drag{transform:scale(1.05);transition:none}
+.rs-car.settle{animation:rsSettle .32s cubic-bezier(.2,.9,.3,1.2)}
+.rs-car.nope{animation:rsNope .34s}
+.rs-car.exit{opacity:0;z-index:2;pointer-events:none;transition:left .46s cubic-bezier(.5,0,.8,.4),top .46s cubic-bezier(.5,0,.8,.4),opacity .25s .24s}
+.rs-puff{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:radial-gradient(circle,#ffffff 0%,rgba(200,235,255,.6) 45%,rgba(200,235,255,0) 70%);pointer-events:none;z-index:4;animation:rsPuff .6s ease-out forwards}
+@keyframes rsSettle{0%{transform:scale(1.08,.92)}50%{transform:scale(.96,1.05)}100%{transform:none}}
+@keyframes rsNope{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes rsPuff{from{opacity:.95;transform:scale(.4)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.6)}}
 
 /* Kronen */
 .qn-rules{width:min(100%,360px);margin:8px auto 0;padding:10px 12px;border-radius:14px;box-sizing:border-box;background:var(--panel);border:1px solid var(--line);font-size:.9rem;line-height:1.45;text-align:left}
@@ -2302,7 +2308,8 @@ details ul{padding-left:18px;line-height:1.5}
     return moves;
   }
 
-  /* Ausparken: Rush-Hour-Prinzip, 6×6, rotes Auto (Index 0) in Reihe 2 muss nach rechts raus */
+  /* Ausparken: 6×6-Parkplatz. Ein Auto fährt innerhalb des Bretts oder ganz hinaus (nur bei freiem Weg).
+     Ziel: alle Autos sind draußen. Autos: { id, r, c, len, h }, id 0 ist das rote Auto. */
   function rushOcc(cars){
     const o = Array.from({ length: 6 }, () => Array(6).fill(-1));
     cars.forEach((k, idx) => { for (let t = 0; t < k.len; t++){ const r = k.h ? k.r : k.r + t, c = k.h ? k.c + t : k.c; o[r][c] = idx; } });
@@ -2310,34 +2317,43 @@ details ul{padding-left:18px;line-height:1.5}
   }
   function rushMoves(cars){
     const o = rushOcc(cars), out = [];
-    cars.forEach((k, idx) => {
+    cars.forEach(k => {
       if (k.h){
         let lo = k.c, hi = k.c;
         while (lo - 1 >= 0 && o[k.r][lo - 1] === -1) lo--;
         while (hi + k.len < 6 && o[k.r][hi + k.len] === -1) hi++;
-        for (let c = lo; c <= hi; c++) if (c !== k.c) out.push([idx, { r: k.r, c }]);
+        for (let c = lo; c <= hi; c++) if (c !== k.c) out.push([k.id, { r: k.r, c }]);
+        if (lo === 0) out.push([k.id, { r: k.r, c: -k.len, out: true }]);
+        if (hi + k.len === 6) out.push([k.id, { r: k.r, c: 6, out: true }]);
       } else {
         let lo = k.r, hi = k.r;
         while (lo - 1 >= 0 && o[lo - 1][k.c] === -1) lo--;
         while (hi + k.len < 6 && o[hi + k.len][k.c] === -1) hi++;
-        for (let r = lo; r <= hi; r++) if (r !== k.r) out.push([idx, { r, c: k.c }]);
+        for (let r = lo; r <= hi; r++) if (r !== k.r) out.push([k.id, { r, c: k.c }]);
+        if (lo === 0) out.push([k.id, { r: -k.len, c: k.c, out: true }]);
+        if (hi + k.len === 6) out.push([k.id, { r: 6, c: k.c, out: true }]);
       }
     });
     return out;
   }
-  function rushApply(cars, idx, pos){ return cars.map((k, i) => i === idx ? Object.assign({}, k, { r: pos.r, c: pos.c }) : k); }
-  function rushSolved(cars){ const red = cars[0]; return red.c + red.len === 6; }
-  function rushKey(cars){ return cars.map(k => k.r + ',' + k.c).join('|'); }
-  function rushPar(cars, limit = 200000){
+  function rushApply(cars, id, pos){
+    if (pos.out) return cars.filter(k => k.id !== id);
+    return cars.map(k => k.id === id ? Object.assign({}, k, { r: pos.r, c: pos.c }) : k);
+  }
+  function rushSolved(cars){ return cars.length === 0; }
+  function rushKey(cars){ return cars.map(k => k.id + ':' + k.r + ',' + k.c).join('|'); }
+  // Kürzeste Lösung in Zügen (BFS), -1 wenn das Limit gesprengt wird
+  function rushPar(cars, limit = 300000){
     if (rushSolved(cars)) return 0;
     const seen = new Set([rushKey(cars)]); let frontier = [cars], depth = 0;
     while (frontier.length){
       depth++; const next = [];
       for (const st of frontier){
-        for (const [idx, pos] of rushMoves(st)){
-          const ns = rushApply(st, idx, pos), key = rushKey(ns);
-          if (seen.has(key)) continue;
+        for (const [id, pos] of rushMoves(st)){
+          const ns = rushApply(st, id, pos);
           if (rushSolved(ns)) return depth;
+          const key = rushKey(ns);
+          if (seen.has(key)) continue;
           seen.add(key); next.push(ns);
           if (seen.size > limit) return -1;
         }
@@ -2346,34 +2362,43 @@ details ul{padding-left:18px;line-height:1.5}
     }
     return -1;
   }
+  // Erzeugung vom leeren Brett aus: Autos fahren ein (von einem Rand) oder verschieben sich.
+  // Jeder Schritt ist umkehrbar (Einfahren = Ausfahren, Verschieben = zurückschieben), also ist jede Stellung lösbar.
   function rushGen(rnd){
-    let fallback = null;
-    for (let t = 0; t < 80; t++){
-      let cars = [{ r: 2, c: 4, len: 2, h: true }];
-      const o = Array.from({ length: 6 }, () => Array(6).fill(false)); o[2][4] = o[2][5] = true;
-      const want = 9 + Math.floor(rnd() * 4);
-      let tries = 0;
-      while (cars.length < want + 1 && tries++ < 400){
-        const len = rnd() < 0.5 ? 2 : 3, h = rnd() < 0.5;
-        const r = Math.floor(rnd() * (h ? 6 : 7 - len)), c = Math.floor(rnd() * (h ? 7 - len : 6));
-        let ok = true;
-        for (let s = 0; s < len; s++){ const rr = h ? r : r + s, cc = h ? c + s : c; if (o[rr][cc]){ ok = false; break; } }
-        if (!ok) continue;
-        for (let s = 0; s < len; s++){ const rr = h ? r : r + s, cc = h ? c + s : c; o[rr][cc] = true; }
-        cars.push({ r, c, len, h });
+    // Zeitbudget, damit die Erzeugung auf dem Gerät flott bleibt; genommen wird das schwierigste Ergebnis
+    const t0 = Date.now();
+    let best = null;
+    for (let t = 0; t < 80 && Date.now() - t0 < 600; t++){
+      let cars = [];
+      const enter = (len, h, lane) => {
+        const o = rushOcc(cars);
+        const cell = s => h ? o[lane][s] : o[s][lane];
+        const side = rnd() < 0.5 ? 0 : 1; // 0: links/oben, 1: rechts/unten
+        const order = side === 0 ? [0, 1, 2, 3, 4, 5] : [5, 4, 3, 2, 1, 0];
+        let f = 0; for (const s of order){ if (cell(s) !== -1) break; f++; }
+        if (f < len) return false;
+        const p = side === 0 ? Math.floor(rnd() * (f - len + 1)) : (6 - f) + Math.floor(rnd() * (f - len + 1));
+        cars.push(h ? { id: cars.length, r: lane, c: p, len, h } : { id: cars.length, r: p, c: lane, len, h });
+        return true;
+      };
+      if (!enter(2, true, 2)) continue; // rotes Auto zuerst, in Reihe 3
+      const want = 6 + Math.floor(rnd() * 4);
+      for (let tries = 0; cars.length < want && tries < 400; tries++){
+        enter(rnd() < 0.55 ? 2 : 3, rnd() < 0.5, Math.floor(rnd() * 6));
       }
-      // Rückwärts-Zufallsweg von der Lösung aus: jede Stellung ist dadurch lösbar
-      for (let s = 0; s < 500; s++){
-        const mv = rushMoves(cars); if (!mv.length) break;
-        const [idx, pos] = mv[Math.floor(rnd() * mv.length)];
-        cars = rushApply(cars, idx, pos);
+      for (let s = 0; s < 40; s++){
+        const mv = rushMoves(cars).filter(m => !m[1].out);
+        if (!mv.length) break;
+        const [id, pos] = mv[Math.floor(rnd() * mv.length)];
+        cars = rushApply(cars, id, pos);
       }
       if (rushSolved(cars)) continue;
-      const par = rushPar(cars);
-      if (par >= 8 && par <= 40) return { cars, par };
-      if (par >= 6 && (!fallback || par > fallback.par)) fallback = { cars, par };
+      const par = rushPar(cars, 30000);
+      if (par < 0) continue;
+      if (par >= 10 && par <= 60) return { cars, par };
+      if (par >= 4 && (!best || par > best.par)) best = { cars, par };
     }
-    return fallback;
+    return best;
   }
 
   /* Farbsortierer: Röhren mit Schichten, BFS für das Par */
@@ -3480,57 +3505,105 @@ details ul{padding-left:18px;line-height:1.5}
     if (!gen){ root.innerHTML = '<div class="nx-hint">Dieses Rätsel konnte nicht erzeugt werden.</div>'; return { leave(){ return null; } }; }
     const par = gen.par;
     const saved = ctx.load && ctx.load();
-    let cars = (saved && saved.cars ? saved.cars : gen.cars).map(k => Object.assign({}, k));
-    let moves = saved && saved.moves ? saved.moves : 0;
+    const fromSave = !!(saved && saved.v === 2 && Array.isArray(saved.cars));
+    let cars = (fromSave ? saved.cars : gen.cars).map(k => Object.assign({}, k));
+    let moves = fromSave && saved.moves ? saved.moves : 0;
     let gone = false, ended = false, drag = null;
     root.innerHTML = '<div class="nx"><div class="nx-top"><div class="nx-chip"><span>Züge</span><b id="rs-m">' + moves + '</b></div>'
-      + '<div class="nx-chip"><span>Ziel</span><b>' + par + '</b></div></div>'
-      + '<div class="nx-hint">Schiebe ein Auto entlang seiner Richtung. Das rote Auto muss rechts raus.</div>'
-      + '<div class="rs-wrap"><div class="rs-board" id="rs-b"></div><div class="rs-exit">▶</div></div></div>';
+      + '<div class="nx-chip"><span>Ziel</span><b>' + par + '</b></div>'
+      + '<div class="nx-chip"><span>Autos</span><b id="rs-c">' + cars.length + '</b></div></div>'
+      + '<div class="nx-hint">Schiebe ein Auto. Fährt es ganz vom Brett, ist es draußen. Ziel: alle Autos raus.</div>'
+      + '<div class="rs-wrap"><div class="rs-board" id="rs-b"></div></div></div>';
     const q = id => root.querySelector('#' + id);
     const board = q('rs-b');
     const RS_COL = ['#4cc9f0', '#ffd23f', '#3ddc97', '#9b5de5', '#ff9f1c', '#f5f5f5', '#7fd1ff', '#ffb3c6', '#b5e48c', '#e0c3fc', '#ffe066'];
-    const carEls = cars.map((k, i) => {
-      const el = document.createElement('div');
-      el.className = 'rs-car' + (k.h ? ' h' : ' v') + (i === 0 ? ' red' : '');
-      el.style.backgroundColor = i === 0 ? '#ff4d5e' : RS_COL[(i - 1) % RS_COL.length];
-      el.dataset.i = i;
-      board.appendChild(el);
-      return el;
-    });
+    const els = new Map();
     const place = (el, k) => {
       el.style.left = (k.c * 100 / 6) + '%';
       el.style.top = (k.r * 100 / 6) + '%';
       el.style.width = (k.h ? k.len * 100 / 6 : 100 / 6) + '%';
       el.style.height = (k.h ? 100 / 6 : k.len * 100 / 6) + '%';
     };
-    const renderAll = () => cars.forEach((k, i) => place(carEls[i], k));
-    renderAll();
-    // Erreichbare Felder entlang der Achse des Autos (inklusive Startfeld)
-    const reach = idx => {
-      const cand = rushMoves(cars).filter(m => m[0] === idx).map(m => m[1]);
-      cand.push({ r: cars[idx].r, c: cars[idx].c });
+    cars.forEach(k => {
+      const el = document.createElement('div');
+      el.className = 'rs-car' + (k.h ? ' h' : ' v') + (k.id === 0 ? ' red' : '');
+      el.style.backgroundColor = k.id === 0 ? '#ff4d5e' : RS_COL[(k.id - 1) % RS_COL.length];
+      el.dataset.id = k.id;
+      board.appendChild(el); els.set(k.id, el);
+      place(el, k);
+    });
+    const renderAll = () => cars.forEach(k => place(els.get(k.id), k));
+    const carOf = id => cars.find(k => k.id === id);
+    const save = () => { if (ctx.save) ctx.save({ v: 2, cars: cars.map(k => Object.assign({}, k)), moves }); };
+    // Erreichbare Positionen des Autos: Verschiebungen und Ausfahrten, dazu der Startplatz
+    const reach = id => {
+      const k = carOf(id);
+      const cand = rushMoves(cars).filter(m => m[0] === id).map(m => m[1]);
+      cand.push({ r: k.r, c: k.c });
       return cand;
     };
+    // Staubwolke am Brettrand, wenn ein Auto hinausfährt
+    const puffAt = (k, pos) => {
+      const x = k.h ? (pos.c < 0 ? 0 : 100) : (k.c + 0.5) * 100 / 6;
+      const y = k.h ? (k.r + 0.5) * 100 / 6 : (pos.r < 0 ? 0 : 100);
+      for (let i = 0; i < 6; i++){
+        const p = document.createElement('span');
+        p.className = 'rs-puff';
+        const a = (i / 6) * Math.PI * 2 + (Math.random() - 0.5), dist = 22 + Math.random() * 18;
+        p.style.left = x + '%'; p.style.top = y + '%';
+        p.style.setProperty('--dx', (Math.cos(a) * dist).toFixed(1) + 'px');
+        p.style.setProperty('--dy', (Math.sin(a) * dist).toFixed(1) + 'px');
+        board.appendChild(p);
+        setTimeout(() => p.remove(), 650);
+      }
+    };
+    function win(){
+      ended = true;
+      if (ctx.save) ctx.save(null);
+      setTimeout(() => {
+        if (gone) return;
+        confetti();
+        nxOverlay(root.querySelector('.nx'), 'Alle Autos raus!', moves + (moves === 1 ? ' Zug' : ' Züge') + ' · Ziel ' + par);
+      }, 560);
+      setTimeout(() => { if (gone) return; gone = true; ctx.done({ value: moves, moves, par, won: moves <= par }); }, 2100);
+    }
+    function exitCar(d){
+      const { id, k, el, cur } = d;
+      cars = rushApply(cars, id, cur);
+      moves++;
+      q('rs-m').textContent = moves; bump(q('rs-m'));
+      q('rs-c').textContent = cars.length; bump(q('rs-c'));
+      el.classList.add('exit');
+      place(el, Object.assign({}, k, { r: cur.r, c: cur.c }));
+      puffAt(k, cur);
+      beep(620 + (id % 4) * 70, 0.09);
+      buzz(14);
+      setTimeout(() => { el.remove(); els.delete(id); }, 520);
+      renderAll();
+      if (!cars.length){ win(); return; }
+      save();
+    }
     board.addEventListener('pointerdown', e => {
       if (ended || gone) return;
-      const el = e.target.closest('.rs-car');
-      if (!el) return;
-      const idx = +el.dataset.i, k = cars[idx];
-      drag = { idx, el, sx: e.clientX, sy: e.clientY, from: { r: k.r, c: k.c }, cur: { r: k.r, c: k.c }, cand: reach(idx), cs: board.getBoundingClientRect().width / 6 };
+      const el = e.target.closest('.rs-car'); if (!el) return;
+      const id = +el.dataset.id, k = carOf(id); if (!k) return;
+      drag = { id, k, el, sx: e.clientX, sy: e.clientY, from: { r: k.r, c: k.c }, cur: { r: k.r, c: k.c }, cand: reach(id), cs: board.getBoundingClientRect().width / 6 };
+      el.classList.remove('nope', 'settle');
       el.classList.add('drag');
       board.setPointerCapture(e.pointerId);
     });
     board.addEventListener('pointermove', e => {
       if (!drag) return;
-      const d = drag, k = cars[d.idx];
+      const d = drag, k = d.k;
       const off = k.h ? (e.clientX - d.sx) / d.cs : (e.clientY - d.sy) / d.cs;
+      d.far = Math.max(d.far || 0, Math.abs(off));
       const target = (k.h ? d.from.c : d.from.r) + off;
       let best = d.cur, bd = Infinity;
       for (const p of d.cand){
         const dd = Math.abs((k.h ? p.c : p.r) - target);
         if (dd < bd){ bd = dd; best = p; }
       }
+      if (best.r !== d.cur.r || best.c !== d.cur.c) buzz(4); // Einrasten auf das nächste Feld
       d.cur = best;
       place(d.el, Object.assign({}, k, { r: best.r, c: best.c }));
     });
@@ -3539,28 +3612,32 @@ details ul{padding-left:18px;line-height:1.5}
       const d = drag; drag = null;
       d.el.classList.remove('drag');
       const moved = d.cur.r !== d.from.r || d.cur.c !== d.from.c;
-      if (!moved){ renderAll(); return; }
-      cars = rushApply(cars, d.idx, d.cur);
+      if (!moved){
+        // Kein Zug: nur wackeln, wenn wirklich geschoben wurde (ein Antippen bleibt still)
+        if ((d.far || 0) > 0.15){
+          d.el.classList.remove('nope'); void d.el.offsetWidth; d.el.classList.add('nope');
+          buzz(8);
+        }
+        place(d.el, d.k);
+        return;
+      }
+      if (d.cur.out){ exitCar(d); return; }
+      cars = rushApply(cars, d.id, d.cur);
       moves++;
       q('rs-m').textContent = moves; bump(q('rs-m'));
-      beep(260 + d.idx * 25, 0.05);
+      beep(260 + (d.id % 5) * 30, 0.05);
       buzz(6);
+      d.el.classList.remove('nope'); void d.el.offsetWidth; d.el.classList.add('settle');
+      setTimeout(() => d.el.classList.remove('settle'), 320);
       renderAll();
-      if (rushSolved(cars)){ win(); return; }
-      if (ctx.save) ctx.save({ cars: cars.map(k => Object.assign({}, k)), moves });
+      save();
     };
     board.addEventListener('pointerup', endDrag);
     board.addEventListener('pointercancel', endDrag);
-    function win(){
-      ended = true;
-      if (ctx.save) ctx.save(null);
-      carEls[0].classList.add('out');
-      nxOverlay(root.querySelector('.nx'), 'Frei!', moves + (moves === 1 ? ' Zug' : ' Züge') + ' · Ziel ' + par);
-      setTimeout(() => { if (gone) return; gone = true; ctx.done({ value: moves, moves, par, won: moves <= par }); }, 1500);
-    }
+    renderAll();
     return { leave(){
       gone = true;
-      if (!ended && ctx.save) ctx.save({ cars: cars.map(k => Object.assign({}, k)), moves });
+      if (!ended && ctx.save) save();
       return null;
     } };
   }
@@ -4950,7 +5027,7 @@ details ul{padding-left:18px;line-height:1.5}
       points: r => clamp(1000 - Math.max(0, r.value - r.par) * 60),
       share: r => '🌊 Farbflut: ' + r.value + ' Züge (Ziel ' + r.par + ')',
       start: floodStart },
-    rush: { code: 'Q', icon: '🚗', name: 'Ausparken', desc: 'Schiebe die Autos, damit das rote raus kann', better: 'low',
+    rush: { code: 'Q', icon: '🚗', name: 'Ausparken', desc: 'Schiebe alle Autos vom Brett, bis der Parkplatz leer ist', better: 'low',
       fmt: r => r.value + (r.value === 1 ? ' Zug' : ' Züge') + ' · Ziel ' + r.par,
       points: r => clamp(1000 - Math.max(0, r.value - r.par) * 40),
       share: r => '🚗 Ausparken: ' + r.value + ' Züge (Ziel ' + r.par + ')',
