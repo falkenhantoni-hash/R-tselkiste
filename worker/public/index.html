@@ -371,10 +371,13 @@ details ul{padding-left:18px;line-height:1.5}
 
 /* Pfadfinder */
 .pa-board{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:0;width:min(100%,340px);aspect-ratio:1;margin:8px auto 0;padding:8px;border-radius:20px;background:#0a1d2b;box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 14px 36px rgba(0,0,0,.35)}
-.pa-c{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.05);background:#15324a;font-weight:900;font-size:1.1rem;color:var(--text);transition:background-color .2s,transform .18s,color .2s}
+.pa-c{position:relative;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.05);background:#15324a;font-weight:900;font-size:1.1rem;color:var(--text);transition:background-color .2s,box-shadow .2s,color .2s}
+.pa-n{position:relative;z-index:3;pointer-events:none}
 .pa-c.num{color:#ffd23f}
 .pa-c.in{background:#215a52}
-.pa-c.head{background:var(--accent);color:var(--ink);transform:scale(1.06)}
+.pa-c.head{background:var(--accent);color:var(--ink);box-shadow:inset 0 0 0 3px #ffffff}
+.pa-c.no{animation:fbad .35s}
+.nx-hint.bad{color:#ff6b7a;font-weight:700}
 .pa-svg{position:absolute;inset:8px;pointer-events:none;overflow:visible;z-index:2}
 .pa-svg polyline{fill:none;stroke:var(--accent);stroke-width:.3;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
 
@@ -3320,26 +3323,43 @@ details ul{padding-left:18px;line-height:1.5}
     const elapsed = () => base + (t0 ? performance.now() - t0 : 0);
     root.innerHTML = '<div class="nx"><div class="nx-top"><div class="nx-chip"><span>Zeit</span><b id="pa-t">0:00</b></div>'
       + '<div class="nx-chip"><span>Nächste Zahl</span><b id="pa-n"></b></div></div>'
-      + '<div class="nx-hint">Ziehe einen Strich von der 1 aus über alle Felder.</div>'
+      + '<div class="nx-hint" id="pa-hint">Ziehe einen Strich von der 1 aus über alle Felder.</div>'
       + '<div id="pa-stage" class="nx-stage"><div class="pa-board" id="pa-b"></div></div></div>';
     const board = root.querySelector('#pa-b');
     board.style.setProperty('--n', n);
-    const cells = [];
-    for (let i = 0; i < N; i++){ const d = document.createElement('div'); d.className = 'pa-c'; d.dataset.i = i; board.appendChild(d); cells.push(d); }
+    const cells = [], txt = [];
+    for (let i = 0; i < N; i++){
+      const d = document.createElement('div'); d.className = 'pa-c'; d.dataset.i = i;
+      const t = document.createElement('span'); t.className = 'pa-n'; d.appendChild(t);
+      board.appendChild(d); cells.push(d); txt.push(t);
+    }
     const NS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 ' + n + ' ' + n); svg.setAttribute('class', 'pa-svg');
     const line = document.createElementNS(NS, 'polyline'); svg.appendChild(line); board.appendChild(svg);
     const q = id => root.querySelector('#' + id);
+    const hintEl = q('pa-hint');
+    const HINT = 'Ziehe einen Strich von der 1 aus über alle Felder.';
+    // Sackgasse: vom letzten Feld gibt es keinen erlaubten Schritt mehr, das Rätsel ist noch offen
+    const stuck = () => {
+      if (path.length >= N) return false;
+      const h = path[path.length - 1];
+      return !nxNbrs(h, n).some(c => !path.includes(c) && (num[c] === 0 || num[c] === nextNum()));
+    };
     function render(){
       cells.forEach((el, i) => {
         const k = path.indexOf(i);
         el.className = 'pa-c' + (num[i] ? ' num' : '') + (k >= 0 ? ' in' : '') + (k === path.length - 1 ? ' head' : '');
-        el.textContent = num[i] || '';
+        txt[i].textContent = num[i] || '';
       });
       line.setAttribute('points', path.map(c => (c % n + 0.5) + ',' + (Math.floor(c / n) + 0.5)).join(' '));
       const nn = nextNum();
       q('pa-n').textContent = nn > K ? '✓' : nn;
+      const dead = stuck();
+      hintEl.textContent = dead ? 'Sackgasse: zieh den Strich ein Stück zurück.' : HINT;
+      hintEl.classList.toggle('bad', dead);
     }
+    // Ungültiger Schritt auf eine Zahl, die noch nicht dran ist: kurz wackeln lassen
+    const refuse = c => { const el = cells[c]; el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); buzz(20); };
     const cellAt = e => {
       const r = board.getBoundingClientRect();
       const col = Math.floor((e.clientX - r.left) / r.width * n), row = Math.floor((e.clientY - r.top) / r.height * n);
@@ -3351,9 +3371,9 @@ details ul{padding-left:18px;line-height:1.5}
     board.addEventListener('pointerdown', e => {
       if (ended) return;
       const c = cellAt(e); if (c < 0) return;
-      if (c === start){ path = [start]; }
-      else if (path.includes(c) && path.indexOf(c) < path.length - 1){ path = path.slice(0, path.indexOf(c) + 1); }
-      else return;
+      // Jedes Feld des bisherigen Pfads ist ein Wiedereinstieg: der Strich wird dort fortgesetzt (inkl. letztem Feld)
+      const idx = path.indexOf(c); if (idx < 0) return;
+      path = path.slice(0, idx + 1);
       dragging = true;
       if (!t0){ t0 = performance.now(); tick(); }
       board.setPointerCapture(e.pointerId);
@@ -3367,7 +3387,7 @@ details ul{padding-left:18px;line-height:1.5}
       if (path.length >= 2 && c === path[path.length - 2]){ path.pop(); render(); return; }
       if (path.includes(c)) return;
       if (!nxNbrs(last, n).includes(c)) return;
-      if (num[c] !== 0 && num[c] !== nextNum()) return;
+      if (num[c] !== 0 && num[c] !== nextNum()){ refuse(c); return; }
       path.push(c);
       if (navigator.vibrate) navigator.vibrate(6);
       render();
