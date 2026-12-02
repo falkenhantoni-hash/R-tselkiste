@@ -2519,33 +2519,70 @@ details ul{padding-left:18px;line-height:1.5}
   const FRUIT_EMO = ['🍒', '🍓', '🍇', '🍊', '🍋', '🍎', '🍐', '🍑', '🍍', '🥥'];
   const FRUIT_R = [13, 17, 21, 26, 31, 37, 43, 49, 56, 63];
   const FRUIT_COL = ['#ff4d5e', '#ff7a8a', '#9b5de5', '#ff9f1c', '#ffd23f', '#ff595e', '#b5e48c', '#ffb4a2', '#ffe066', '#c9f2e8'];
+  const FRUIT_GRAIN = [[0.05, 0.42], [0.2, 0.18], [0.36, 0.6], [0.5, 0.3], [0.63, 0.72], [0.78, 0.4], [0.9, 0.22], [0.27, 0.8], [0.56, 0.9], [0.84, 0.76]];
+  // Frucht: dunkler Grund mit feiner Körnung, farbiger Rand, Emoji mit Schatten. Kein Glanz, damit die Sorte im Feld lesbar bleibt
+  function paintFruit(g, x, y, r, t, sc, alpha){
+    g.save(); g.translate(x, y); g.scale(sc, sc); g.globalAlpha = alpha;
+    g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2);
+    g.fillStyle = '#061521'; g.fill();
+    g.globalAlpha = alpha * 0.3; g.fillStyle = FRUIT_COL[t]; g.fill();
+    g.save(); g.clip();
+    g.globalAlpha = alpha * 0.22; g.fillStyle = '#000';
+    for (const [a, d] of FRUIT_GRAIN){
+      g.beginPath(); g.arc(Math.cos(a * Math.PI * 2) * r * d, Math.sin(a * Math.PI * 2) * r * d, Math.max(1, r * 0.07), 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
+    g.globalAlpha = alpha;
+    g.lineWidth = Math.max(2, r * 0.12); g.strokeStyle = FRUIT_COL[t];
+    g.beginPath(); g.arc(0, 0, r - g.lineWidth / 2, 0, Math.PI * 2); g.stroke();
+    g.font = Math.round(r * 1.35) + 'px system-ui, Apple Color Emoji, Segoe UI Emoji, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 4; g.shadowOffsetY = 1.5;
+    g.fillText(FRUIT_EMO[t], 0, 1);
+    g.restore();
+  }
   function fruitStart(ctx, root){
     const W = 320, H = 460, DANGER = 96, G = 0.42, SUB = 4;
     const rnd = rng(hash(ctx.seed + ':fruit'));
     const draw = () => { const r = rnd(); return r < 0.55 ? 0 : r < 0.82 ? 1 : r < 0.94 ? 2 : 3; };
     let bodies = [], fx = [], score = 0, drops = 0, over = false, gone = false, raf = 0;
-    let aimX = W / 2, cool = 0, next = draw(), pressing = false, t = 0;
+    let aimX = W / 2, cool = 0, cur = draw(), upcoming = draw(), pressing = false, t = 0;
+    const prevTouch = document.body.style.touchAction;
     root.innerHTML = '<div class="nx"><div class="nx-top"><div class="nx-chip"><span>Punkte</span><b id="fr-s">0</b></div>'
       + '<div class="nx-chip"><span>Nächste</span><b id="fr-n"></b></div></div>'
-      + '<div class="nx-hint">Zielen mit dem Finger, loslassen zum Fallenlassen</div><div id="fr-stage" class="nx-stage"></div></div>';
+      + '<div class="nx-hint">Überall auf der Seite zielen, loslassen zum Fallenlassen</div><div id="fr-stage" class="nx-stage"></div></div>';
     const stage = root.querySelector('#fr-stage');
     const C = nxCanvas(stage, W, H), g = C.g;
     const q = id => root.querySelector('#' + id);
-    q('fr-n').textContent = FRUIT_EMO[next];
-    const onDown = e => { pressing = true; C.cv.setPointerCapture(e.pointerId); const p = C.toLocal(e); aimX = p.x; };
-    const onMove = e => { const p = C.toLocal(e); aimX = p.x; };
-    const onUp = e => { if (!pressing) return; pressing = false; drop(); };
-    C.cv.addEventListener('pointerdown', onDown);
-    C.cv.addEventListener('pointermove', onMove);
-    C.cv.addEventListener('pointerup', onUp);
-    C.cv.addEventListener('pointercancel', () => { pressing = false; });
+    q('fr-n').textContent = FRUIT_EMO[upcoming];
+    // Steuerung auf der ganzen Seite: Zielen und Loslassen zählen überall, Knöpfe und Links bleiben normal bedienbar
+    const aimFrom = cx => { const r = C.cv.getBoundingClientRect(); return (cx - r.left) * W / r.width; };
+    const isUi = e => !!(e.target && e.target.closest && e.target.closest('button,a,input,select,textarea,label'));
+    const onDown = e => { if (gone || over || !e.isPrimary || isUi(e)) return; pressing = true; aimX = aimFrom(e.clientX); };
+    const onMove = e => { if (gone) return; aimX = aimFrom(e.clientX); };
+    const onUp = () => { if (!pressing) return; pressing = false; drop(); };
+    const onCancel = () => { pressing = false; };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('pointermove', onMove);
+    document.addEventListener('pointerup', onUp);
+    document.addEventListener('pointercancel', onCancel);
+    // Waagerecht wischen gehört dem Spiel, senkrecht scrollen bleibt möglich (kleine Handys)
+    document.body.style.touchAction = 'pan-y';
+    function unbind(){
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerup', onUp);
+      document.removeEventListener('pointercancel', onCancel);
+      document.body.style.touchAction = prevTouch;
+    }
     function drop(){
       if (over || cool > 0) return;
-      const r = FRUIT_R[next];
+      const r = FRUIT_R[cur];
       const x = Math.max(r, Math.min(W - r, aimX));
-      bodies.push({ t: next, x, y: 26, vx: 0, vy: 0, r, age: 0, zone: 0, dead: false, spawn: t });
+      bodies.push({ t: cur, x, y: 26, vx: 0, vy: 0, r, age: 0, zone: 0, dead: false, spawn: t });
       drops++; cool = 24;
-      next = draw(); q('fr-n').textContent = FRUIT_EMO[next];
+      cur = upcoming; upcoming = draw();
+      q('fr-n').textContent = FRUIT_EMO[upcoming]; bump(q('fr-n'));
       q('fr-s').textContent = score;
     }
     function merge(a, b){
@@ -2614,27 +2651,14 @@ details ul{padding-left:18px;line-height:1.5}
       g.beginPath(); g.moveTo(0, DANGER); g.lineTo(W, DANGER); g.stroke(); g.setLineDash([]);
       // Vorschau
       if (!over){
-        const r = FRUIT_R[next], x = Math.max(r, Math.min(W - r, aimX));
-        g.globalAlpha = 0.45; g.fillStyle = FRUIT_COL[next];
-        g.beginPath(); g.arc(x, 26, r, 0, Math.PI * 2); g.fill();
-        g.font = Math.round(r * 1.35) + 'px system-ui, Apple Color Emoji, Segoe UI Emoji, sans-serif';
-        g.textAlign = 'center'; g.textBaseline = 'middle'; g.globalAlpha = 0.85;
-        g.fillText(FRUIT_EMO[next], x, 27);
-        g.globalAlpha = 1;
+        const r = FRUIT_R[cur], x = Math.max(r, Math.min(W - r, aimX));
+        paintFruit(g, x, 26, r, cur, 1, 0.9);
         g.strokeStyle = 'rgba(255,255,255,.25)'; g.setLineDash([4, 6]); g.beginPath(); g.moveTo(x, 26 + r); g.lineTo(x, H); g.stroke(); g.setLineDash([]);
       }
       // Früchte
       for (const b of bodies){
         const age = Math.min(1, (t - b.spawn) / 14);
-        const sc = 0.6 + 0.4 * age;
-        g.save(); g.translate(b.x, b.y); g.scale(sc, sc);
-        const grd = g.createRadialGradient(-b.r * 0.35, -b.r * 0.35, b.r * 0.1, 0, 0, b.r);
-        grd.addColorStop(0, '#ffffff'); grd.addColorStop(0.25, FRUIT_COL[b.t]); grd.addColorStop(1, 'rgba(0,0,0,.35)');
-        g.fillStyle = grd; g.beginPath(); g.arc(0, 0, b.r, 0, Math.PI * 2); g.fill();
-        g.font = Math.round(b.r * 1.35) + 'px system-ui, Apple Color Emoji, Segoe UI Emoji, sans-serif';
-        g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText(FRUIT_EMO[b.t], 0, 1);
-        g.restore();
+        paintFruit(g, b.x, b.y, b.r, b.t, 0.6 + 0.4 * age, 1);
       }
       // Verschmelzungs-Ringe
       fx = fx.filter(f => f.life > 0);
@@ -2658,13 +2682,13 @@ details ul{padding-left:18px;line-height:1.5}
     let ended = false;
     function finishGame(){
       if (ended || gone) return;
-      ended = true;
+      ended = true; unbind();
       nxOverlay(stage, 'Gefäß übergelaufen', score + ' Punkte');
       setTimeout(() => { if (gone) return; gone = true; ctx.done({ value: score, score, drops, won: score >= 800 }); }, 1400);
     }
     raf = requestAnimationFrame(loop);
     return { leave(){
-      gone = true; cancelAnimationFrame(raf);
+      gone = true; cancelAnimationFrame(raf); unbind();
       return over ? null : { value: score, score, drops };
     } };
   }
