@@ -392,13 +392,14 @@ details ul{padding-left:18px;line-height:1.5}
 
 /* Ausparken */
 .rs-wrap{position:relative;width:min(100%,340px);width:min(100%,calc(100dvh - 300px),420px);margin:10px auto 0;box-sizing:border-box}
-.rs-board{position:relative;overflow:hidden;width:100%;aspect-ratio:1;border-radius:16px;background-color:#0a1d2b;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:16.6667% 16.6667%;border:3px solid #1f4663;box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+.rs-board{position:relative;overflow:hidden;width:100%;aspect-ratio:1;border-radius:16px;background-color:#0a1d2b;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:12.5% 12.5%;border:3px solid #1f4663;box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 14px 36px rgba(0,0,0,.35)}
 .rs-car{position:absolute;box-sizing:border-box;padding:5px;border-radius:12px;background-image:linear-gradient(rgba(255,255,255,.32),rgba(255,255,255,0) 55%);border:2px solid rgba(0,0,0,.25);box-shadow:0 6px 12px rgba(0,0,0,.4),inset 0 -3px 0 rgba(0,0,0,.18);transition:left .24s cubic-bezier(.2,.9,.3,1.15),top .24s cubic-bezier(.2,.9,.3,1.15);cursor:grab;touch-action:none}
 .rs-car.red{box-shadow:0 0 0 3px rgba(255,77,94,.35),0 6px 12px rgba(0,0,0,.4)}
 .rs-car.drag{transition:none;z-index:3;filter:brightness(1.12);box-shadow:0 14px 22px rgba(0,0,0,.5)}
 .rs-car.drag{transform:scale(1.05);transition:none}
 .rs-car.settle{animation:rsSettle .32s cubic-bezier(.2,.9,.3,1.2)}
 .rs-car.nope{animation:rsNope .34s}
+.rs-gate{position:absolute;z-index:1;pointer-events:none;background:repeating-linear-gradient(45deg,#ffd23f 0 6px,#e0a800 6px 12px);border-radius:3px;box-shadow:0 0 10px rgba(255,210,63,.55)}
 .rs-car.exit{opacity:0;z-index:2;pointer-events:none;transition:left .46s cubic-bezier(.5,0,.8,.4),top .46s cubic-bezier(.5,0,.8,.4),opacity .25s .24s}
 .rs-puff{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:radial-gradient(circle,#ffffff 0%,rgba(200,235,255,.6) 45%,rgba(200,235,255,0) 70%);pointer-events:none;z-index:4;animation:rsPuff .6s ease-out forwards}
 @keyframes rsSettle{0%{transform:scale(1.08,.92)}50%{transform:scale(.96,1.05)}100%{transform:none}}
@@ -2308,30 +2309,35 @@ details ul{padding-left:18px;line-height:1.5}
     return moves;
   }
 
-  /* Ausparken: 6×6-Parkplatz. Ein Auto fährt innerhalb des Bretts oder ganz hinaus (nur bei freiem Weg).
-     Ziel: alle Autos sind draußen. Autos: { id, r, c, len, h }, id 0 ist das rote Auto. */
+  /* Ausparken: 8×8-Parkplatz mit mehreren Ausfahrten. Jede Ausfahrt sitzt an einer festen Stelle des Randes.
+     Ein Auto fährt nur in seiner Richtung (waagerecht in seiner Reihe, senkrecht in seiner Spalte) und verlässt
+     das Brett nur über eine Ausfahrt seiner Reihe bzw. Spalte, wenn der Weg frei ist, ganz.
+     Autos: { id, r, c, len, h }. Ausfahrten: { s: 'L' | 'R' | 'T' | 'B', i } (Reihe bzw. Spalte).
+     Ziel: alle Autos sind draußen. */
+  const RS_N = 8;
   function rushOcc(cars){
-    const o = Array.from({ length: 6 }, () => Array(6).fill(-1));
+    const o = Array.from({ length: RS_N }, () => Array(RS_N).fill(-1));
     cars.forEach((k, idx) => { for (let t = 0; t < k.len; t++){ const r = k.h ? k.r : k.r + t, c = k.h ? k.c + t : k.c; o[r][c] = idx; } });
     return o;
   }
-  function rushMoves(cars){
-    const o = rushOcc(cars), out = [];
+  function rushHasGate(gates, s, i){ return gates.some(g => g.s === s && g.i === i); }
+  function rushMoves(cars, gates){
+    const o = rushOcc(cars), N = RS_N, out = [];
     cars.forEach(k => {
       if (k.h){
         let lo = k.c, hi = k.c;
         while (lo - 1 >= 0 && o[k.r][lo - 1] === -1) lo--;
-        while (hi + k.len < 6 && o[k.r][hi + k.len] === -1) hi++;
+        while (hi + k.len < N && o[k.r][hi + k.len] === -1) hi++;
         for (let c = lo; c <= hi; c++) if (c !== k.c) out.push([k.id, { r: k.r, c }]);
-        if (lo === 0) out.push([k.id, { r: k.r, c: -k.len, out: true }]);
-        if (hi + k.len === 6) out.push([k.id, { r: k.r, c: 6, out: true }]);
+        if (lo === 0 && rushHasGate(gates, 'L', k.r)) out.push([k.id, { r: k.r, c: -k.len, out: true }]);
+        if (hi + k.len === N && rushHasGate(gates, 'R', k.r)) out.push([k.id, { r: k.r, c: N, out: true }]);
       } else {
         let lo = k.r, hi = k.r;
         while (lo - 1 >= 0 && o[lo - 1][k.c] === -1) lo--;
-        while (hi + k.len < 6 && o[hi + k.len][k.c] === -1) hi++;
+        while (hi + k.len < N && o[hi + k.len][k.c] === -1) hi++;
         for (let r = lo; r <= hi; r++) if (r !== k.r) out.push([k.id, { r, c: k.c }]);
-        if (lo === 0) out.push([k.id, { r: -k.len, c: k.c, out: true }]);
-        if (hi + k.len === 6) out.push([k.id, { r: 6, c: k.c, out: true }]);
+        if (lo === 0 && rushHasGate(gates, 'T', k.c)) out.push([k.id, { r: -k.len, c: k.c, out: true }]);
+        if (hi + k.len === N && rushHasGate(gates, 'B', k.c)) out.push([k.id, { r: N, c: k.c, out: true }]);
       }
     });
     return out;
@@ -2342,63 +2348,110 @@ details ul{padding-left:18px;line-height:1.5}
   }
   function rushSolved(cars){ return cars.length === 0; }
   function rushKey(cars){ return cars.map(k => k.id + ':' + k.r + ',' + k.c).join('|'); }
-  // Kürzeste Lösung in Zügen (BFS), -1 wenn das Limit gesprengt wird
-  function rushPar(cars, limit = 300000){
-    if (rushSolved(cars)) return 0;
-    const seen = new Set([rushKey(cars)]); let frontier = [cars], depth = 0;
-    while (frontier.length){
-      depth++; const next = [];
-      for (const st of frontier){
-        for (const [id, pos] of rushMoves(st)){
-          const ns = rushApply(st, id, pos);
-          if (rushSolved(ns)) return depth;
-          const key = rushKey(ns);
-          if (seen.has(key)) continue;
-          seen.add(key); next.push(ns);
-          if (seen.size > limit) return -1;
-        }
+  // Exakte Zugzahl: Jedes Auto braucht mindestens einen Zug (seine Ausfahrt). Gibt es eine Reihenfolge, in der alle
+  // Autos ohne Umparken hinausfahren, ist das Optimum genau die Autozahl. Die Sperrmengen sind fest, weil dabei
+  // kein Auto verschoben wird. Gezählt wird, auf wie viele Arten die Reihenfolge möglich ist (0 = nicht ohne Umparken lösbar).
+  function rushNeed(cars, gates){
+    const N = RS_N;
+    const o = rushOcc(cars);
+    return cars.map(k => {
+      const masks = [];
+      const add = (cells, side, line) => {
+        if (!rushHasGate(gates, side, line)) return;
+        let m = 0;
+        for (const [r, c] of cells){ const j = o[r][c]; if (j !== -1 && j !== k.id) m |= 1 << j; }
+        masks.push(m);
+      };
+      const cellsOf = (from, to, fixed) => { const out = []; for (let x = from; x <= to; x++) out.push(k.h ? [fixed, x] : [x, fixed]); return out; };
+      if (k.h){
+        add(cellsOf(0, k.c - 1, k.r), 'L', k.r);
+        add(cellsOf(k.c + k.len, N - 1, k.r), 'R', k.r);
+      } else {
+        add(cellsOf(0, k.r - 1, k.c), 'T', k.c);
+        add(cellsOf(k.r + k.len, N - 1, k.c), 'B', k.c);
       }
-      frontier = next;
-    }
-    return -1;
+      return masks;
+    });
   }
-  // Erzeugung vom leeren Brett aus: Autos fahren ein (von einem Rand) oder verschieben sich.
+  function rushExitOrders(cars, gates){
+    const n = cars.length;
+    const need = rushNeed(cars, gates);
+    const ways = new Float64Array(1 << n);
+    ways[0] = 1;
+    for (let S = 1; S < (1 << n); S++){
+      let w = 0;
+      for (let i = 0; i < n; i++){
+        if (!((S >> i) & 1)) continue;
+        const P = S & ~(1 << i);
+        if (need[i].some(m => (m & ~P) === 0)) w += ways[P];
+      }
+      ways[S] = w;
+    }
+    return ways[(1 << n) - 1];
+  }
+  // Ausfahrten: vier Reihen und vier Spalten im Inneren, je Reihe bzw. Spalte ein Tor auf einer Seite
+  function rushGates(rnd){
+    const shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const inner = [1, 2, 3, 4, 5, 6];
+    const rows = shuffled(inner).slice(0, 4), cols = shuffled(inner).slice(0, 4);
+    return [
+      ...rows.map(i => ({ s: rnd() < 0.5 ? 'L' : 'R', i })),
+      ...cols.map(i => ({ s: rnd() < 0.5 ? 'T' : 'B', i }))
+    ];
+  }
+  // Wie stark die Autos einander blockieren (größer = dichter, schwerer)
+  function rushBlock(cars, gates){
+    return rushNeed(cars, gates).reduce((t, masks) => t + (masks.length ? Math.min(...masks.map(m => popcount(m))) : 0), 0);
+  }
+  function popcount(m){ let c = 0; while (m){ m &= m - 1; c++; } return c; }
+  // Erzeugung vom leeren Brett aus: Autos fahren durch ein Tor ein, dazwischen wird verschoben, damit die Tore frei werden.
   // Jeder Schritt ist umkehrbar (Einfahren = Ausfahren, Verschieben = zurückschieben), also ist jede Stellung lösbar.
+  // Angenommen werden nur Stellungen, in denen alle Autos ohne Umparken hinausfahren, mit wenigen gültigen Reihenfolgen.
+  const RS_MAX_FREE = 2;
+  const RS_SCRAMBLE = 120;
   function rushGen(rnd){
-    // Zeitbudget, damit die Erzeugung auf dem Gerät flott bleibt; genommen wird das schwierigste Ergebnis
-    const t0 = Date.now();
-    let best = null;
-    for (let t = 0; t < 80 && Date.now() - t0 < 600; t++){
+    for (let t = 0; t < 400; t++){
+      const gates = rushGates(rnd);
       let cars = [];
-      const enter = (len, h, lane) => {
+      const slideOnce = (biased) => {
+        const mv = rushMoves(cars, gates).filter(m => !m[1].out);
+        if (!mv.length) return;
+        if (!biased){ const [id, pos] = mv[Math.floor(rnd() * mv.length)]; cars = rushApply(cars, id, pos); return; }
+        let best = null, bs = -1;
+        for (let t = 0; t < 8; t++){
+          const [id, pos] = mv[Math.floor(rnd() * mv.length)];
+          const cand = rushApply(cars, id, pos), sc = rushBlock(cand, gates) + rnd() * 0.5;
+          if (sc > bs){ bs = sc; best = cand; }
+        }
+        cars = best;
+      };
+      const enter = () => {
+        const g = gates[Math.floor(rnd() * gates.length)];
+        const len = rnd() < 0.5 ? 2 : 3;
+        const h = g.s === 'L' || g.s === 'R';
+        const r = h ? g.i : (g.s === 'T' ? 0 : RS_N - len);
+        const c = h ? (g.s === 'L' ? 0 : RS_N - len) : g.i;
         const o = rushOcc(cars);
-        const cell = s => h ? o[lane][s] : o[s][lane];
-        const side = rnd() < 0.5 ? 0 : 1; // 0: links/oben, 1: rechts/unten
-        const order = side === 0 ? [0, 1, 2, 3, 4, 5] : [5, 4, 3, 2, 1, 0];
-        let f = 0; for (const s of order){ if (cell(s) !== -1) break; f++; }
-        if (f < len) return false;
-        const p = side === 0 ? Math.floor(rnd() * (f - len + 1)) : (6 - f) + Math.floor(rnd() * (f - len + 1));
-        cars.push(h ? { id: cars.length, r: lane, c: p, len, h } : { id: cars.length, r: p, c: lane, len, h });
+        for (let s = 0; s < len; s++){ if (o[h ? r : r + s][h ? c + s : c] !== -1) return false; }
+        cars.push({ id: cars.length, r, c, len, h });
         return true;
       };
-      if (!enter(2, true, 2)) continue; // rotes Auto zuerst, in Reihe 3
-      const want = 6 + Math.floor(rnd() * 4);
-      for (let tries = 0; cars.length < want && tries < 400; tries++){
-        enter(rnd() < 0.55 ? 2 : 3, rnd() < 0.5, Math.floor(rnd() * 6));
+      const want = 9 + Math.floor(rnd() * 3);
+      for (let round = 0; cars.length < want && round < 200; round++){
+        for (let s = 0; s < 2; s++) slideOnce();
+        enter();
       }
-      for (let s = 0; s < 40; s++){
-        const mv = rushMoves(cars).filter(m => !m[1].out);
-        if (!mv.length) break;
-        const [id, pos] = mv[Math.floor(rnd() * mv.length)];
-        cars = rushApply(cars, id, pos);
-      }
+      if (cars.length < 9) continue;
+      for (let s = 0; s < RS_SCRAMBLE; s++) slideOnce(true);
       if (rushSolved(cars)) continue;
-      const par = rushPar(cars, 30000);
-      if (par < 0) continue;
-      if (par >= 10 && par <= 60) return { cars, par };
-      if (par >= 4 && (!best || par > best.par)) best = { cars, par };
+      // Schwer: höchstens wenige Autos können am Anfang hinaus, die übrigen müssen in richtiger Reihenfolge folgen
+      const free = rushNeed(cars, gates).filter(m => m.some(x => x === 0)).length;
+      if (free > RS_MAX_FREE) continue;
+      const orders = rushExitOrders(cars, gates);
+      if (orders < 1) continue;
+      return { cars, gates, par: cars.length, orders, free };
     }
-    return best;
+    return null;
   }
 
   /* Farbsortierer: Röhren mit Schichten, BFS für das Par */
@@ -3504,48 +3557,66 @@ details ul{padding-left:18px;line-height:1.5}
     const gen = rushGen(rnd);
     if (!gen){ root.innerHTML = '<div class="nx-hint">Dieses Rätsel konnte nicht erzeugt werden.</div>'; return { leave(){ return null; } }; }
     const par = gen.par;
+    const gates = gen.gates;
     const saved = ctx.load && ctx.load();
-    const fromSave = !!(saved && saved.v === 2 && Array.isArray(saved.cars));
+    const fromSave = !!(saved && saved.v === 3 && Array.isArray(saved.cars));
     let cars = (fromSave ? saved.cars : gen.cars).map(k => Object.assign({}, k));
     let moves = fromSave && saved.moves ? saved.moves : 0;
     let gone = false, ended = false, drag = null;
     root.innerHTML = '<div class="nx"><div class="nx-top"><div class="nx-chip"><span>Züge</span><b id="rs-m">' + moves + '</b></div>'
       + '<div class="nx-chip"><span>Ziel</span><b>' + par + '</b></div>'
       + '<div class="nx-chip"><span>Autos</span><b id="rs-c">' + cars.length + '</b></div></div>'
-      + '<div class="nx-hint">Schiebe ein Auto. Fährt es ganz vom Brett, ist es draußen. Ziel: alle Autos raus.</div>'
+      + '<div class="nx-hint">Durch die gelben Tore hinaus. Jedes Auto braucht nur einen Zug, die Reihenfolge zählt.</div>'
       + '<div class="rs-wrap"><div class="rs-board" id="rs-b"></div></div></div>';
     const q = id => root.querySelector('#' + id);
     const board = q('rs-b');
-    const RS_COL = ['#4cc9f0', '#ffd23f', '#3ddc97', '#9b5de5', '#ff9f1c', '#f5f5f5', '#7fd1ff', '#ffb3c6', '#b5e48c', '#e0c3fc', '#ffe066'];
+    const RS_COL = ['#4cc9f0', '#ff4d5e', '#3ddc97', '#9b5de5', '#ff9f1c', '#f5f5f5', '#7fd1ff', '#ffb3c6', '#b5e48c', '#e0c3fc', '#ffe066'];
     const els = new Map();
     const place = (el, k) => {
-      el.style.left = (k.c * 100 / 6) + '%';
-      el.style.top = (k.r * 100 / 6) + '%';
-      el.style.width = (k.h ? k.len * 100 / 6 : 100 / 6) + '%';
-      el.style.height = (k.h ? 100 / 6 : k.len * 100 / 6) + '%';
+      el.style.left = (k.c * 100 / RS_N) + '%';
+      el.style.top = (k.r * 100 / RS_N) + '%';
+      el.style.width = (k.h ? k.len * 100 / RS_N : 100 / RS_N) + '%';
+      el.style.height = (k.h ? 100 / RS_N : k.len * 100 / RS_N) + '%';
     };
+    // Tore am Rand: nur hier kann ein Auto hinausfahren
+    gates.forEach(g => {
+      const el = document.createElement('div');
+      el.className = 'rs-gate ' + g.s;
+      el.dataset.s = g.s; el.dataset.i = g.i;
+      const span = 100 / RS_N;
+      if (g.s === 'L' || g.s === 'R'){
+        el.style.top = (g.i * span) + '%'; el.style.height = span + '%';
+        if (g.s === 'L') el.style.left = '0px'; else el.style.right = '0px';
+        el.style.width = '9px';
+      } else {
+        el.style.left = (g.i * span) + '%'; el.style.width = span + '%';
+        if (g.s === 'T') el.style.top = '0px'; else el.style.bottom = '0px';
+        el.style.height = '9px';
+      }
+      board.appendChild(el);
+    });
     cars.forEach(k => {
       const el = document.createElement('div');
-      el.className = 'rs-car' + (k.h ? ' h' : ' v') + (k.id === 0 ? ' red' : '');
-      el.style.backgroundColor = k.id === 0 ? '#ff4d5e' : RS_COL[(k.id - 1) % RS_COL.length];
+      el.className = 'rs-car' + (k.h ? ' h' : ' v');
+      el.style.backgroundColor = RS_COL[k.id % RS_COL.length];
       el.dataset.id = k.id;
       board.appendChild(el); els.set(k.id, el);
       place(el, k);
     });
     const renderAll = () => cars.forEach(k => place(els.get(k.id), k));
     const carOf = id => cars.find(k => k.id === id);
-    const save = () => { if (ctx.save) ctx.save({ v: 2, cars: cars.map(k => Object.assign({}, k)), moves }); };
+    const save = () => { if (ctx.save) ctx.save({ v: 3, cars: cars.map(k => Object.assign({}, k)), moves }); };
     // Erreichbare Positionen des Autos: Verschiebungen und Ausfahrten, dazu der Startplatz
     const reach = id => {
       const k = carOf(id);
-      const cand = rushMoves(cars).filter(m => m[0] === id).map(m => m[1]);
+      const cand = rushMoves(cars, gates).filter(m => m[0] === id).map(m => m[1]);
       cand.push({ r: k.r, c: k.c });
       return cand;
     };
     // Staubwolke am Brettrand, wenn ein Auto hinausfährt
     const puffAt = (k, pos) => {
-      const x = k.h ? (pos.c < 0 ? 0 : 100) : (k.c + 0.5) * 100 / 6;
-      const y = k.h ? (k.r + 0.5) * 100 / 6 : (pos.r < 0 ? 0 : 100);
+      const x = k.h ? (pos.c < 0 ? 0 : 100) : (k.c + 0.5) * 100 / RS_N;
+      const y = k.h ? (k.r + 0.5) * 100 / RS_N : (pos.r < 0 ? 0 : 100);
       for (let i = 0; i < 6; i++){
         const p = document.createElement('span');
         p.className = 'rs-puff';
@@ -3587,7 +3658,7 @@ details ul{padding-left:18px;line-height:1.5}
       if (ended || gone) return;
       const el = e.target.closest('.rs-car'); if (!el) return;
       const id = +el.dataset.id, k = carOf(id); if (!k) return;
-      drag = { id, k, el, sx: e.clientX, sy: e.clientY, from: { r: k.r, c: k.c }, cur: { r: k.r, c: k.c }, cand: reach(id), cs: board.getBoundingClientRect().width / 6 };
+      drag = { id, k, el, sx: e.clientX, sy: e.clientY, from: { r: k.r, c: k.c }, cur: { r: k.r, c: k.c }, cand: reach(id), cs: board.getBoundingClientRect().width / RS_N };
       el.classList.remove('nope', 'settle');
       el.classList.add('drag');
       board.setPointerCapture(e.pointerId);
@@ -5027,7 +5098,7 @@ details ul{padding-left:18px;line-height:1.5}
       points: r => clamp(1000 - Math.max(0, r.value - r.par) * 60),
       share: r => '🌊 Farbflut: ' + r.value + ' Züge (Ziel ' + r.par + ')',
       start: floodStart },
-    rush: { code: 'Q', icon: '🚗', name: 'Ausparken', desc: 'Schiebe alle Autos vom Brett, bis der Parkplatz leer ist', better: 'low',
+    rush: { code: 'Q', icon: '🚗', name: 'Ausparken', desc: 'Fahre alle Autos durch die Tore am Rand hinaus, in der richtigen Reihenfolge', better: 'low',
       fmt: r => r.value + (r.value === 1 ? ' Zug' : ' Züge') + ' · Ziel ' + r.par,
       points: r => clamp(1000 - Math.max(0, r.value - r.par) * 40),
       share: r => '🚗 Ausparken: ' + r.value + ' Züge (Ziel ' + r.par + ')',
