@@ -293,7 +293,7 @@ details ul{padding-left:18px;line-height:1.5}
 /* Übersicht (Kiste): auf Tablet zwei Spalten, auf PC drei Spalten. Telefon bleibt einspaltig */
 @media (min-width:760px){
   #hub{max-width:820px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
-  #hub > header,#hub > section,#hub > details,#games{grid-column:1/-1}
+  #hub > header,#hub > section,#hub > details,#cats,#games{grid-column:1/-1}
   #games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   #hub .gcard{height:100%}
 }
@@ -324,6 +324,153 @@ details ul{padding-left:18px;line-height:1.5}
 .mc.o{background:var(--dirt);box-shadow:inset 0 2px 4px rgba(0,0,0,.35);text-shadow:0 1px 1px rgba(0,0,0,.4)}
 .mc.f{background:var(--grass);box-shadow:inset 0 0 0 3px var(--c3),inset 0 -3px 0 rgba(0,0,0,.18)}
 .mc.m{background:radial-gradient(circle at 50% 50%,#7a3a22,#3d1a0e 70%);box-shadow:inset 0 0 0 2px var(--c1)}
+/* ---------- Neue Spiele: gemeinsame Bausteine ---------- */
+.nx{position:relative;display:flex;flex-direction:column;gap:10px;animation:kfade .35s ease-out}
+.nx-top{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.nx-chip{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 14px;min-width:92px;text-align:center}
+.nx-chip span{display:block;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.nx-chip b{font-size:1.25rem;font-variant-numeric:tabular-nums}
+.nx-hint{text-align:center;color:var(--muted);font-size:.9rem;line-height:1.35;min-height:2.4em;padding:0 6px}
+.nx-stage{position:relative;margin:0 auto;width:min(100%,340px);touch-action:none;user-select:none;-webkit-user-select:none}
+.nx-cv{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 14px 36px rgba(0,0,0,.4);touch-action:none}
+.nx-over{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(4,20,32,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;transition:opacity .35s;pointer-events:none;border-radius:18px;text-align:center;padding:12px}
+.nx-over.show{opacity:1}
+.nx-over-t{font-size:1.6rem;font-weight:900;color:var(--accent);animation:pop .45s cubic-bezier(.2,.9,.3,1.3)}
+.nx-over-s{font-size:1.05rem;color:var(--text)}
+
+/* Reaktion */
+.rf-pad{margin:8px auto 0;width:100%;min-height:300px;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(160deg,#153a57,#0c2134);border:1px solid var(--line);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:background .18s,transform .12s;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+.rf-pad:active{transform:scale(.99)}
+.rf-pad[data-s="wait"]{background:linear-gradient(160deg,#c0392b,#6e1a12)}
+.rf-pad[data-s="go"]{background:linear-gradient(160deg,#2ecc71,#13713c);animation:rfgo .5s ease-out}
+.rf-pad[data-s="foul"]{background:linear-gradient(160deg,#ff9f1c,#9a5300);animation:fbad .4s}
+.rf-pad[data-s="res"],.rf-pad[data-s="end"]{background:linear-gradient(160deg,#4cc9f0,#1d6f8f)}
+.rf-t{font-size:2.3rem;font-weight:900;letter-spacing:.02em;text-align:center}
+.rf-s{color:rgba(255,255,255,.85);font-size:.95rem;text-align:center;padding:0 12px}
+@keyframes rfgo{from{transform:scale(1.04)}to{transform:none}}
+
+/* Merkfolge */
+.sm-grid{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,340px);aspect-ratio:1;margin:8px auto 0;padding:12px;border-radius:32px;background:#0a1d2b;box-shadow:inset 0 0 0 1px var(--line),0 14px 36px rgba(0,0,0,.35);box-sizing:border-box}
+.sm-pad{border:0;padding:0;border-radius:26px;background:var(--cl);opacity:.4;cursor:pointer;transition:opacity .12s,transform .12s,box-shadow .12s;-webkit-tap-highlight-color:transparent}
+.sm-pad:active{transform:scale(.97)}
+.sm-pad.on{opacity:1;transform:scale(1.03);box-shadow:0 0 0 4px rgba(255,255,255,.3),0 0 36px var(--c)}
+.sm-pad.miss{animation:fbad .4s}
+.sm-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.sm-center button{pointer-events:auto;width:118px;height:118px;border-radius:50%;border:4px solid #0a1d2b;background:#0f2437;color:var(--text);font-weight:900;font-size:1.05rem;box-shadow:0 8px 20px rgba(0,0,0,.45);cursor:pointer}
+
+/* Entwirrt */
+.wr-stage{width:min(100%,340px);aspect-ratio:1;border-radius:20px;background:radial-gradient(circle at 30% 20%,#17405d,#0a1f30);box-shadow:0 14px 36px rgba(0,0,0,.4);overflow:hidden}
+.wr-svg{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.wr-e{stroke:#7fd1ff;stroke-width:.014;stroke-linecap:round;transition:stroke .3s,stroke-width .3s}
+.wr-e.bad{stroke:#ff4d5e}
+.wr-e.ok{stroke:#3ddc97;stroke-width:.02}
+.wr-n{fill:#ffd23f;stroke:#0a1f30;stroke-width:.012}
+
+/* Pfadfinder */
+.pa-board{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:0;width:min(100%,340px);aspect-ratio:1;margin:8px auto 0;padding:8px;border-radius:20px;background:#0a1d2b;box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+.pa-c{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.05);background:#15324a;font-weight:900;font-size:1.1rem;color:var(--text);transition:background-color .2s,transform .18s,color .2s}
+.pa-c.num{color:#ffd23f}
+.pa-c.in{background:#215a52}
+.pa-c.head{background:var(--accent);color:var(--ink);transform:scale(1.06)}
+.pa-svg{position:absolute;inset:8px;pointer-events:none;overflow:visible;z-index:2}
+.pa-svg polyline{fill:none;stroke:var(--accent);stroke-width:.3;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+
+/* Farbflut */
+.fl-board{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:2px;width:min(100%,360px);aspect-ratio:1;margin:8px auto 0;padding:6px;border-radius:18px;background:#0a1d2b;box-sizing:border-box;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+.fl-c{border-radius:5px;transition:background-color .3s ease;transition-delay:var(--d,0ms)}
+.fl-c.pop{animation:flpop .34s cubic-bezier(.2,.9,.3,1.4) var(--d,0ms) both}
+@keyframes flpop{0%{transform:scale(.5)}55%{transform:scale(1.14)}100%{transform:none}}
+.fl-pal{display:flex;justify-content:center;gap:10px;flex-wrap:nowrap;margin-top:12px}
+.fl-col{width:44px;height:44px;flex:none;border-radius:50%;border:3px solid rgba(255,255,255,.22);background:var(--c);box-shadow:0 8px 18px rgba(0,0,0,.35);cursor:pointer;transition:transform .15s;-webkit-tap-highlight-color:transparent}
+.fl-col:active{transform:scale(.88)}
+
+/* Ausparken */
+.rs-wrap{position:relative;width:min(100%,340px);margin:10px auto 0;padding-right:18px;box-sizing:border-box}
+.rs-board{position:relative;width:100%;aspect-ratio:1;border-radius:16px;background-color:#0a1d2b;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:16.6667% 16.6667%;border:3px solid #1f4663;box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+.rs-car{position:absolute;box-sizing:border-box;padding:5px;border-radius:12px;background-image:linear-gradient(rgba(255,255,255,.32),rgba(255,255,255,0) 55%);border:2px solid rgba(0,0,0,.25);box-shadow:0 6px 12px rgba(0,0,0,.4),inset 0 -3px 0 rgba(0,0,0,.18);transition:left .16s ease,top .16s ease,transform .45s cubic-bezier(.5,0,.8,.4);cursor:grab;touch-action:none}
+.rs-car.red{box-shadow:0 0 0 3px rgba(255,77,94,.35),0 6px 12px rgba(0,0,0,.4)}
+.rs-car.drag{transition:none;z-index:3;filter:brightness(1.12);box-shadow:0 14px 22px rgba(0,0,0,.5)}
+.rs-car.out{transform:translateX(420%)}
+.rs-exit{position:absolute;right:0;top:calc(100% / 6 * 2);height:calc(100% / 6);width:16px;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,#ffd23f,#ffb300);border-radius:0 10px 10px 0;color:#1b2330;font-size:.7rem;font-weight:900}
+
+/* Kronen */
+.qn-board{display:grid;grid-template-columns:repeat(var(--n),1fr);width:min(100%,340px);aspect-ratio:1;margin:10px auto 0;border:3px solid #1b2330;border-radius:14px;overflow:hidden;box-sizing:border-box;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+.qn-c{position:relative;border:0;border-radius:0;margin:0;padding:0;background:var(--rg);color:#1b2330;font-size:1.3rem;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color .2s,filter .2s;-webkit-tap-highlight-color:transparent}
+.qn-c:active{filter:brightness(.92)}
+.qn-c.bt{box-shadow:inset 0 3px 0 #1b2330}
+.qn-c.bl{box-shadow:inset 3px 0 0 #1b2330}
+.qn-c.bt.bl{box-shadow:inset 0 3px 0 #1b2330,inset 3px 0 0 #1b2330}
+.qn-c.crown{animation:kpop .38s cubic-bezier(.2,.9,.3,1.4)}
+.qn-c.cross{color:#5d6b7a;font-weight:700}
+.qn-c.bad{color:#b0102a;background-image:linear-gradient(rgba(255,77,94,.42),rgba(255,77,94,.42))}
+
+/* Röhrenwerk */
+.pp-board{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px;width:min(100%,340px);aspect-ratio:1;margin:10px auto 0;padding:6px;border-radius:16px;background:#0a1d2b;box-sizing:border-box;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+.pp-t{position:relative;border:0;padding:0;margin:0;border-radius:10px;background:#15324a;cursor:pointer;transition:background-color .35s;-webkit-tap-highlight-color:transparent;overflow:hidden}
+.pp-t.lit{background:#1d4d46}
+.pp-t.src{background:#4a3c12}
+.pp-t.src.lit{background:#5a4812}
+.pp-in{position:absolute;inset:0;display:block}
+.pp-a{position:absolute;display:block;background:#4b6176;border-radius:4px;opacity:0;transition:opacity .2s,background-color .3s}
+.pp-a.on{opacity:1;background:#7fd1ff}
+.pp-t.lit .pp-a.on{background:#3ddc97}
+.pp-a.n{left:40%;top:0;width:20%;height:50%}
+.pp-a.s{left:40%;top:50%;width:20%;height:50%}
+.pp-a.e{left:50%;top:40%;width:50%;height:20%}
+.pp-a.w{left:0;top:40%;width:50%;height:20%}
+.pp-hub{position:absolute;left:36%;top:36%;width:28%;height:28%;border-radius:50%;background:#2b4156}
+.pp-t.lit .pp-hub{background:#3ddc97}
+.pp-t.src .pp-hub{background:#ffd23f;box-shadow:0 0 14px #ffd23f}
+
+/* Farbsortierer */
+.so-board{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:14px 10px;margin:14px auto 0;max-width:420px}
+.so-t{position:relative;width:52px;height:184px;display:flex;flex-direction:column-reverse;gap:4px;padding:8px 6px 6px;box-sizing:border-box;border:2px solid #3a5f7d;border-top:0;border-radius:0 0 26px 26px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015));cursor:pointer;transition:transform .28s cubic-bezier(.2,.9,.3,1.2),box-shadow .2s;-webkit-tap-highlight-color:transparent}
+.so-t.sel{transform:translateY(-16px);box-shadow:0 0 0 3px rgba(61,220,151,.7),0 10px 22px rgba(61,220,151,.25)}
+.so-t.no{animation:fbad .35s}
+.so-b{display:block;flex:none;width:100%;height:34px;border-radius:50%;box-shadow:inset -5px -6px 0 rgba(0,0,0,.2),inset 4px 4px 0 rgba(255,255,255,.28)}
+.so-b.new{animation:kpop .4s cubic-bezier(.2,.9,.3,1.3)}
+
+/* Vierergruppen */
+.cn-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.cn-t{min-height:60px;border:0;border-radius:14px;background:#17354d;color:var(--text);font-weight:700;font-size:.9rem;line-height:1.2;padding:6px 4px;cursor:pointer;transition:transform .18s,background-color .2s,color .2s;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
+.cn-t:active{transform:scale(.95)}
+.cn-t.sel{background:#e8f3fb;color:#06121c;transform:scale(.96)}
+.cn-t.shake{animation:fbad .4s}
+.cn-row{grid-column:1/-1;border-radius:14px;padding:10px 14px;color:#1b2330;display:flex;flex-direction:column;gap:2px;animation:kslide .45s ease-out}
+.cn-row b{font-size:.92rem;text-transform:uppercase;letter-spacing:.08em}
+.cn-row span{font-weight:700;font-size:.98rem}
+.cn-row.rev{opacity:.55;filter:saturate(.6)}
+.cn-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.cn-msg{min-height:1.3em;color:var(--muted);font-size:.92rem}
+
+/* Wabe */
+.wb-word{min-height:52px;margin-top:10px;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:2px;font-size:1.7rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--text)}
+.wb-word span.c{color:#ffd23f}
+.wb-word.shake{animation:fbad .4s}
+.wb-msg{text-align:center;min-height:1.3em;font-size:.92rem;color:var(--muted)}
+.wb-msg.ok{color:var(--accent)}
+.wb-msg.bad{color:var(--c1)}
+.wb-hex{position:relative;width:min(100%,280px);aspect-ratio:1;margin:6px auto 0}
+.wb-l{position:absolute;width:28%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#17354d;color:var(--text);font-weight:900;font-size:1.35rem;box-shadow:0 5px 0 rgba(0,0,0,.35),0 10px 18px rgba(0,0,0,.25);cursor:pointer;transition:transform .12s;-webkit-tap-highlight-color:transparent}
+.wb-l:active{transform:translate(-50%,-50%) scale(.9)}
+.wb-l.ctr{background:#ffd23f;color:#1b2330;width:32%}
+.wb-act{display:flex;justify-content:center;gap:10px;margin-top:8px}
+.wb-found{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px;min-height:30px}
+.wb-found span{background:#17354d;border-radius:99px;padding:4px 11px;font-size:.86rem;font-weight:700;animation:kslide .35s ease-out}
+.wb-end{text-align:center;margin-top:12px}
+
+/* Hub: Kategorien */
+.cats{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;border-radius:99px;padding:7px 15px;font-size:.86rem;white-space:nowrap}
+.cats button.on{background:var(--accent);color:var(--ink);border-color:transparent;font-weight:800}
+
+/* Spielkopf: Titel in der Mitte, Untertitel darunter */
+#game .gh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2px 8px}
+#game .gh > #back{grid-column:1;grid-row:1}
+#game .gh b{grid-column:2;grid-row:1;flex:none;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:1.05rem;text-align:center}
+#game .gh > #gmeta{grid-column:2;grid-row:2;text-align:center;font-size:.78rem}
+#game .gh > #reset{grid-column:3;grid-row:1}
 </style>
 </head>
 <body>
@@ -344,6 +491,7 @@ details ul{padding-left:18px;line-height:1.5}
     <div class="between muted"><span id="streak"></span><button id="share-day">Teilen</button></div>
   </section>
 
+  <div id="cats" class="cats" role="toolbar" aria-label="Kategorien"></div>
   <div id="games" class="games"></div>
 
   <section class="panel">
@@ -1984,9 +2132,1792 @@ details ul{padding-left:18px;line-height:1.5}
     return { leave(){ gone = true; clearInterval(iv); return null; } };
   }
 
+  /* ---------- Neue Spiele: Daten und Logik ---------- */
+  /* Vierergruppen: 4 Gruppen à 4 Begriffe, Stufe 0 (gelb, leicht) bis 3 (lila, schwer) */
+  const CONN_PUZZLES = [
+    [ { n: 'Obst', lv: 0, w: ['Apfel', 'Birne', 'Kirsche', 'Pflaume'] },
+      { n: 'Musikinstrumente', lv: 1, w: ['Geige', 'Flöte', 'Trommel', 'Harfe'] },
+      { n: 'Haustiere', lv: 2, w: ['Katze', 'Hund', 'Hamster', 'Kanarienvogel'] },
+      { n: 'Himmelskörper', lv: 3, w: ['Mond', 'Sonne', 'Komet', 'Mars'] } ],
+    [ { n: 'Bäume', lv: 0, w: ['Eiche', 'Buche', 'Birke', 'Tanne'] },
+      { n: 'Vögel', lv: 1, w: ['Amsel', 'Meise', 'Specht', 'Falke'] },
+      { n: 'Gewürze', lv: 2, w: ['Zimt', 'Pfeffer', 'Muskat', 'Nelke'] },
+      { n: 'Getränke', lv: 3, w: ['Tee', 'Kaffee', 'Saft', 'Wasser'] } ],
+    [ { n: 'Berufe', lv: 0, w: ['Bäcker', 'Schneider', 'Maler', 'Tischler'] },
+      { n: 'Brotsorten', lv: 1, w: ['Roggen', 'Vollkorn', 'Dinkel', 'Weizen'] },
+      { n: 'Fahrzeuge', lv: 2, w: ['Bus', 'Taxi', 'Tram', 'Roller'] },
+      { n: 'Kartenspiele', lv: 3, w: ['Skat', 'Poker', 'Canasta', 'Rommé'] } ],
+    [ { n: 'Käsesorten', lv: 0, w: ['Gouda', 'Emmentaler', 'Brie', 'Camembert'] },
+      { n: 'Flüsse', lv: 1, w: ['Elbe', 'Rhein', 'Donau', 'Oder'] },
+      { n: 'Bundesländer', lv: 2, w: ['Sachsen', 'Bayern', 'Hessen', 'Thüringen'] },
+      { n: 'Hunderassen', lv: 3, w: ['Dackel', 'Pudel', 'Beagle', 'Schäferhund'] } ],
+    [ { n: 'Schachfiguren', lv: 0, w: ['Turm', 'Läufer', 'Springer', 'Dame'] },
+      { n: 'Tänze', lv: 1, w: ['Walzer', 'Tango', 'Rumba', 'Foxtrott'] },
+      { n: 'Wetter', lv: 2, w: ['Nebel', 'Hagel', 'Regen', 'Sturm'] },
+      { n: 'Kleidung', lv: 3, w: ['Mantel', 'Rock', 'Hemd', 'Schal'] } ],
+    [ { n: 'Edelsteine', lv: 0, w: ['Rubin', 'Saphir', 'Smaragd', 'Opal'] },
+      { n: 'Märchenfiguren', lv: 1, w: ['Rotkäppchen', 'Aschenputtel', 'Dornröschen', 'Hänsel'] },
+      { n: 'Werkzeuge', lv: 2, w: ['Hammer', 'Zange', 'Säge', 'Feile'] },
+      { n: 'Körperteile', lv: 3, w: ['Knie', 'Ellbogen', 'Daumen', 'Ohr'] } ],
+    [ { n: 'Planeten', lv: 0, w: ['Venus', 'Merkur', 'Saturn', 'Jupiter'] },
+      { n: 'Gemüse', lv: 1, w: ['Karotte', 'Kohl', 'Spinat', 'Erbse'] },
+      { n: 'Schachbegriffe', lv: 2, w: ['Matt', 'Rochade', 'Bauer', 'Remis'] },
+      { n: 'Pilze', lv: 3, w: ['Champignon', 'Pfifferling', 'Steinpilz', 'Morchel'] } ],
+    [ { n: 'Hauptstädte', lv: 0, w: ['Wien', 'Bern', 'Paris', 'Rom'] },
+      { n: 'Musikstile', lv: 1, w: ['Jazz', 'Rock', 'Blues', 'Soul'] },
+      { n: 'Süßspeisen', lv: 2, w: ['Pudding', 'Mousse', 'Tiramisu', 'Krapfen'] },
+      { n: 'Hafenstädte', lv: 3, w: ['Hamburg', 'Rostock', 'Kiel', 'Bremen'] } ],
+    [ { n: 'Sternzeichen', lv: 0, w: ['Widder', 'Stier', 'Krebs', 'Waage'] },
+      { n: 'Tiere mit Panzer', lv: 1, w: ['Schildkröte', 'Gürteltier', 'Käfer', 'Schnecke'] },
+      { n: 'Ostdeutsche Autos', lv: 2, w: ['Trabant', 'Wartburg', 'Barkas', 'Multicar'] },
+      { n: 'VW-Modelle', lv: 3, w: ['Golf', 'Polo', 'Passat', 'Touran'] } ],
+    [ { n: 'Opel-Modelle', lv: 0, w: ['Corsa', 'Astra', 'Insignia', 'Zafira'] },
+      { n: 'Kreuzungen', lv: 1, w: ['Kreisel', 'Ampel', 'Zebrastreifen', 'Schranke'] },
+      { n: 'Fußball-Positionen', lv: 2, w: ['Libero', 'Stürmer', 'Torwart', 'Mittelfeld'] },
+      { n: 'Brettspiele', lv: 3, w: ['Mensch ärgere dich nicht', 'Monopoly', 'Risiko', 'Scrabble'] } ]
+  ];
+
+  /* Wabe: 7 Buchstaben, Mitte Pflicht. Wörter sind Teil der Liste (keine Wörterbuch-Prüfung). */
+  const WABE_PUZZLES = [
+    { c: 'R', o: ['A', 'E', 'N', 'T', 'K', 'S'], w: ['RANKE', 'STERN', 'TANKER', 'KARTE', 'STARK', 'KARTEN', 'RASEN', 'RENTER', 'ERNTE', 'KERNE', 'STERNE', 'REST', 'RAST', 'KRATER', 'RAKETE'] },
+    { c: 'L', o: ['E', 'I', 'S', 'T', 'N', 'G'], w: ['LISTE', 'LINSE', 'LISTEN', 'LINSEN', 'LEISTEN', 'GLEIS', 'LIEGEN', 'TIEGEL', 'GLEITEN', 'STILLEN', 'LEGEN', 'TEIL', 'LIEST'] },
+    { c: 'A', o: ['B', 'E', 'L', 'R', 'T', 'U'], w: ['BAUER', 'BLAUE', 'LAUBE', 'BRAUT', 'TAUBE', 'BLATT', 'ALTER', 'TAUBER', 'BRAUE'] },
+    { c: 'O', o: ['H', 'N', 'R', 'S', 'T', 'E'], w: ['HORST', 'STROH', 'ROHR', 'HORN', 'ORTE', 'TONER', 'NOTE', 'TORTE', 'THRONE', 'ROTE'] },
+    { c: 'M', o: ['A', 'U', 'S', 'T', 'E', 'R'], w: ['MAUER', 'MUTTER', 'MUSE', 'MAST', 'TRAUM', 'MUSTER', 'MATTE', 'MUTE'] }
+  ];
+
+  /* ---------- Neue Spiele: reine Logik (ohne DOM) ---------- */
+  function nxNbrs(i, n){ const r = Math.floor(i / n), c = i % n, o = []; if (r > 0) o.push(i - n); if (r < n - 1) o.push(i + n); if (c > 0) o.push(i - 1); if (c < n - 1) o.push(i + 1); return o; }
+  function nxShuffle(a, rnd){ for (let i = a.length - 1; i > 0; i--){ const k = Math.floor(rnd() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; }
+
+  /* Pfadfinder: zufälliger Hamiltonpfad über n×n, Warnsdorff-Heuristik mit Backtracking */
+  function pathGen(rnd, n){
+    const N = n * n;
+    for (let attempt = 0; attempt < 300; attempt++){
+      const vis = new Array(N).fill(false), seq = []; let steps = 0;
+      const start = Math.floor(rnd() * N);
+      const dfs = i => {
+        vis[i] = true; seq.push(i);
+        if (seq.length === N) return true;
+        if (++steps > 4000) return false;
+        const cand = nxNbrs(i, n).filter(j => !vis[j]).map(j => ({ j, d: nxNbrs(j, n).filter(k => !vis[k]).length, r: rnd() }));
+        cand.sort((a, b) => a.d - b.d || a.r - b.r);
+        for (const { j } of cand){ if (dfs(j)) return true; }
+        vis[i] = false; seq.pop(); return false;
+      };
+      if (dfs(start)) return seq;
+    }
+    return null;
+  }
+
+  /* Entwirrt: zufälliger planarer Graph (gerade Kanten ohne Kreuzung), dann gemischt verteilt */
+  function segCross(p1, p2, p3, p4){
+    const o = (a, b, c) => Math.sign((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
+    return o(p1, p2, p3) * o(p1, p2, p4) < 0 && o(p3, p4, p1) * o(p3, p4, p2) < 0;
+  }
+  function planCross(pos, E){
+    let c = 0;
+    for (let i = 0; i < E.length; i++) for (let j = i + 1; j < E.length; j++){
+      const [a, b] = E[i], [d, e] = E[j];
+      if (a === d || a === e || b === d || b === e) continue;
+      if (segCross(pos[a], pos[b], pos[d], pos[e])) c++;
+    }
+    return c;
+  }
+  function planConnected(n, E){
+    const adj = Array.from({ length: n }, () => []);
+    E.forEach(([a, b]) => { adj[a].push(b); adj[b].push(a); });
+    const seen = new Set([0]), st = [0];
+    while (st.length){ const a = st.pop(); for (const b of adj[a]) if (!seen.has(b)){ seen.add(b); st.push(b); } }
+    return seen.size === n;
+  }
+  function planGen(rnd, n){
+    for (let t = 0; t < 300; t++){
+      const P = []; for (let i = 0; i < n; i++) P.push({ x: 0.1 + rnd() * 0.8, y: 0.1 + rnd() * 0.8 });
+      const pairs = []; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) pairs.push([i, j]);
+      nxShuffle(pairs, rnd);
+      const E = [], target = Math.floor(n * 1.6);
+      for (const [a, b] of pairs){
+        if (E.length >= target) break;
+        if (!E.some(([c, d]) => segCross(P[a], P[b], P[c], P[d]))) E.push([a, b]);
+      }
+      if (!planConnected(n, E)) continue;
+      // Startlage: zufällig verteilt, mit mindestens einer Kreuzung
+      for (let s = 0; s < 50; s++){
+        const S = []; for (let i = 0; i < n; i++) S.push({ x: 0.1 + rnd() * 0.8, y: 0.1 + rnd() * 0.8 });
+        if (planCross(S, E) >= 3) return { P, E, S };
+      }
+    }
+    return null;
+  }
+
+  /* Farbflut: Flutfüllung von oben links, Par per gieriger Strategie */
+  function floodFill(g, n, c){
+    const old = g[0]; if (old === c) return g;
+    const out = g.slice(), seen = new Uint8Array(n * n), st = [0]; seen[0] = 1;
+    while (st.length){ const i = st.pop(); out[i] = c; for (const j of nxNbrs(i, n)) if (!seen[j] && g[j] === old){ seen[j] = 1; st.push(j); } }
+    return out;
+  }
+  function floodUniform(g){ return g.every(v => v === g[0]); }
+  function floodGen(rnd, n, k){
+    for (let t = 0; t < 100; t++){
+      const g = []; for (let i = 0; i < n * n; i++) g.push(Math.floor(rnd() * k));
+      if (!floodUniform(g) && g[0] !== undefined) return g;
+    }
+    return null;
+  }
+  function floodPar(g, n, k){
+    let cur = g.slice(), moves = 0;
+    while (!floodUniform(cur) && moves < 200){
+      let best = -1, bestCount = -1, bestGrid = null;
+      for (let c = 0; c < k; c++){
+        if (c === cur[0]) continue;
+        const ng = floodFill(cur, n, c);
+        // Größe der Fläche am Startfeld nach dem Fluten (nur zusammenhängende Felder zählen)
+        const seen = new Uint8Array(n * n), st = [0]; seen[0] = 1; let cnt = 0;
+        while (st.length){ const i = st.pop(); cnt++; for (const j of nxNbrs(i, n)) if (!seen[j] && ng[j] === c){ seen[j] = 1; st.push(j); } }
+        if (cnt > bestCount){ bestCount = cnt; best = c; bestGrid = ng; }
+      }
+      if (best < 0) break;
+      cur = bestGrid; moves++;
+    }
+    return moves;
+  }
+
+  /* Ausparken: Rush-Hour-Prinzip, 6×6, rotes Auto (Index 0) in Reihe 2 muss nach rechts raus */
+  function rushOcc(cars){
+    const o = Array.from({ length: 6 }, () => Array(6).fill(-1));
+    cars.forEach((k, idx) => { for (let t = 0; t < k.len; t++){ const r = k.h ? k.r : k.r + t, c = k.h ? k.c + t : k.c; o[r][c] = idx; } });
+    return o;
+  }
+  function rushMoves(cars){
+    const o = rushOcc(cars), out = [];
+    cars.forEach((k, idx) => {
+      if (k.h){
+        let lo = k.c, hi = k.c;
+        while (lo - 1 >= 0 && o[k.r][lo - 1] === -1) lo--;
+        while (hi + k.len < 6 && o[k.r][hi + k.len] === -1) hi++;
+        for (let c = lo; c <= hi; c++) if (c !== k.c) out.push([idx, { r: k.r, c }]);
+      } else {
+        let lo = k.r, hi = k.r;
+        while (lo - 1 >= 0 && o[lo - 1][k.c] === -1) lo--;
+        while (hi + k.len < 6 && o[hi + k.len][k.c] === -1) hi++;
+        for (let r = lo; r <= hi; r++) if (r !== k.r) out.push([idx, { r, c: k.c }]);
+      }
+    });
+    return out;
+  }
+  function rushApply(cars, idx, pos){ return cars.map((k, i) => i === idx ? Object.assign({}, k, { r: pos.r, c: pos.c }) : k); }
+  function rushSolved(cars){ const red = cars[0]; return red.c + red.len === 6; }
+  function rushKey(cars){ return cars.map(k => k.r + ',' + k.c).join('|'); }
+  function rushPar(cars, limit = 200000){
+    if (rushSolved(cars)) return 0;
+    const seen = new Set([rushKey(cars)]); let frontier = [cars], depth = 0;
+    while (frontier.length){
+      depth++; const next = [];
+      for (const st of frontier){
+        for (const [idx, pos] of rushMoves(st)){
+          const ns = rushApply(st, idx, pos), key = rushKey(ns);
+          if (seen.has(key)) continue;
+          if (rushSolved(ns)) return depth;
+          seen.add(key); next.push(ns);
+          if (seen.size > limit) return -1;
+        }
+      }
+      frontier = next;
+    }
+    return -1;
+  }
+  function rushGen(rnd){
+    let fallback = null;
+    for (let t = 0; t < 80; t++){
+      let cars = [{ r: 2, c: 4, len: 2, h: true }];
+      const o = Array.from({ length: 6 }, () => Array(6).fill(false)); o[2][4] = o[2][5] = true;
+      const want = 9 + Math.floor(rnd() * 4);
+      let tries = 0;
+      while (cars.length < want + 1 && tries++ < 400){
+        const len = rnd() < 0.5 ? 2 : 3, h = rnd() < 0.5;
+        const r = Math.floor(rnd() * (h ? 6 : 7 - len)), c = Math.floor(rnd() * (h ? 7 - len : 6));
+        let ok = true;
+        for (let s = 0; s < len; s++){ const rr = h ? r : r + s, cc = h ? c + s : c; if (o[rr][cc]){ ok = false; break; } }
+        if (!ok) continue;
+        for (let s = 0; s < len; s++){ const rr = h ? r : r + s, cc = h ? c + s : c; o[rr][cc] = true; }
+        cars.push({ r, c, len, h });
+      }
+      // Rückwärts-Zufallsweg von der Lösung aus: jede Stellung ist dadurch lösbar
+      for (let s = 0; s < 500; s++){
+        const mv = rushMoves(cars); if (!mv.length) break;
+        const [idx, pos] = mv[Math.floor(rnd() * mv.length)];
+        cars = rushApply(cars, idx, pos);
+      }
+      if (rushSolved(cars)) continue;
+      const par = rushPar(cars);
+      if (par >= 8 && par <= 40) return { cars, par };
+      if (par >= 6 && (!fallback || par > fallback.par)) fallback = { cars, par };
+    }
+    return fallback;
+  }
+
+  /* Farbsortierer: Röhren mit Schichten, BFS für das Par */
+  function sortMoves(tubes, cap){
+    const out = [];
+    for (let i = 0; i < tubes.length; i++){
+      const a = tubes[i]; if (!a.length) continue;
+      const top = a[a.length - 1]; let run = 0;
+      for (let k = a.length - 1; k >= 0 && a[k] === top; k--) run++;
+      for (let j = 0; j < tubes.length; j++){
+        if (j === i) continue;
+        const b = tubes[j];
+        if (b.length >= cap) continue;
+        if (b.length && b[b.length - 1] !== top) continue;
+        if (!b.length && run === a.length) continue;
+        out.push([i, j, Math.min(run, cap - b.length)]);
+      }
+    }
+    return out;
+  }
+  function sortApply(tubes, i, j, amt){ const t = tubes.map(x => x.slice()); for (let k = 0; k < amt; k++) t[j].push(t[i].pop()); return t; }
+  function sortSolved(tubes, cap){ return tubes.every(t => t.length === 0 || (t.length === cap && t.every(x => x === t[0]))); }
+  function sortKey(tubes){ return tubes.map(t => t.join(',')).sort().join('|'); }
+  function sortPar(tubes, cap, limit = 400000){
+    if (sortSolved(tubes, cap)) return 0;
+    const seen = new Set([sortKey(tubes)]); let frontier = [tubes], depth = 0;
+    while (frontier.length){
+      depth++; const next = [];
+      for (const st of frontier){
+        for (const [i, j, amt] of sortMoves(st, cap)){
+          const ns = sortApply(st, i, j, amt);
+          if (sortSolved(ns, cap)) return depth;
+          const key = sortKey(ns); if (seen.has(key)) continue;
+          seen.add(key); next.push(ns);
+          if (seen.size > limit) return -1;
+        }
+      }
+      frontier = next;
+    }
+    return -1;
+  }
+  function sortGen(rnd, colors, cap, tubesN){
+    for (let t = 0; t < 300; t++){
+      const balls = []; for (let c = 0; c < colors; c++) for (let k = 0; k < cap; k++) balls.push(c);
+      nxShuffle(balls, rnd);
+      const tubes = [];
+      for (let i = 0; i < colors; i++) tubes.push(balls.slice(i * cap, (i + 1) * cap));
+      for (let i = colors; i < tubesN; i++) tubes.push([]);
+      const p = sortPar(tubes, cap);
+      if (p >= 6 && p <= 60) return { tubes, par: p };
+    }
+    return null;
+  }
+
+  /* Kronen: n Kronen, eine pro Reihe, Spalte und Region, keine zwei berühren sich */
+  function queensGen(rnd, n){
+    for (let t = 0; t < 500; t++){
+      const cols = Array(n).fill(-1), rowsUsed = Array(n).fill(false);
+      const place = c => {
+        if (c === n) return true;
+        const order = nxShuffle([...Array(n).keys()], rnd);
+        for (const r of order){
+          if (rowsUsed[r]) continue;
+          if (c > 0 && Math.abs(cols[c - 1] - r) <= 1) continue;
+          rowsUsed[r] = true; cols[c] = r;
+          if (place(c + 1)) return true;
+          rowsUsed[r] = false;
+        }
+        return false;
+      };
+      if (!place(0)) continue;
+      const order = nxShuffle([...Array(n).keys()], rnd);
+      const region = [];
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++){
+        let best = -1, bd = 1e9;
+        for (const q of order){ const d = Math.abs(r - cols[q]) + Math.abs(c - q); if (d < bd){ bd = d; best = q; } }
+        region.push(best);
+      }
+      const sizes = Array(n).fill(0); region.forEach(q => sizes[q]++);
+      if (sizes.some(s => s < 3)) continue;
+      return { n, rows: cols, region };
+    }
+    return null;
+  }
+  function queensValid(crowns, n, region){
+    if (crowns.length !== n) return false;
+    const rows = new Set(), cols = new Set(), regs = new Set();
+    for (const [r, c] of crowns){ rows.add(r); cols.add(c); regs.add(region[r * n + c]); }
+    if (rows.size !== n || cols.size !== n || regs.size !== n) return false;
+    for (let i = 0; i < crowns.length; i++) for (let j = i + 1; j < crowns.length; j++){
+      if (Math.abs(crowns[i][0] - crowns[j][0]) <= 1 && Math.abs(crowns[i][1] - crowns[j][1]) <= 1) return false;
+    }
+    return true;
+  }
+
+  /* Röhrenwerk: Spannbaum über n×n, Bits N=1 O=2 S=4 W=8, Drehung im Uhrzeigersinn */
+  function pipeRot(m){ return ((m << 1) & 15) | (m >> 3); }
+  function pipeRotK(m, k){ for (let i = 0; i < k; i++) m = pipeRot(m); return m; }
+  function pipeDir(a, b, n){ const ra = Math.floor(a / n), ca = a % n, rb = Math.floor(b / n), cb = b % n; if (rb === ra - 1) return 1; if (rb === ra + 1) return 4; if (cb === ca + 1) return 2; return 8; }
+  function pipesGen(rnd, n){
+    const vis = Array(n * n).fill(false), edges = [];
+    const root = Math.floor(rnd() * n * n);
+    const st = [root]; vis[root] = true;
+    while (st.length){
+      const i = st[st.length - 1];
+      const cand = nxNbrs(i, n).filter(j => !vis[j]);
+      if (!cand.length){ st.pop(); continue; }
+      const j = cand[Math.floor(rnd() * cand.length)];
+      vis[j] = true; edges.push([i, j]); st.push(j);
+    }
+    const target = Array(n * n).fill(0);
+    for (const [a, b] of edges){ target[a] |= pipeDir(a, b, n); target[b] |= pipeDir(b, a, n); }
+    const rot = target.map(() => Math.floor(rnd() * 4));
+    const cur = target.map((m, i) => pipeRotK(m, rot[i]));
+    return { n, root, target, cur };
+  }
+  function pipesConnected(masks, n, root){
+    const seen = new Uint8Array(n * n), st = [root]; seen[root] = 1; let cnt = 1;
+    while (st.length){
+      const a = st.pop();
+      for (const b of nxNbrs(a, n)){
+        if (seen[b]) continue;
+        if ((masks[a] & pipeDir(a, b, n)) && (masks[b] & pipeDir(b, a, n))){ seen[b] = 1; cnt++; st.push(b); }
+      }
+    }
+    return cnt === n * n;
+  }
+  function pipesPar(cur, target){
+    let p = 0;
+    cur.forEach((m, i) => { let best = 9; for (let k = 0; k < 4; k++) if (pipeRotK(m, k) === target[i]){ best = k; break; } p += best; });
+    return p;
+  }
+
+  /* ---------- Neue Spiele: Canvas-Hilfe und Geschick ---------- */
+  // Zeichenfläche in festen Koordinaten (W×H), skaliert sich an die Breite des Spielfelds
+  function nxCanvas(root, W, H){
+    const cv = document.createElement('canvas');
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = W * dpr; cv.height = H * dpr;
+    cv.className = 'nx-cv';
+    cv.style.aspectRatio = W + ' / ' + H;
+    const g = cv.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    root.appendChild(cv);
+    const toLocal = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
+    return { cv, g, W, H, toLocal };
+  }
+  function nxRound(ctx2d, x, y, w, h, r){
+    ctx2d.beginPath(); ctx2d.moveTo(x + r, y); ctx2d.arcTo(x + w, y, x + w, y + h, r); ctx2d.arcTo(x + w, y + h, x, y + h, r); ctx2d.arcTo(x, y + h, x, y, r); ctx2d.arcTo(x, y, x + w, y, r); ctx2d.closePath();
+  }
+  function nxOverlay(root, title, sub){
+    const o = document.createElement('div');
+    o.className = 'nx-over';
+    o.innerHTML = '<div class="nx-over-t">' + title + '</div><div class="nx-over-s">' + sub + '</div>';
+    root.appendChild(o);
+    requestAnimationFrame(() => o.classList.add('show'));
+    return o;
+  }
+
+  /* Fruchtfall: Früchte fallen, gleiche verschmelzen zur nächsten Größe, Gefäß darf nicht überlaufen */
+  const FRUIT_EMO = ['🍒', '🍓', '🍇', '🍊', '🍋', '🍎', '🍐', '🍑', '🍍', '🥥'];
+  const FRUIT_R = [13, 17, 21, 26, 31, 37, 43, 49, 56, 63];
+  const FRUIT_COL = ['#ff4d5e', '#ff7a8a', '#9b5de5', '#ff9f1c', '#ffd23f', '#ff595e', '#b5e48c', '#ffb4a2', '#ffe066', '#c9f2e8'];
+  function fruitStart(ctx, root){
+    const W = 320, H = 460, DANGER = 96, G = 0.42, SUB = 4;
+    const rnd = rng(hash(ctx.seed + ':fruit'));
+    const draw = () => { const r = rnd(); return r < 0.55 ? 0 : r < 0.82 ? 1 : r < 0.94 ? 2 : 3; };
+    let bodies = [], fx = [], score = 0, drops = 0, over = false, gone = false, raf = 0;
+    let aimX = W / 2, cool = 0, next = draw(), pressing = false, t = 0;
+    root.innerHTML = '<div class="nx"><div class="nx-top"><div class="nx-chip"><span>Punkte</span><b id="fr-s">0</b></div>'
+      + '<div class="nx-chip"><span>Nächste</span><b id="fr-n"></b></div></div>'
+      + '<div class="nx-hint">Zielen mit dem Finger, loslassen zum Fallenlassen</div><div id="fr-stage" class="nx-stage"></div></div>';
+    const stage = root.querySelector('#fr-stage');
+    const C = nxCanvas(stage, W, H), g = C.g;
+    const q = id => root.querySelector('#' + id);
+    q('fr-n').textContent = FRUIT_EMO[next];
+    const onDown = e => { pressing = true; C.cv.setPointerCapture(e.pointerId); const p = C.toLocal(e); aimX = p.x; };
+    const onMove = e => { const p = C.toLocal(e); aimX = p.x; };
+    const onUp = e => { if (!pressing) return; pressing = false; drop(); };
+    C.cv.addEventListener('pointerdown', onDown);
+    C.cv.addEventListener('pointermove', onMove);
+    C.cv.addEventListener('pointerup', onUp);
+    C.cv.addEventListener('pointercancel', () => { pressing = false; });
+    function drop(){
+      if (over || cool > 0) return;
+      const r = FRUIT_R[next];
+      const x = Math.max(r, Math.min(W - r, aimX));
+      bodies.push({ t: next, x, y: 26, vx: 0, vy: 0, r, age: 0, zone: 0, dead: false, spawn: t });
+      drops++; cool = 24;
+      next = draw(); q('fr-n').textContent = FRUIT_EMO[next];
+      q('fr-s').textContent = score;
+    }
+    function merge(a, b){
+      a.dead = b.dead = true;
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const gain = (a.t + 1) * (a.t + 1) * 2;
+      score += a.t === 9 ? 200 : gain;
+      fx.push({ x: mx, y: my, life: 1, r: FRUIT_R[a.t] });
+      if (a.t < 9){
+        const nt = a.t + 1;
+        bodies.push({ t: nt, x: mx, y: my, vx: (a.vx + b.vx) / 2, vy: Math.min(0, (a.vy + b.vy) / 2) - 0.6, r: FRUIT_R[nt], age: 0, zone: 0, dead: false, spawn: t });
+      }
+      q('fr-s').textContent = score;
+      bump(q('fr-s'));
+    }
+    function physics(){
+      for (let s = 0; s < SUB; s++){
+        for (const b of bodies){
+          if (b.dead) continue;
+          b.vy += G / SUB; b.x += b.vx / SUB; b.y += b.vy / SUB;
+          b.vx *= 0.9995; b.vy *= 0.9995;
+          if (b.x - b.r < 0){ b.x = b.r; b.vx = Math.abs(b.vx) * 0.3; }
+          if (b.x + b.r > W){ b.x = W - b.r; b.vx = -Math.abs(b.vx) * 0.3; }
+          if (b.y + b.r > H){ b.y = H - b.r; b.vy = -Math.abs(b.vy) * 0.15; b.vx *= 0.92; }
+        }
+        for (let i = 0; i < bodies.length; i++){
+          const a = bodies[i]; if (a.dead) continue;
+          for (let j = i + 1; j < bodies.length; j++){
+            const b = bodies[j]; if (b.dead) continue;
+            const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.001, minD = a.r + b.r;
+            if (d >= minD) continue;
+            if (a.t === b.t && a.age > 4 && b.age > 4){ merge(a, b); break; }
+            const nx = dx / d, ny = dy / d, ov = minD - d;
+            const ma = a.r * a.r, mb = b.r * b.r;
+            a.x -= nx * ov * (mb / (ma + mb)); a.y -= ny * ov * (mb / (ma + mb));
+            b.x += nx * ov * (ma / (ma + mb)); b.y += ny * ov * (ma / (ma + mb));
+            const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+            if (vn < 0){
+              const jImp = -(1 + 0.12) * vn / (1 / ma + 1 / mb);
+              a.vx -= jImp * nx / ma; a.vy -= jImp * ny / ma;
+              b.vx += jImp * nx / mb; b.vy += jImp * ny / mb;
+            }
+          }
+        }
+        bodies = bodies.filter(b => !b.dead);
+      }
+    }
+    function checkOver(){
+      for (const b of bodies){
+        b.age++;
+        if (b.y - b.r < DANGER && b.age > 50 && Math.abs(b.vy) < 0.8) b.zone++; else b.zone = 0;
+        if (b.zone > 80){ over = true; return; }
+      }
+    }
+    function render(){
+      g.clearRect(0, 0, W, H);
+      const bg = g.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#0f2b44'); bg.addColorStop(1, '#071a2b');
+      g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      // Gefäß
+      g.strokeStyle = 'rgba(120,190,255,.5)'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(0, H); g.lineTo(W, H); g.lineTo(W, 0); g.stroke();
+      // Gefahrenlinie pulsiert
+      const pulse = 0.5 + 0.5 * Math.sin(t / 12);
+      g.setLineDash([8, 6]); g.strokeStyle = 'rgba(255,77,94,' + (0.35 + 0.35 * pulse) + ')'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(0, DANGER); g.lineTo(W, DANGER); g.stroke(); g.setLineDash([]);
+      // Vorschau
+      if (!over){
+        const r = FRUIT_R[next], x = Math.max(r, Math.min(W - r, aimX));
+        g.globalAlpha = 0.45; g.fillStyle = FRUIT_COL[next];
+        g.beginPath(); g.arc(x, 26, r, 0, Math.PI * 2); g.fill();
+        g.font = Math.round(r * 1.35) + 'px system-ui, Apple Color Emoji, Segoe UI Emoji, sans-serif';
+        g.textAlign = 'center'; g.textBaseline = 'middle'; g.globalAlpha = 0.85;
+        g.fillText(FRUIT_EMO[next], x, 27);
+        g.globalAlpha = 1;
+        g.strokeStyle = 'rgba(255,255,255,.25)'; g.setLineDash([4, 6]); g.beginPath(); g.moveTo(x, 26 + r); g.lineTo(x, H); g.stroke(); g.setLineDash([]);
+      }
+      // Früchte
+      for (const b of bodies){
+        const age = Math.min(1, (t - b.spawn) / 14);
+        const sc = 0.6 + 0.4 * age;
+        g.save(); g.translate(b.x, b.y); g.scale(sc, sc);
+        const grd = g.createRadialGradient(-b.r * 0.35, -b.r * 0.35, b.r * 0.1, 0, 0, b.r);
+        grd.addColorStop(0, '#ffffff'); grd.addColorStop(0.25, FRUIT_COL[b.t]); grd.addColorStop(1, 'rgba(0,0,0,.35)');
+        g.fillStyle = grd; g.beginPath(); g.arc(0, 0, b.r, 0, Math.PI * 2); g.fill();
+        g.font = Math.round(b.r * 1.35) + 'px system-ui, Apple Color Emoji, Segoe UI Emoji, sans-serif';
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(FRUIT_EMO[b.t], 0, 1);
+        g.restore();
+      }
+      // Verschmelzungs-Ringe
+      fx = fx.filter(f => f.life > 0);
+      for (const f of fx){
+        f.life -= 0.04;
+        g.globalAlpha = Math.max(0, f.life); g.strokeStyle = '#ffd23f'; g.lineWidth = 3;
+        g.beginPath(); g.arc(f.x, f.y, f.r * (1.6 - f.life * 0.6), 0, Math.PI * 2); g.stroke();
+      }
+      g.globalAlpha = 1;
+    }
+    function loop(){
+      if (gone) return;
+      t++;
+      if (cool > 0) cool--;
+      physics();
+      checkOver();
+      render();
+      if (over){ finishGame(); return; }
+      raf = requestAnimationFrame(loop);
+    }
+    let ended = false;
+    function finishGame(){
+      if (ended || gone) return;
+      ended = true;
+      nxOverlay(stage, 'Gefäß übergelaufen', score + ' Punkte');
+      setTimeout(() => { if (gone) return; gone = true; ctx.done({ value: score, score, drops, won: score >= 800 }); }, 1400);
+    }
+    raf = requestAnimationFrame(loop);
+    return { leave(){
+      gone = true; cancelAnimationFrame(raf);
+      return over ? null : { value: score, score, drops };
+    } };
+  }
+
+  /* Turmbau: Blöcke stapeln, das Pendel muss zum Turm passen */
+  function towerStart(ctx, root){
+    const W = 320, H = 460, BH = 22, BASE_W = 180;
+    const rnd = rng(hash(ctx.seed + ':tower'));
+    const jit = []; for (let i = 0; i < 400; i++) jit.push(rnd() * 0.004);
+    let curW = BASE_W;
+    let blocks = [{ x: W / 2, w: BASE_W, hue: 200 }];
+    let cur = null, fall = [], pops = [], height = 0, combo = 0, over = false, gone = false, raf = 0, t = 0, msg = null;
+    root.innerHTML = '<div class="nx"><div class="nx-top"><div class="nx-chip"><span>Etagen</span><b id="tw-h">0</b></div>'
+      + '<div class="nx-chip"><span>Serie</span><b id="tw-c">0</b></div></div>'
+      + '<div class="nx-hint">Tippen, wenn der Block über dem Turm steht</div><div id="tw-stage" class="nx-stage"></div></div>';
+    const stage = root.querySelector('#tw-stage');
+    const C = nxCanvas(stage, W, H), g = C.g;
+    const q = id => root.querySelector('#' + id);
+    function spawn(){
+      const w = curW;
+      const amp = (W - w) / 2 - 6;
+      cur = { w, amp, phase: 0, sp: 0.022 + height * 0.0009 + jit[height % jit.length], hue: 200 + (height * 9) % 160, dropped: false };
+    }
+    spawn();
+    const topBlock = () => blocks[blocks.length - 1];
+    function place(){
+      if (over || !cur || cur.dropped) return;
+      cur.dropped = true;
+      const prev = topBlock();
+      const cx = cur.x, cw = cur.w;
+      const left = Math.max(cx - cw / 2, prev.x - prev.w / 2);
+      const right = Math.min(cx + cw / 2, prev.x + prev.w / 2);
+      const ov = right - left;
+      if (ov <= 2){
+        fall.push({ x: cx, w: cw, y: H - 60 - blocks.length * BH - 40, vy: 0, hue: cur.hue, rot: 0, vr: 0.05 * (rnd() < 0.5 ? -1 : 1) });
+        cur = null; over = true; msg = { text: 'Daneben!', life: 1, c: '#ff4d5e' };
+        return;
+      }
+      const perfect = Math.abs(cx - prev.x) < 4;
+      if (perfect){ combo++; pops.push({ x: prev.x, y: 0, life: 1, perfect: true }); }
+      else combo = 0;
+      const newW = perfect ? Math.min(prev.w + 2, BASE_W) : ov;
+      const newX = perfect ? prev.x : (left + right) / 2;
+      if (!perfect){
+        if (cx - cw / 2 < left - 0.5) fall.push({ x: (cx - cw / 2 + left) / 2, w: left - (cx - cw / 2), y: H - 60 - blocks.length * BH - 40, vy: 0, hue: cur.hue, rot: 0, vr: -0.04 });
+        if (cx + cw / 2 > right + 0.5) fall.push({ x: (right + cx + cw / 2) / 2, w: cx + cw / 2 - right, y: H - 60 - blocks.length * BH - 40, vy: 0, hue: cur.hue, rot: 0, vr: 0.04 });
+      }
+      blocks.push({ x: newX, w: newW, hue: cur.hue });
+      height++;
+      q('tw-h').textContent = height; q('tw-c').textContent = combo;
+      bump(q('tw-h'));
+      if (perfect) msg = { text: combo > 1 ? 'Perfekt ×' + combo : 'Perfekt!', life: 1, c: '#3ddc97' };
+      curW = newW;
+      spawn();
+    }
+    const onDown = () => place();
+    C.cv.addEventListener('pointerdown', onDown);
+    function render(){
+      g.clearRect(0, 0, W, H);
+      const bg = g.createLinearGradient(0, 0, 0, H);
+      const hueTop = (200 + height * 4) % 360;
+      bg.addColorStop(0, 'hsl(' + hueTop + ',55%,18%)'); bg.addColorStop(1, 'hsl(' + ((hueTop + 40) % 360) + ',50%,8%)');
+      g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      // Kamera folgt dem Turm
+      const camY = Math.max(0, (height - 9) * BH);
+      g.save(); g.translate(0, camY);
+      // Boden
+      g.fillStyle = '#23496a'; g.fillRect(0, H - 56, W, 80);
+      for (let i = 0; i < blocks.length; i++){
+        const b = blocks[i], y = H - 60 - i * BH - BH + 2;
+        const gr = g.createLinearGradient(0, y, 0, y + BH);
+        gr.addColorStop(0, 'hsl(' + b.hue + ',75%,70%)'); gr.addColorStop(1, 'hsl(' + b.hue + ',70%,42%)');
+        g.fillStyle = gr; nxRound(g, b.x - b.w / 2, y, b.w, BH - 3, 5); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(b.x - b.w / 2 + 4, y + 2, b.w - 8, 2);
+      }
+      // Abfallteile
+      for (const f of fall){
+        f.vy += 0.5; f.y += f.vy; f.rot += f.vr;
+        g.save(); g.translate(f.x, f.y); g.rotate(f.rot);
+        g.fillStyle = 'hsl(' + f.hue + ',70%,55%)'; nxRound(g, -f.w / 2, -BH / 2, f.w, BH - 3, 4); g.fill();
+        g.restore();
+      }
+      fall = fall.filter(f => f.y < H + camY + 200);
+      // Pendelblock
+      if (cur){
+        cur.phase += cur.sp * (over ? 0 : 1);
+        cur.x = W / 2 + cur.amp * Math.sin(cur.phase);
+        const y = H - 60 - blocks.length * BH - BH + 2;
+        g.shadowColor = 'hsla(' + cur.hue + ',90%,60%,.7)'; g.shadowBlur = 14;
+        const gr = g.createLinearGradient(0, y, 0, y + BH);
+        gr.addColorStop(0, 'hsl(' + cur.hue + ',85%,75%)'); gr.addColorStop(1, 'hsl(' + cur.hue + ',80%,50%)');
+        g.fillStyle = gr; nxRound(g, cur.x - cur.w / 2, y, cur.w, BH - 3, 5); g.fill();
+        g.shadowBlur = 0;
+      }
+      g.restore();
+      // Effekte und Meldungen
+      pops = pops.filter(p => p.life > 0);
+      for (const p of pops){ p.life -= 0.03; g.globalAlpha = Math.max(0, p.life); g.strokeStyle = '#3ddc97'; g.lineWidth = 3; g.beginPath(); g.arc(W / 2, H - 120, 40 * (1.5 - p.life), 0, Math.PI * 2); g.stroke(); }
+      g.globalAlpha = 1;
+      if (msg && msg.life > 0){
+        msg.life -= 0.02;
+        g.globalAlpha = Math.max(0, Math.min(1, msg.life * 2)); g.fillStyle = msg.c; g.font = '800 26px system-ui, sans-serif'; g.textAlign = 'center';
+        g.fillText(msg.text, W / 2, 80 - (1 - msg.life) * 20); g.globalAlpha = 1;
+      }
+      g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '700 22px system-ui, sans-serif'; g.textAlign = 'center';
+      g.fillText(String(height), W / 2, 36);
+    }
+    let ended = false;
+    function loop(){
+      if (gone) return;
+      t++;
+      render();
+      if (over && !ended){
+        ended = true;
+        nxOverlay(stage, 'Turm eingestürzt', height + (height === 1 ? ' Etage' : ' Etagen'));
+        setTimeout(() => { if (gone) return; gone = true; ctx.done({ value: height, height, combo, won: height >= 15 }); }, 1500);
+      }
+      if (!gone) raf = requestAnimationFrame(loop);
+    }
+    raf = requestAnimationFrame(loop);
+    return { leave(){ gone = true; cancelAnimationFrame(raf); C.cv.removeEventListener('pointerdown', onDown); return over ? null : { value: height, height, combo }; } };
+  }
+
+  /* Wüstengolf: Ball über Dünen ins Loch, Schleuder-Schläge, fünf Löcher */
+  function golfStart(ctx, root){
+    const W = 340, H = 240, HOLES = 5, PAR = 3, BASE = 70, GRAV = 0.3;
+    const rnd = rng(hash(ctx.seed + ':golf'));
+    let hole = 0, strokes = 0, total = 0, scores = [], gone = false, raf = 0, state = 'rest', t = 0;
+    let terr = null, ball = null, lastRest = null, aim = null, flash = null, sink = 0, holing = false;
+    const gyOf = x => terr.gy(x);
+    function makeTerrain(){
+      for (let tries = 0; tries < 200; tries++){
+        const A1 = 10 + rnd() * 22, A2 = rnd() * 12, f1 = 0.012 + rnd() * 0.018, f2 = 0.03 + rnd() * 0.03;
+        const p1 = rnd() * 6.28, p2 = rnd() * 6.28, xh = 250 + rnd() * 50, hb = 0;
+        const h = x => {
+          let v = BASE + A1 * Math.sin(f1 * x + p1) + A2 * Math.sin(f2 * x + p2);
+          const d = Math.abs(x - xh);
+          if (d < 30){ const k = d < 14 ? 1 : 1 - (d - 14) / 16; v = v * (1 - k) + (BASE + hb) * k; }
+          return v;
+        };
+        let maxSlope = 0;
+        for (let x = 0; x < W; x += 2) maxSlope = Math.max(maxSlope, Math.abs(h(x + 1) - h(x - 1)) / 2);
+        if (maxSlope > 1.3) continue;
+        const gy = x => H - 30 - h(Math.max(0, Math.min(W, x)));
+        return { gy, xh, yh: gy(xh), h };
+      }
+      // Notfall: ebenes Gelände
+      return { gy: () => H - 30 - BASE, xh: 280, yh: H - 30 - BASE, h: () => BASE };
+    }
+    root.innerHTML = '<div class="nx"><div class="nx-top"><div class="nx-chip"><span>Loch</span><b id="gf-h">1 / ' + HOLES + '</b></div>'
+      + '<div class="nx-chip"><span>Schläge</span><b id="gf-s">0</b></div><div class="nx-chip"><span>Par</span><b>' + (PAR * HOLES) + '</b></div></div>'
+      + '<div class="nx-hint">Ziehe vom Ball weg und lass los. Je stärker der Zug, desto weiter.</div><div id="gf-stage" class="nx-stage"></div></div>';
+    const stage = root.querySelector('#gf-stage');
+    const C = nxCanvas(stage, W, H), g = C.g;
+    const q = id => root.querySelector('#' + id);
+    function startHole(){
+      terr = makeTerrain();
+      ball = { x: 22, y: gyOf(22) - 4, vx: 0, vy: 0 };
+      lastRest = { x: ball.x, y: ball.y };
+      strokes = 0; state = 'rest'; holing = false; sink = 0;
+      q('gf-h').textContent = (hole + 1) + ' / ' + HOLES;
+      q('gf-s').textContent = strokes;
+    }
+    startHole();
+    const isNear = p => ball && Math.hypot(p.x - ball.x, p.y - ball.y) < 46;
+    const onDown = e => { if (state !== 'rest' || holing) return; const p = C.toLocal(e); if (isNear(p)){ aim = p; } };
+    const onMove = e => { if (!aim) return; aim = C.toLocal(e); };
+    const onUp = () => {
+      if (!aim) return;
+      const dx = ball.x - aim.x, dy = ball.y - aim.y, d = Math.hypot(dx, dy);
+      aim = null;
+      if (d < 8) return;
+      const pw = Math.min(12, d * 0.14);
+      ball.vx = dx / d * pw; ball.vy = dy / d * pw;
+      strokes++; total++;
+      q('gf-s').textContent = total;
+      state = 'fly';
+    };
+    C.cv.addEventListener('pointerdown', onDown);
+    C.cv.addEventListener('pointermove', onMove);
+    C.cv.addEventListener('pointerup', onUp);
+    C.cv.addEventListener('pointercancel', () => { aim = null; });
+    function physics(){
+      if (state !== 'fly') return;
+      ball.vy += GRAV;
+      ball.x += ball.vx; ball.y += ball.vy;
+      if (ball.x < 4){ ball.x = 4; ball.vx = Math.abs(ball.vx) * 0.5; }
+      if (ball.x > W - 4){ ball.x = W - 4; ball.vx = -Math.abs(ball.vx) * 0.5; }
+      const gy = gyOf(ball.x);
+      if (ball.y >= gy - 3){
+        // Auf dem Boden: Normale und Tangente aus der Steigung
+        const sl = (gyOf(ball.x + 1) - gyOf(ball.x - 1)) / 2;
+        const L = Math.hypot(sl, 1), nx = sl / L, ny = -1 / L, tx = 1 / L, ty = sl / L;
+        ball.y = gy - 3;
+        const vn = ball.vx * nx + ball.vy * ny;
+        const e = Math.abs(vn) > 1.5 ? 0.25 : 0;
+        if (vn < 0){ ball.vx -= (1 + e) * vn * nx; ball.vy -= (1 + e) * vn * ny; }
+        let v2 = ball.vx * tx + ball.vy * ty;
+        v2 -= Math.sign(v2) * Math.min(Math.abs(v2), 0.05); // Rollreibung
+        ball.vx = tx * v2; ball.vy = ty * v2;
+        if (Math.abs(v2) < 0.12 && Math.abs(sl) < 0.35){
+          ball.vx = ball.vy = 0; state = 'rest'; lastRest = { x: ball.x, y: ball.y };
+        }
+      }
+      // Loch: langsam und nah an der Mitte
+      if (Math.abs(ball.x - terr.xh) < 7 && Math.hypot(ball.vx, ball.vy) < 3.2 && ball.y > terr.yh - 9){
+        holing = true; state = 'hole';
+        flash = { text: strokes === 1 ? 'Hole-in-One!' : strokes <= PAR ? 'Gut gespielt!' : 'Im Loch!', life: 1 };
+        scores.push(strokes);
+      }
+      // Aus dem Bild gefallen: zurück zur letzten Ruhelage mit einem Strafschlag
+      if (ball.y > H + 30){ total++; strokes++; q('gf-s').textContent = total; ball = { x: lastRest.x, y: lastRest.y - 4, vx: 0, vy: 0 }; state = 'rest'; flash = { text: 'Ins Aus! +1', life: 1, c: '#ff4d5e' }; }
+    }
+    function render(){
+      g.clearRect(0, 0, W, H);
+      const sky = g.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#ff9f5a'); sky.addColorStop(0.5, '#ffd08a'); sky.addColorStop(1, '#f6e7c1');
+      g.fillStyle = sky; g.fillRect(0, 0, W, H);
+      // Sonne
+      const sun = g.createRadialGradient(W * 0.8, 46, 4, W * 0.8, 46, 40);
+      sun.addColorStop(0, 'rgba(255,255,255,.95)'); sun.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = sun; g.fillRect(0, 0, W, H);
+      // Düne
+      g.beginPath(); g.moveTo(0, H);
+      for (let x = 0; x <= W; x += 3) g.lineTo(x, gyOf(x));
+      g.lineTo(W, H); g.closePath();
+      const sand = g.createLinearGradient(0, 80, 0, H);
+      sand.addColorStop(0, '#e0a052'); sand.addColorStop(1, '#b26d2e');
+      g.fillStyle = sand; g.fill();
+      g.strokeStyle = 'rgba(120,60,20,.5)'; g.lineWidth = 2; g.stroke();
+      // Loch
+      g.fillStyle = '#3a2412'; g.beginPath(); g.ellipse(terr.xh, terr.yh + 1, 9, 3.5, 0, 0, Math.PI * 2); g.fill();
+      // Fahne
+      g.strokeStyle = '#eee'; g.lineWidth = 2; g.beginPath(); g.moveTo(terr.xh, terr.yh); g.lineTo(terr.xh, terr.yh - 34); g.stroke();
+      const wave = Math.sin(t / 8) * 3;
+      g.fillStyle = '#3ddc97'; g.beginPath(); g.moveTo(terr.xh, terr.yh - 34); g.lineTo(terr.xh + 16 + wave, terr.yh - 29); g.lineTo(terr.xh, terr.yh - 24); g.fill();
+      // Zielhilfe
+      if (aim && ball){
+        const dx = ball.x - aim.x, dy = ball.y - aim.y, d = Math.hypot(dx, dy), pw = Math.min(12, d * 0.14);
+        const ex = ball.x + dx / (d || 1) * pw * 9, ey = ball.y + dy / (d || 1) * pw * 9;
+        g.setLineDash([5, 6]); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(ball.x, ball.y); g.lineTo(ex, ey); g.stroke(); g.setLineDash([]);
+        g.strokeStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.moveTo(ball.x, ball.y); g.lineTo(aim.x, aim.y); g.stroke();
+      }
+      // Ball
+      if (ball){
+        const sc = holing ? Math.max(0, 1 - sink / 14) : 1;
+        if (holing) sink += 0.5;
+        g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(ball.x, gyOf(ball.x) + 1, 6, 2, 0, 0, Math.PI * 2); g.fill();
+        const bg = g.createRadialGradient(ball.x - 2, ball.y - 3, 1, ball.x, ball.y, 7);
+        bg.addColorStop(0, '#ffffff'); bg.addColorStop(1, '#c9c9d4');
+        g.fillStyle = bg; g.beginPath(); g.arc(ball.x, ball.y - 3 + (1 - sc) * 4, 6 * sc, 0, Math.PI * 2); g.fill();
+      }
+      if (flash && flash.life > 0){
+        flash.life -= 0.012;
+        g.globalAlpha = Math.max(0, Math.min(1, flash.life * 2.5)); g.fillStyle = flash.c || '#2b1a08'; g.font = '800 22px system-ui, sans-serif'; g.textAlign = 'center';
+        g.fillText(flash.text, W / 2, 46 - (1 - flash.life) * 12); g.globalAlpha = 1;
+      }
+    }
+    let ended = false;
+    function loop(){
+      if (gone) return;
+      t++;
+      physics();
+      render();
+      if (state === 'hole' && sink >= 14 && !ended){
+        holing = false;
+        hole++;
+        if (hole >= HOLES){
+          ended = true;
+          nxOverlay(stage, 'Geschafft!', total + ' Schläge · Par ' + PAR * HOLES);
+          setTimeout(() => { if (gone) return; gone = true; ctx.done({ value: total, total, scores, won: total <= PAR * HOLES }); }, 1500);
+          return;
+        }
+        setTimeout(() => { if (!gone){ flash = null; startHole(); } }, 1100);
+        state = 'wait';
+      }
+      if (!gone) raf = requestAnimationFrame(loop);
+    }
+    raf = requestAnimationFrame(loop);
+    return { leave(){
+      gone = true; cancelAnimationFrame(raf);
+      if (hole >= HOLES) return null;
+      const left = HOLES - hole;
+      return { value: total + left * 4, total, scores };
+    } };
+  }
+
+  /* Schlange: Wischen steuert, Futter und Tempo steigen */
+  function snakeStart(ctx, root){
+    const N = 16, CELL = 20, W = N * CELL, H = N * CELL;
+    const rnd = rng(hash(ctx.seed + ':snake'));
+    let snake = [{ x: 5, y: 8 }, { x: 4, y: 8 }, { x: 3, y: 8 }], dir = { x: 1, y: 0 }, queue = [];
+    let food = null, eaten = 0, over = false, gone = false, raf = 0, acc = 0, last = 0, t = 0, tick = 150, started = false;
+    const isSnake = (x, y) => snake.some(s => s.x === x && s.y === y);
+    function spawnFood(){
+      const free = [];
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!isSnake(x, y)) free.push({ x, y });
+      food = free[Math.floor(rnd() * free.length)] || null;
+    }
+    spawnFood();
+    root.innerHTML = '<div class="nx"><div class="nx-top"><div class="nx-chip"><span>Futter</span><b id="sn-f">0</b></div>'
+      + '<div class="nx-chip"><span>Länge</span><b id="sn-l">3</b></div></div>'
+      + '<div class="nx-hint">Wischen oder Pfeiltasten. Nicht in die Wand und nicht in dich selbst.</div><div id="sn-stage" class="nx-stage"></div></div>';
+    const stage = root.querySelector('#sn-stage');
+    const C = nxCanvas(stage, W, H), g = C.g;
+    const q = id => root.querySelector('#' + id);
+    let down = null;
+    const setDir = (dx, dy) => {
+      started = true;
+      const last = queue.length ? queue[queue.length - 1] : dir;
+      if (dx === -last.x && dy === -last.y) return;
+      if (dx === last.x && dy === last.y) return;
+      if (queue.length < 2) queue.push({ x: dx, y: dy });
+    };
+    const onDown = e => { const p = C.toLocal(e); down = p; };
+    const onUp = e => {
+      if (!down) return; const p = C.toLocal(e); const dx = p.x - down.x, dy = p.y - down.y; down = null;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 14) return;
+      if (Math.abs(dx) > Math.abs(dy)) setDir(Math.sign(dx), 0); else setDir(0, Math.sign(dy));
+    };
+    const keyMap = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
+    const onKey = e => { const k = keyMap[e.key]; if (k){ e.preventDefault(); setDir(k[0], k[1]); } };
+    C.cv.addEventListener('pointerdown', onDown);
+    C.cv.addEventListener('pointerup', onUp);
+    window.addEventListener('keydown', onKey);
+    function step(){
+      if (queue.length) dir = queue.shift();
+      const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+      if (head.x < 0 || head.y < 0 || head.x >= N || head.y >= N || isSnake(head.x, head.y)){ over = true; return; }
+      snake.unshift(head);
+      if (food && head.x === food.x && head.y === food.y){
+        eaten++; food = null; tick = Math.max(62, tick - 4);
+        spawnFood();
+        q('sn-f').textContent = eaten; q('sn-l').textContent = snake.length; bump(q('sn-f'));
+        if (!food){ over = true; }
+      } else snake.pop();
+    }
+    function render(){
+      g.clearRect(0, 0, W, H);
+      const bg = g.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#0d2a2e'); bg.addColorStop(1, '#071a1f');
+      g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      g.strokeStyle = 'rgba(120,255,210,.06)'; g.lineWidth = 1;
+      for (let i = 1; i < N; i++){ g.beginPath(); g.moveTo(i * CELL, 0); g.lineTo(i * CELL, H); g.stroke(); g.beginPath(); g.moveTo(0, i * CELL); g.lineTo(W, i * CELL); g.stroke(); }
+      if (food){
+        const pulse = 0.5 + 0.5 * Math.sin(t / 6);
+        const cx = food.x * CELL + CELL / 2, cy = food.y * CELL + CELL / 2;
+        g.fillStyle = 'rgba(255,77,94,' + (0.2 + 0.2 * pulse) + ')'; g.beginPath(); g.arc(cx, cy, CELL * (0.55 + 0.12 * pulse), 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#ff4d5e'; g.beginPath(); g.arc(cx, cy, CELL * 0.32, 0, Math.PI * 2); g.fill();
+      }
+      snake.forEach((s, i) => {
+        const k = i / Math.max(1, snake.length - 1);
+        g.fillStyle = i === 0 ? '#ffffff' : 'hsl(' + (150 + k * 40) + ',70%,' + (58 - k * 18) + '%)';
+        nxRound(g, s.x * CELL + 2, s.y * CELL + 2, CELL - 4, CELL - 4, 6); g.fill();
+      });
+    }
+    let ended = false;
+    function loop(ts){
+      if (gone) return;
+      if (!last) last = ts;
+      if (!started) last = ts; // Warten auf die erste Eingabe
+      acc += ts - last; last = ts; t++;
+      while (acc >= tick && !over){ acc -= tick; step(); if (over) break; }
+      render();
+      if (over && !ended){
+        ended = true;
+        nxOverlay(stage, 'Gegen die Wand', eaten + (eaten === 1 ? ' Futter' : ' Futter'));
+        setTimeout(() => { if (gone) return; gone = true; window.removeEventListener('keydown', onKey); ctx.done({ value: eaten, eaten, length: snake.length, won: eaten >= 15 }); }, 1300);
+        return;
+      }
+      raf = requestAnimationFrame(loop);
+    }
+    raf = requestAnimationFrame(loop);
+    return { leave(){
+      gone = true; cancelAnimationFrame(raf);
+      window.removeEventListener('keydown', onKey);
+      return over ? null : { value: eaten, eaten, length: snake.length };
+    } };
+  }
+
+  /* ---------- Neue Spiele: Reaktion und Gedächtnis ---------- */
+  // Reaktion: Median aus fünf Runden, Fehlstart wiederholt die Runde
+  function reflexStart(ctx, root){
+    const ROUNDS = 5;
+    const rnd = rng(hash(ctx.seed + ':reflex'));
+    const delays = []; for (let i = 0; i < ROUNDS; i++) delays.push(1200 + Math.floor(rnd() * 2600));
+    let round = 0, times = [], fouls = 0, state = 'idle', timer = 0, goAt = 0, gone = false, ended = false;
+    root.innerHTML = '<div class="nx"><div class="nx-top"><div class="nx-chip"><span>Runde</span><b id="rf-r">1 / ' + ROUNDS + '</b></div>'
+      + '<div class="nx-chip"><span>Letzte</span><b id="rf-l">–</b></div></div>'
+      + '<div class="nx-hint">Warte auf Grün, dann tippe sofort. Zu früh ist ein Fehlstart.</div>'
+      + '<div id="rf-pad" class="rf-pad" data-s="idle"><div id="rf-t" class="rf-t">Tippen zum Starten</div><div id="rf-s" class="rf-s"></div></div></div>';
+    const pad = root.querySelector('#rf-pad'), tEl = root.querySelector('#rf-t'), sEl = root.querySelector('#rf-s');
+    const q = id => root.querySelector('#' + id);
+    function setState(s, text, sub){ state = s; pad.dataset.s = s; tEl.textContent = text; sEl.textContent = sub || ''; }
+    function arm(){
+      setState('wait', 'Warte …', 'Runde ' + (round + 1));
+      clearTimeout(timer);
+      timer = setTimeout(() => { if (gone) return; goAt = performance.now(); setState('go', 'JETZT!', ''); }, delays[round]);
+    }
+    const median = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2); };
+    function finish(){
+      ended = true;
+      const med = median(times);
+      setState('end', med + ' ms', 'Median aus ' + ROUNDS + ' Runden');
+      setTimeout(() => { if (gone) return; gone = true; ctx.done({ value: med, median: med, times, fouls, won: med < 260 }); }, 1300);
+    }
+    const onDown = () => {
+      if (gone || ended) return;
+      if (state === 'idle'){ arm(); return; }
+      if (state === 'wait'){
+        clearTimeout(timer); fouls++;
+        setState('foul', 'Zu früh!', 'Fehlstart – gleiche Runde, neue Wartezeit');
+        timer = setTimeout(arm, 900);
+        return;
+      }
+      if (state === 'go'){
+        const ms = Math.round(performance.now() - goAt);
+        times.push(ms);
+        q('rf-l').textContent = ms + ' ms'; bump(q('rf-l'));
+        round++;
+        if (round >= ROUNDS){ finish(); return; }
+        q('rf-r').textContent = (round + 1) + ' / ' + ROUNDS;
+        setState('res', ms + ' ms', 'Nächste Runde gleich …');
+        timer = setTimeout(arm, 900);
+      }
+    };
+    pad.addEventListener('pointerdown', onDown);
+    return { leave(){
+      gone = true; clearTimeout(timer);
+      if (ended || times.length >= ROUNDS) return null;
+      return { value: 999, median: 999, times, fouls };
+    } };
+  }
+
+  // Merkfolge: Felder leuchten in einer Folge auf, die jede Runde um einen Schritt wächst
+  function simonStart(ctx, root){
+    const rnd = rng(hash(ctx.seed + ':simon'));
+    const COLS = [['#ff4d5e', '#ffb3bb', 392], ['#3ddc97', '#b5f7da', 330], ['#ffd23f', '#fff1b0', 262], ['#4cc9f0', '#c4f1ff', 220]];
+    let seq = [], pos = 0, mode = 'idle', gone = false, ended = false, timers = [];
+    root.innerHTML = '<div class="nx"><div class="nx-top"><div class="nx-chip"><span>Folge</span><b id="sm-r">0</b></div>'
+      + '<div class="nx-chip"><span>Rekord</span><b>' + bestOf('simon') + '</b></div></div>'
+      + '<div class="nx-hint" id="sm-h">Drück Start, dann merke dir die Folge.</div>'
+      + '<div class="sm-grid" id="sm-g">'
+      + COLS.map((c, i) => '<button class="sm-pad" data-i="' + i + '" style="--c:' + c[0] + ';--cl:' + c[1] + '"></button>').join('')
+      + '<div class="sm-center"><button id="sm-go" class="primary">Start</button></div></div></div>';
+    const q = id => root.querySelector('#' + id);
+    const pads = [...root.querySelectorAll('.sm-pad')];
+    const later = (fn, ms) => { const id = setTimeout(() => { if (!gone) fn(); }, ms); timers.push(id); return id; };
+    function light(i, dur){
+      const el = pads[i]; el.classList.add('on');
+      beep(COLS[i][2], dur / 1000);
+      later(() => el.classList.remove('on'), dur);
+    }
+    function playback(){
+      mode = 'play';
+      q('sm-h').textContent = 'Schau zu …';
+      seq.forEach((v, k) => later(() => light(v, 460), 500 + k * 640));
+      later(() => { mode = 'input'; pos = 0; q('sm-h').textContent = 'Du bist dran: ' + seq.length + ' Felder'; }, 560 + seq.length * 640);
+    }
+    function nextRound(){
+      seq.push(Math.floor(rnd() * 4));
+      q('sm-r').textContent = seq.length - 1; bump(q('sm-r'));
+      playback();
+    }
+    function fail(){
+      mode = 'over'; ended = true;
+      pads.forEach(p => p.classList.add('miss'));
+      buzz([60, 40, 60]);
+      q('sm-h').textContent = 'Falsch! Du hast ' + (seq.length - 1) + ' Runden geschafft.';
+      nxOverlay(root.querySelector('.nx'), 'Daneben', (seq.length - 1) + ' Runden');
+      later(() => { if (!gone){ gone = true; ctx.done({ value: seq.length - 1, rounds: seq.length - 1, won: seq.length - 1 >= 8 }); } }, 1500);
+    }
+    function press(i){
+      if (mode !== 'input') return;
+      light(i, 260);
+      if (i !== seq[pos]){ fail(); return; }
+      pos++;
+      if (pos === seq.length){
+        mode = 'wait';
+        q('sm-h').textContent = 'Richtig!';
+        later(nextRound, 900);
+      }
+    }
+    const onClick = e => {
+      if (gone || ended) return;
+      const b = e.target.closest('.sm-pad');
+      if (b){ press(+b.dataset.i); return; }
+      if (e.target.closest('#sm-go') && mode === 'idle'){ seq = []; q('sm-go').disabled = true; q('sm-go').style.opacity = 0; nextRound(); }
+    };
+    root.querySelector('#sm-g').addEventListener('click', onClick);
+    return { leave(){
+      gone = true; timers.forEach(clearTimeout);
+      if (ended) return null;
+      return { value: Math.max(0, seq.length - 1), rounds: Math.max(0, seq.length - 1) };
+    } };
+  }
+
+  /* Entwirrt: Planarer Graph, Knoten werden verschoben bis keine Kanten sich kreuzen */
+  function wireStart(ctx, root){
+    const rnd = rng(hash(ctx.seed + ':wire'));
+    const n = 7 + Math.floor(rnd() * 3);
+    const gen = planGen(rnd, n);
+    if (!gen){ root.innerHTML = '<div class="nx-hint">Dieses Rätsel konnte nicht erzeugt werden.</div>'; return { leave(){ return null; } }; }
+    const E = gen.E;
+    const saved = ctx.load && ctx.load();
+    const resume = saved && saved.n === n;
+    let pos = (resume ? saved.pos : gen.S).map(p => ({ x: p.x, y: p.y }));
+    let moves = resume ? saved.moves : 0, gone = false, ended = false, solved = false, drag = null;
+    root.innerHTML = '<div class="nx"><div class="nx-top"><div class="nx-chip"><span>Züge</span><b id="wr-m">' + moves + '</b></div>'
+      + '<div class="nx-chip"><span>Kreuzungen</span><b id="wr-c">0</b></div></div>'
+      + '<div class="nx-hint">Knoten ziehen, bis sich keine Linie mehr kreuzt.</div><div id="wr-stage" class="nx-stage wr-stage"></div></div>';
+    const stage = root.querySelector('#wr-stage');
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 1 1'); svg.setAttribute('class', 'wr-svg');
+    stage.appendChild(svg);
+    const lines = E.map(() => { const l = document.createElementNS(NS, 'line'); svg.appendChild(l); return l; });
+    const nodes = pos.map(() => { const c = document.createElementNS(NS, 'circle'); c.setAttribute('class', 'wr-n'); svg.appendChild(c); return c; });
+    const q = id => root.querySelector('#' + id);
+    function crossings(){
+      const cross = new Array(E.length).fill(false); let total = 0;
+      for (let i = 0; i < E.length; i++) for (let j = i + 1; j < E.length; j++){
+        const [a, b] = E[i], [c, d] = E[j];
+        if (a === c || a === d || b === c || b === d) continue;
+        if (segCross(pos[a], pos[b], pos[c], pos[d])){ cross[i] = cross[j] = true; total++; }
+      }
+      return { cross, total };
+    }
+    function render(){
+      const { cross, total } = crossings();
+      E.forEach(([a, b], i) => {
+        const l = lines[i];
+        l.setAttribute('x1', pos[a].x); l.setAttribute('y1', pos[a].y); l.setAttribute('x2', pos[b].x); l.setAttribute('y2', pos[b].y);
+        l.setAttribute('class', 'wr-e' + (cross[i] ? ' bad' : '') + (solved ? ' ok' : ''));
+        l.style.transitionDelay = solved ? (i * 70) + 'ms' : '0ms';
+      });
+      nodes.forEach((c, i) => { c.setAttribute('cx', pos[i].x); c.setAttribute('cy', pos[i].y); c.setAttribute('r', 0.034); });
+      q('wr-c').textContent = total;
+      return total;
+    }
+    const toU = e => { const r = svg.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; };
+    const hit = p => { let best = -1, bd = 0.06; pos.forEach((v, i) => { const d = Math.hypot(v.x - p.x, v.y - p.y); if (d < bd){ bd = d; best = i; } }); return best; };
+    svg.addEventListener('pointerdown', e => {
+      if (gone || ended || solved) return;
+      const p = toU(e), i = hit(p);
+      if (i < 0) return;
+      drag = { i, dx: p.x - pos[i].x, dy: p.y - pos[i].y, from: { x: pos[i].x, y: pos[i].y }, moved: false };
+      svg.setPointerCapture(e.pointerId);
+    });
+    svg.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const p = toU(e);
+      const nx = Math.max(0.04, Math.min(0.96, p.x - drag.dx)), ny = Math.max(0.04, Math.min(0.96, p.y - drag.dy));
+      pos[drag.i] = { x: nx, y: ny };
+      if (Math.hypot(nx - drag.from.x, ny - drag.from.y) > 0.01) drag.moved = true;
+      render();
+    });
+    const endDrag = () => {
+      if (!drag) return;
+      const moved = drag.moved; drag = null;
+      if (moved){
+        moves++; q('wr-m').textContent = moves; bump(q('wr-m'));
+        if (ctx.save) ctx.save({ n, pos: pos.map(p => ({ x: p.x, y: p.y })), moves });
+      }
+      if (render() === 0) win();
+    };
+    svg.addEventListener('pointerup', endDrag);
+    svg.addEventListener('pointercancel', endDrag);
+    function win(){
+      solved = true; ended = true;
+      render();
+      if (ctx.save) ctx.save(null);
+      nxOverlay(stage, 'Entwirrt!', moves + (moves === 1 ? ' Zug' : ' Züge'));
+      setTimeout(() => { if (gone) return; gone = true; ctx.done({ value: moves, moves, won: moves <= n + 2 }); }, 1500);
+    }
+    render();
+    return { leave(){
+      gone = true;
+      if (!ended && ctx.save) ctx.save({ n, pos: pos.map(p => ({ x: p.x, y: p.y })), moves });
+      return null;
+    } };
+  }
+
+  /* Pfadfinder: Strich über alle Felder, Zahlen in Reihenfolge */
+  function pathStart(ctx, root){
+    const n = 6, K = 5, N = n * n;
+    const rnd = rng(hash(ctx.seed + ':path'));
+    const seq = pathGen(rnd, n);
+    if (!seq){ root.innerHTML = '<div class="nx-hint">Dieses Rätsel konnte nicht erzeugt werden.</div>'; return { leave(){ return null; } }; }
+    const num = Array(N).fill(0);
+    for (let k = 0; k < K; k++) num[seq[Math.round(k * (N - 1) / (K - 1))]] = k + 1;
+    const start = seq[0];
+    const saved = ctx.load && ctx.load();
+    let path = saved && saved.path && saved.path.length ? saved.path.slice() : [start];
+    let base = saved && saved.elapsed ? saved.elapsed : 0, t0 = null, gone = false, ended = false, dragging = false, raf = 0;
+    const nextNum = () => { let m = 0; for (const c of path) if (num[c] > m) m = num[c]; return m + 1; };
+    const elapsed = () => base + (t0 ? performance.now() - t0 : 0);
+    root.innerHTML = '<div class="nx"><div class="nx-top"><div class="nx-chip"><span>Zeit</span><b id="pa-t">0:00</b></div>'
+      + '<div class="nx-chip"><span>Nächste Zahl</span><b id="pa-n"></b></div></div>'
+      + '<div class="nx-hint">Ziehe einen Strich von der 1 aus über alle Felder.</div>'
+      + '<div id="pa-stage" class="nx-stage"><div class="pa-board" id="pa-b"></div></div></div>';
+    const board = root.querySelector('#pa-b');
+    board.style.setProperty('--n', n);
+    const cells = [];
+    for (let i = 0; i < N; i++){ const d = document.createElement('div'); d.className = 'pa-c'; d.dataset.i = i; board.appendChild(d); cells.push(d); }
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 ' + n + ' ' + n); svg.setAttribute('class', 'pa-svg');
+    const line = document.createElementNS(NS, 'polyline'); svg.appendChild(line); board.appendChild(svg);
+    const q = id => root.querySelector('#' + id);
+    function render(){
+      cells.forEach((el, i) => {
+        const k = path.indexOf(i);
+        el.className = 'pa-c' + (num[i] ? ' num' : '') + (k >= 0 ? ' in' : '') + (k === path.length - 1 ? ' head' : '');
+        el.textContent = num[i] || '';
+      });
+      line.setAttribute('points', path.map(c => (c % n + 0.5) + ',' + (Math.floor(c / n) + 0.5)).join(' '));
+      const nn = nextNum();
+      q('pa-n').textContent = nn > K ? '✓' : nn;
+    }
+    const cellAt = e => {
+      const r = board.getBoundingClientRect();
+      const col = Math.floor((e.clientX - r.left) / r.width * n), row = Math.floor((e.clientY - r.top) / r.height * n);
+      if (col < 0 || row < 0 || col >= n || row >= n) return -1;
+      return row * n + col;
+    };
+    const tick = () => { if (gone || ended) return; q('pa-t').textContent = fmtTime(elapsed()); raf = setTimeout(tick, 250); };
+    const save = () => { if (ctx.save) ctx.save({ path: path.slice(), elapsed: Math.round(elapsed()) }); };
+    board.addEventListener('pointerdown', e => {
+      if (ended) return;
+      const c = cellAt(e); if (c < 0) return;
+      if (c === start){ path = [start]; }
+      else if (path.includes(c) && path.indexOf(c) < path.length - 1){ path = path.slice(0, path.indexOf(c) + 1); }
+      else return;
+      dragging = true;
+      if (!t0){ t0 = performance.now(); tick(); }
+      board.setPointerCapture(e.pointerId);
+      render();
+    });
+    board.addEventListener('pointermove', e => {
+      if (!dragging || ended) return;
+      const c = cellAt(e); if (c < 0) return;
+      const last = path[path.length - 1];
+      if (c === last) return;
+      if (path.length >= 2 && c === path[path.length - 2]){ path.pop(); render(); return; }
+      if (path.includes(c)) return;
+      if (!nxNbrs(last, n).includes(c)) return;
+      if (num[c] !== 0 && num[c] !== nextNum()) return;
+      path.push(c);
+      if (navigator.vibrate) navigator.vibrate(6);
+      render();
+      if (path.length === N && nextNum() > K) win();
+    });
+    const endDrag = () => { if (!dragging) return; dragging = false; save(); };
+    board.addEventListener('pointerup', endDrag);
+    board.addEventListener('pointercancel', endDrag);
+    function win(){
+      ended = true; dragging = false;
+      const sec = Math.round(elapsed() / 1000);
+      q('pa-t').textContent = fmtTime(sec * 1000);
+      if (ctx.save) ctx.save(null);
+      nxOverlay(root.querySelector('#pa-stage'), 'Pfad gefunden!', fmtTime(sec * 1000));
+      setTimeout(() => { if (gone) return; gone = true; ctx.done({ value: sec, sec, won: true }); }, 1400);
+    }
+    render();
+    tick();
+    return { leave(){
+      gone = true; clearTimeout(raf);
+      if (!ended) save();
+      return null;
+    } };
+  }
+
+  /* ---------- Neue Spiele: Denken und Wörter ---------- */
+  // Farbflut: Fläche oben links färben, bis alles eine Farbe hat
+  const FLOOD_COL = ['#ff4d5e', '#ffd23f', '#3ddc97', '#4cc9f0', '#9b5de5', '#ff9f1c'];
+  function floodStart(ctx, root){
+    const n = 12, K = 6;
+    const rnd = rng(hash(ctx.seed + ':flood'));
+    const start = floodGen(rnd, n, K);
+    if (!start){ root.innerHTML = '<div class="nx-hint">Dieses Rätsel konnte nicht erzeugt werden.</div>'; return { leave(){ return null; } }; }
+    const par = floodPar(start, n, K);
+    const saved = ctx.load && ctx.load();
+    let g = saved && saved.g && saved.g.length === n * n ? saved.g.slice() : start.slice();
+    let moves = saved && saved.moves ? saved.moves : 0;
+    let gone = false, ended = false;
+    root.innerHTML = '<div class="nx"><div class="nx-top"><div class="nx-chip"><span>Züge</span><b id="fl-m">' + moves + '</b></div>'
+      + '<div class="nx-chip"><span>Ziel</span><b>' + par + '</b></div></div>'
+      + '<div class="nx-hint">Tippe eine Farbe. Die Fläche oben links übernimmt sie. Ziel: alles in einer Farbe.</div>'
+      + '<div class="fl-board" id="fl-b" style="--n:' + n + '"></div>'
+      + '<div class="fl-pal" id="fl-p">' + FLOOD_COL.map((c, i) => '<button class="fl-col" data-c="' + i + '" style="--c:' + c + '" aria-label="Farbe ' + (i + 1) + '"></button>').join('') + '</div></div>';
+    const q = id => root.querySelector('#' + id);
+    const board = q('fl-b');
+    const cells = [];
+    for (let i = 0; i < n * n; i++){ const d = document.createElement('div'); d.className = 'fl-c'; board.appendChild(d); cells.push(d); }
+    function paint(first){
+      cells.forEach((el, i) => {
+        if (el.dataset.c === String(g[i])) return;
+        el.dataset.c = g[i];
+        el.style.background = FLOOD_COL[g[i]];
+        if (!first){
+          el.style.setProperty('--d', ((Math.floor(i / n) + (i % n)) * 18) + 'ms');
+          el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+        }
+      });
+    }
+    paint(true);
+    function win(){
+      ended = true;
+      if (ctx.save) ctx.save(null);
+      nxOverlay(root.querySelector('.nx'), 'Geschafft!', moves + (moves === 1 ? ' Zug' : ' Züge') + ' · Ziel ' + par);
+      setTimeout(() => { if (gone) return; gone = true; ctx.done({ value: moves, moves, par, won: moves <= par }); }, 1400);
+    }
+    q('fl-p').addEventListener('click', e => {
+      const b = e.target.closest('.fl-col');
+      if (!b || gone || ended) return;
+      const c = +b.dataset.c;
+      if (c === g[0]) return;
+      g = floodFill(g, n, c); moves++;
+      paint(false);
+      q('fl-m').textContent = moves; bump(q('fl-m'));
+      beep(330 + c * 70, 0.08);
+      buzz(8);
+      if (floodUniform(g)){ win(); return; }
+      if (ctx.save) ctx.save({ g: g.slice(), moves });
+    });
+    return { leave(){
+      gone = true;
+      if (!ended && ctx.save) ctx.save({ g: g.slice(), moves });
+      return null;
+    } };
+  }
+
+  /* Ausparken: Autos nur entlang ihrer Richtung schieben, das rote Auto muss nach rechts raus */
+  function rushStart(ctx, root){
+    const rnd = rng(hash(ctx.seed + ':rush'));
+    const gen = rushGen(rnd);
+    if (!gen){ root.innerHTML = '<div class="nx-hint">Dieses Rätsel konnte nicht erzeugt werden.</div>'; return { leave(){ return null; } }; }
+    const par = gen.par;
+    const saved = ctx.load && ctx.load();
+    let cars = (saved && saved.cars ? saved.cars : gen.cars).map(k => Object.assign({}, k));
+    let moves = saved && saved.moves ? saved.moves : 0;
+    let gone = false, ended = false, drag = null;
+    root.innerHTML = '<div class="nx"><div class="nx-top"><div class="nx-chip"><span>Züge</span><b id="rs-m">' + moves + '</b></div>'
+      + '<div class="nx-chip"><span>Ziel</span><b>' + par + '</b></div></div>'
+      + '<div class="nx-hint">Schiebe ein Auto entlang seiner Richtung. Das rote Auto muss rechts raus.</div>'
+      + '<div class="rs-wrap"><div class="rs-board" id="rs-b"></div><div class="rs-exit">▶</div></div></div>';
+    const q = id => root.querySelector('#' + id);
+    const board = q('rs-b');
+    const RS_COL = ['#4cc9f0', '#ffd23f', '#3ddc97', '#9b5de5', '#ff9f1c', '#f5f5f5', '#7fd1ff', '#ffb3c6', '#b5e48c', '#e0c3fc', '#ffe066'];
+    const carEls = cars.map((k, i) => {
+      const el = document.createElement('div');
+      el.className = 'rs-car' + (k.h ? ' h' : ' v') + (i === 0 ? ' red' : '');
+      el.style.backgroundColor = i === 0 ? '#ff4d5e' : RS_COL[(i - 1) % RS_COL.length];
+      el.dataset.i = i;
+      board.appendChild(el);
+      return el;
+    });
+    const place = (el, k) => {
+      el.style.left = (k.c * 100 / 6) + '%';
+      el.style.top = (k.r * 100 / 6) + '%';
+      el.style.width = (k.h ? k.len * 100 / 6 : 100 / 6) + '%';
+      el.style.height = (k.h ? 100 / 6 : k.len * 100 / 6) + '%';
+    };
+    const renderAll = () => cars.forEach((k, i) => place(carEls[i], k));
+    renderAll();
+    // Erreichbare Felder entlang der Achse des Autos (inklusive Startfeld)
+    const reach = idx => {
+      const cand = rushMoves(cars).filter(m => m[0] === idx).map(m => m[1]);
+      cand.push({ r: cars[idx].r, c: cars[idx].c });
+      return cand;
+    };
+    board.addEventListener('pointerdown', e => {
+      if (ended || gone) return;
+      const el = e.target.closest('.rs-car');
+      if (!el) return;
+      const idx = +el.dataset.i, k = cars[idx];
+      drag = { idx, el, sx: e.clientX, sy: e.clientY, from: { r: k.r, c: k.c }, cur: { r: k.r, c: k.c }, cand: reach(idx), cs: board.getBoundingClientRect().width / 6 };
+      el.classList.add('drag');
+      board.setPointerCapture(e.pointerId);
+    });
+    board.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const d = drag, k = cars[d.idx];
+      const off = k.h ? (e.clientX - d.sx) / d.cs : (e.clientY - d.sy) / d.cs;
+      const target = (k.h ? d.from.c : d.from.r) + off;
+      let best = d.cur, bd = Infinity;
+      for (const p of d.cand){
+        const dd = Math.abs((k.h ? p.c : p.r) - target);
+        if (dd < bd){ bd = dd; best = p; }
+      }
+      d.cur = best;
+      place(d.el, Object.assign({}, k, { r: best.r, c: best.c }));
+    });
+    const endDrag = () => {
+      if (!drag) return;
+      const d = drag; drag = null;
+      d.el.classList.remove('drag');
+      const moved = d.cur.r !== d.from.r || d.cur.c !== d.from.c;
+      if (!moved){ renderAll(); return; }
+      cars = rushApply(cars, d.idx, d.cur);
+      moves++;
+      q('rs-m').textContent = moves; bump(q('rs-m'));
+      beep(260 + d.idx * 25, 0.05);
+      buzz(6);
+      renderAll();
+      if (rushSolved(cars)){ win(); return; }
+      if (ctx.save) ctx.save({ cars: cars.map(k => Object.assign({}, k)), moves });
+    };
+    board.addEventListener('pointerup', endDrag);
+    board.addEventListener('pointercancel', endDrag);
+    function win(){
+      ended = true;
+      if (ctx.save) ctx.save(null);
+      carEls[0].classList.add('out');
+      nxOverlay(root.querySelector('.nx'), 'Frei!', moves + (moves === 1 ? ' Zug' : ' Züge') + ' · Ziel ' + par);
+      setTimeout(() => { if (gone) return; gone = true; ctx.done({ value: moves, moves, par, won: moves <= par }); }, 1500);
+    }
+    return { leave(){
+      gone = true;
+      if (!ended && ctx.save) ctx.save({ cars: cars.map(k => Object.assign({}, k)), moves });
+      return null;
+    } };
+  }
+
+  /* Kronen: eine Krone pro Reihe, Spalte und Farbfläche, keine zwei berühren sich */
+  const QN_COL = ['#ffd6d6', '#d6ecff', '#d9f7d0', '#fff0b8', '#e7d6ff', '#ffe0bf', '#cdf5ec'];
+  function queensStart(ctx, root){
+    const n = 7;
+    const rnd = rng(hash(ctx.seed + ':queens'));
+    const pz = queensGen(rnd, n);
+    if (!pz){ root.innerHTML = '<div class="nx-hint">Dieses Rätsel konnte nicht erzeugt werden.</div>'; return { leave(){ return null; } }; }
+    const reg = pz.region;
+    const saved = ctx.load && ctx.load();
+    const st = saved && saved.st && saved.st.length === n * n ? saved.st.slice() : Array(n * n).fill(0); // 0 leer, 1 Kreuz, 2 Krone
+    const base = saved && saved.elapsed ? saved.elapsed : 0;
+    let t0 = null, gone = false, ended = false, timer = 0;
+    root.innerHTML = '<div class="nx"><div class="nx-top"><div class="nx-chip"><span>Zeit</span><b id="qn-t">' + fmtTime(base) + '</b></div>'
+      + '<div class="nx-chip"><span>Kronen</span><b id="qn-k">0 / ' + n + '</b></div></div>'
+      + '<div class="nx-hint">Eine Krone pro Reihe, Spalte und Farbfläche. Kronen berühren sich nicht. Tippen: Krone, Kreuz, leer.</div>'
+      + '<div class="qn-board" id="qn-b" style="--n:' + n + '"></div></div>';
+    const q = id => root.querySelector('#' + id);
+    const board = q('qn-b');
+    const cells = [];
+    for (let i = 0; i < n * n; i++){
+      const r = Math.floor(i / n), c = i % n;
+      const d = document.createElement('button');
+      d.className = 'qn-c';
+      d.style.setProperty('--rg', QN_COL[reg[i]]);
+      if (r > 0 && reg[i - n] !== reg[i]) d.classList.add('bt');
+      if (c > 0 && reg[i - 1] !== reg[i]) d.classList.add('bl');
+      d.dataset.i = i;
+      board.appendChild(d); cells.push(d);
+    }
+    const crowns = () => { const out = []; st.forEach((v, i) => { if (v === 2) out.push([Math.floor(i / n), i % n]); }); return out; };
+    function render(){
+      const cr = crowns(), bad = new Set();
+      for (let a = 0; a < cr.length; a++) for (let b = a + 1; b < cr.length; b++){
+        const [r1, c1] = cr[a], [r2, c2] = cr[b];
+        if (r1 === r2 || c1 === c2 || reg[r1 * n + c1] === reg[r2 * n + c2] || (Math.abs(r1 - r2) <= 1 && Math.abs(c1 - c2) <= 1)){ bad.add(r1 * n + c1); bad.add(r2 * n + c2); }
+      }
+      cells.forEach((el, i) => {
+        el.textContent = st[i] === 2 ? '👑' : st[i] === 1 ? '✕' : '';
+        el.classList.toggle('crown', st[i] === 2);
+        el.classList.toggle('cross', st[i] === 1);
+        el.classList.toggle('bad', bad.has(i));
+      });
+      q('qn-k').textContent = cr.length + ' / ' + n;
+    }
+    const elapsed = () => base + (t0 ? performance.now() - t0 : 0);
+    function tick(){ if (gone || ended) return; q('qn-t').textContent = fmtTime(elapsed()); timer = setTimeout(tick, 250); }
+    board.addEventListener('click', e => {
+      const el = e.target.closest('.qn-c');
+      if (!el || ended || gone) return;
+      if (!t0){ t0 = performance.now(); tick(); }
+      const i = +el.dataset.i;
+      st[i] = (st[i] + 2) % 3; // leer → Krone → Kreuz → leer
+      buzz(6);
+      render();
+      if (crowns().length === n && queensValid(crowns(), n, reg)){ win(); return; }
+      if (ctx.save) ctx.save({ st: st.slice(), elapsed: Math.round(elapsed()) });
+    });
+    function win(){
+      ended = true;
+      const sec = Math.round(elapsed() / 1000);
+      q('qn-t').textContent = fmtTime(sec * 1000);
+      if (ctx.save) ctx.save(null);
+      nxOverlay(root.querySelector('.nx'), 'Alle Kronen stehen!', fmtTime(sec * 1000));
+      setTimeout(() => { if (gone) return; gone = true; ctx.done({ value: sec, sec, won: true }); }, 1500);
+    }
+    render();
+    return { leave(){
+      gone = true; clearTimeout(timer);
+      if (!ended && ctx.save) ctx.save({ st: st.slice(), elapsed: Math.round(elapsed()) });
+      return null;
+    } };
+  }
+
+  /* Röhrenwerk: Rohre drehen, bis jedes Feld über Rohre mit der Quelle verbunden ist */
+  function pipeReach(masks, n, root){
+    const seen = new Uint8Array(n * n), st = [root];
+    seen[root] = 1;
+    while (st.length){
+      const a = st.pop();
+      for (const b of nxNbrs(a, n)){
+        if (seen[b]) continue;
+        if ((masks[a] & pipeDir(a, b, n)) && (masks[b] & pipeDir(b, a, n))){ seen[b] = 1; st.push(b); }
+      }
+    }
+    return seen;
+  }
+  function pipesStart(ctx, root){
+    const n = 6;
+    const rnd = rng(hash(ctx.seed + ':pipes'));
+    const pz = pipesGen(rnd, n);
+    const saved = ctx.load && ctx.load();
+    const cur = saved && saved.cur && saved.cur.length === n * n ? saved.cur.slice() : pz.cur.slice();
+    let taps = saved && saved.taps ? saved.taps : 0;
+    let gone = false, ended = false, busy = false;
+    root.innerHTML = '<div class="nx"><div class="nx-top"><div class="nx-chip"><span>Drehungen</span><b id="pp-t">' + taps + '</b></div>'
+      + '</div>'
+      + '<div class="nx-hint">Tippe ein Rohr, um es zu drehen. Alle Felder müssen an die Quelle (gold) angeschlossen sein.</div>'
+      + '<div class="pp-board" id="pp-b" style="--n:' + n + '"></div></div>';
+    const q = id => root.querySelector('#' + id);
+    const board = q('pp-b');
+    const tiles = [];
+    for (let i = 0; i < n * n; i++){
+      const d = document.createElement('button');
+      d.className = 'pp-t' + (i === pz.root ? ' src' : '');
+      d.dataset.i = i;
+      d.innerHTML = '<span class="pp-in"><i class="pp-a n"></i><i class="pp-a e"></i><i class="pp-a s"></i><i class="pp-a w"></i><i class="pp-hub"></i></span>';
+      board.appendChild(d); tiles.push(d);
+    }
+    function paint(){
+      const reach = pipeReach(cur, n, pz.root);
+      tiles.forEach((el, i) => {
+        const arms = el.querySelectorAll('.pp-a');
+        [1, 2, 4, 8].forEach((b, k) => arms[k].classList.toggle('on', !!(cur[i] & b)));
+        el.classList.toggle('lit', !!reach[i]);
+      });
+    }
+    function win(){
+      ended = true;
+      if (ctx.save) ctx.save(null);
+      nxOverlay(root.querySelector('.nx'), 'Verbunden!', taps + (taps === 1 ? ' Drehung' : ' Drehungen'));
+      setTimeout(() => { if (gone) return; gone = true; ctx.done({ value: taps, taps, won: true }); }, 1500);
+    }
+    board.addEventListener('click', e => {
+      const el = e.target.closest('.pp-t');
+      if (!el || ended || gone || busy) return;
+      const i = +el.dataset.i;
+      busy = true;
+      cur[i] = pipeRot(cur[i]); taps++;
+      q('pp-t').textContent = taps;
+      paint();
+      beep(300 + (taps % 5) * 30, 0.04);
+      // Das Rohr dreht sich im Uhrzeigersinn von der alten Lage in die neue
+      const anim = el.querySelector('.pp-in').animate([{ transform: 'rotate(-90deg)' }, { transform: 'rotate(0deg)' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      anim.onfinish = () => {
+        busy = false;
+        if (pipesConnected(cur, n, pz.root)){ win(); return; }
+        if (ctx.save) ctx.save({ cur: cur.slice(), taps });
+      };
+    });
+    paint();
+    return { leave(){
+      gone = true;
+      if (!ended && ctx.save) ctx.save({ cur: cur.slice(), taps });
+      return null;
+    } };
+  }
+
+  /* Farbsortierer: Röhren so umschichten, dass jede Röhre eine Farbe hat */
+  const SO_COL = ['#ff4d5e', '#ffd23f', '#3ddc97', '#4cc9f0', '#9b5de5', '#ff9f1c'];
+  function sortStart(ctx, root){
+    const COLS = 5, CAP = 4, TUBES = 7;
+    const rnd = rng(hash(ctx.seed + ':sort'));
+    const gen = sortGen(rnd, COLS, CAP, TUBES);
+    if (!gen){ root.innerHTML = '<div class="nx-hint">Dieses Rätsel konnte nicht erzeugt werden.</div>'; return { leave(){ return null; } }; }
+    const par = gen.par;
+    const saved = ctx.load && ctx.load();
+    let tubes = (saved && saved.tubes ? saved.tubes : gen.tubes).map(t => t.slice());
+    let moves = saved && saved.moves ? saved.moves : 0;
+    let sel = -1, gone = false, ended = false, fresh = null;
+    root.innerHTML = '<div class="nx"><div class="nx-top"><div class="nx-chip"><span>Züge</span><b id="so-m">' + moves + '</b></div>'
+      + '<div class="nx-chip"><span>Ziel</span><b>' + par + '</b></div></div>'
+      + '<div class="nx-hint">Tippe eine Röhre, dann eine andere: Die oberste Farbschicht wandert dorthin.</div>'
+      + '<div class="so-board" id="so-b"></div></div>';
+    const q = id => root.querySelector('#' + id);
+    const board = q('so-b');
+    function render(){
+      board.innerHTML = '';
+      tubes.forEach((t, i) => {
+        const tube = document.createElement('button');
+        tube.className = 'so-t' + (sel === i ? ' sel' : '');
+        tube.dataset.i = i;
+        t.forEach((v, k) => {
+          const b = document.createElement('i');
+          b.className = 'so-b';
+          b.style.background = SO_COL[v];
+          if (fresh && fresh.tube === i && k >= t.length - fresh.n) b.classList.add('new');
+          tube.appendChild(b);
+        });
+        board.appendChild(tube);
+      });
+      fresh = null;
+    }
+    function win(){
+      ended = true;
+      if (ctx.save) ctx.save(null);
+      nxOverlay(root.querySelector('.nx'), 'Sortiert!', moves + ' Züge · Ziel ' + par);
+      setTimeout(() => { if (gone) return; gone = true; ctx.done({ value: moves, moves, par, won: moves <= par }); }, 1400);
+    }
+    board.addEventListener('click', e => {
+      const el = e.target.closest('.so-t');
+      if (!el || ended || gone) return;
+      const j = +el.dataset.i;
+      if (sel < 0){
+        if (tubes[j].length){ sel = j; render(); beep(440, 0.05); }
+        return;
+      }
+      if (j === sel){ sel = -1; render(); return; }
+      const mv = sortMoves(tubes, CAP).find(m => m[0] === sel && m[1] === j);
+      if (!mv){
+        el.classList.add('no');
+        setTimeout(() => el.classList.remove('no'), 360);
+        buzz(30);
+        if (tubes[j].length){ sel = j; render(); }
+        return;
+      }
+      tubes = sortApply(tubes, sel, j, mv[2]);
+      fresh = { tube: j, n: mv[2] };
+      sel = -1; moves++;
+      q('so-m').textContent = moves; bump(q('so-m'));
+      beep(520, 0.07);
+      render();
+      if (sortSolved(tubes, CAP)){ win(); return; }
+      if (ctx.save) ctx.save({ tubes: tubes.map(t => t.slice()), moves });
+    });
+    render();
+    return { leave(){
+      gone = true;
+      if (!ended && ctx.save) ctx.save({ tubes: tubes.map(t => t.slice()), moves });
+      return null;
+    } };
+  }
+
+  /* Vierergruppen: vier Gruppen à vier Begriffe finden, drei Fehler sind erlaubt */
+  const CONN_LV = [['#f9d74c', '🟨'], ['#7bd389', '🟩'], ['#6fb1ff', '🟦'], ['#b58cff', '🟪']];
+  function connStart(ctx, root){
+    const rnd = rng(hash(ctx.seed + ':conn'));
+    const groups = CONN_PUZZLES[Math.floor(rnd() * CONN_PUZZLES.length)];
+    const words = [];
+    groups.forEach((g, gi) => g.w.forEach(w => words.push({ w, gi })));
+    const order = nxShuffle([...Array(words.length).keys()], rnd);
+    const saved = ctx.load && ctx.load();
+    let solved = saved && saved.solved ? saved.solved.slice() : [];
+    let mistakes = saved && saved.mistakes ? saved.mistakes : 0;
+    let picked = [], reveal = [], gone = false, ended = false;
+    root.innerHTML = '<div class="nx"><div class="nx-top"><div class="nx-chip"><span>Fehler</span><b id="cn-f"></b></div>'
+      + '<div class="nx-chip"><span>Gruppen</span><b id="cn-g"></b></div></div>'
+      + '<div class="nx-hint">Finde vier Gruppen à vier Begriffe. Wähle vier Felder und prüfe.</div>'
+      + '<div class="cn-grid" id="cn-b"></div>'
+      + '<div class="cn-foot"><span id="cn-msg" class="cn-msg"></span><button id="cn-ok" class="primary">Prüfen</button></div></div>';
+    const q = id => root.querySelector('#' + id);
+    const grid = q('cn-b');
+    const pad = () => { q('cn-f').textContent = '●'.repeat(mistakes) + '○'.repeat(Math.max(0, 4 - mistakes)); q('cn-g').textContent = solved.length + ' / 4'; q('cn-ok').disabled = picked.length !== 4 || ended; };
+    function render(){
+      grid.innerHTML = '';
+      solved.forEach(gi => {
+        const g = groups[gi], row = document.createElement('div');
+        row.className = 'cn-row';
+        row.style.background = CONN_LV[g.lv][0];
+        row.innerHTML = '<b>' + g.n + '</b><span>' + g.w.join(' · ') + '</span>';
+        grid.appendChild(row);
+      });
+      reveal.forEach(gi => {
+        const g = groups[gi], row = document.createElement('div');
+        row.className = 'cn-row rev';
+        row.style.background = CONN_LV[g.lv][0];
+        row.innerHTML = '<b>' + g.n + '</b><span>' + g.w.join(' · ') + '</span>';
+        grid.appendChild(row);
+      });
+      order.forEach(wi => {
+        const { w, gi } = words[wi];
+        if (solved.includes(gi) || reveal.includes(gi)) return;
+        const b = document.createElement('button');
+        b.className = 'cn-t' + (picked.includes(wi) ? ' sel' : '');
+        b.dataset.wi = wi;
+        b.textContent = w;
+        grid.appendChild(b);
+      });
+      pad();
+    }
+    const value = () => solved.length * 250 - mistakes * 100;
+    function finish(won){
+      ended = true;
+      if (ctx.save) ctx.save(null);
+      q('cn-msg').textContent = '';
+      pad();
+      const rows = solved.map(gi => CONN_LV[groups[gi].lv][1]).join('');
+      nxOverlay(root.querySelector('.nx'), won ? 'Alle Gruppen!' : 'Schade', won ? mistakes + (mistakes === 1 ? ' Fehler' : ' Fehler') : solved.length + ' von 4 Gruppen');
+      setTimeout(() => { if (gone) return; gone = true; ctx.done({ value: value(), solved: solved.length, mistakes, won, rows }); }, won ? 1400 : 2600);
+    }
+    grid.addEventListener('click', e => {
+      const b = e.target.closest('.cn-t');
+      if (!b || ended || gone) return;
+      const wi = +b.dataset.wi;
+      if (picked.includes(wi)) picked = picked.filter(x => x !== wi);
+      else if (picked.length < 4) picked.push(wi);
+      else return;
+      buzz(6);
+      render();
+    });
+    q('cn-ok').addEventListener('click', () => {
+      if (picked.length !== 4 || ended || gone) return;
+      const gis = picked.map(wi => words[wi].gi);
+      const msg = q('cn-msg');
+      if (gis.every(x => x === gis[0])){
+        const gi = gis[0];
+        solved.push(gi); picked = [];
+        msg.textContent = 'Richtig: ' + groups[gi].n;
+        beep(660, 0.1);
+        render();
+        bump(q('cn-g'));
+        if (solved.length === 4){ finish(true); return; }
+        if (ctx.save) ctx.save({ solved: solved.slice(), mistakes });
+        return;
+      }
+      mistakes++;
+      const top = Math.max(...[0, 1, 2, 3].map(gi => gis.filter(x => x === gi).length));
+      msg.textContent = top === 3 ? 'Drei davon stimmen!' : 'Daneben.';
+      buzz([40, 30, 40]);
+      const tiles = [...grid.querySelectorAll('.cn-t.sel')];
+      tiles.forEach(t => t.classList.add('shake'));
+      picked = [];
+      pad();
+      setTimeout(() => tiles.forEach(t => { t.classList.remove('shake', 'sel'); }), 420);
+      if (mistakes >= 4){
+        [0, 1, 2, 3].forEach(gi => { if (!solved.includes(gi)) reveal.push(gi); });
+        render();
+        finish(false);
+        return;
+      }
+      if (ctx.save) ctx.save({ solved: solved.slice(), mistakes });
+    });
+    render();
+    return { leave(){
+      gone = true;
+      if (!ended && ctx.save) ctx.save({ solved: solved.slice(), mistakes });
+      return null;
+    } };
+  }
+
+  /* Wabe: Wörter aus sieben Buchstaben, die Mitte muss vorkommen */
+  function wabeStart(ctx, root){
+    const rnd = rng(hash(ctx.seed + ':wabe'));
+    const pz = WABE_PUZZLES[Math.floor(rnd() * WABE_PUZZLES.length)];
+    const ALL = new Set(pz.w), total = pz.w.length;
+    const POS = [[50, 16], [80, 33], [80, 67], [50, 84], [20, 67], [20, 33]];
+    const saved = ctx.load && ctx.load();
+    let found = saved && saved.found ? saved.found.slice() : [];
+    let outer = pz.o.slice(), typed = '', gone = false, ended = false, msgT = 0;
+    const allowed = new Set([pz.c, ...pz.o]);
+    root.innerHTML = '<div class="nx"><div class="nx-top"><div class="nx-chip"><span>Wörter</span><b id="wb-f"></b></div>'
+      + '<div class="nx-chip"><span>Mitte</span><b>' + pz.c + '</b></div></div>'
+      + '<div class="nx-hint">Mindestens 4 Buchstaben, die Mitte muss vorkommen. Buchstaben dürfen sich wiederholen.</div>'
+      + '<div class="wb-word" id="wb-w"></div><div class="wb-msg" id="wb-m"></div>'
+      + '<div class="wb-hex" id="wb-h"></div>'
+      + '<div class="wb-act"><button id="wb-del" aria-label="Letzten Buchstaben löschen">⌫</button><button id="wb-shuf">⟳ Mischen</button><button id="wb-go" class="primary">Eingabe</button></div>'
+      + '<div class="wb-found" id="wb-l"></div>'
+      + '<div class="wb-end"><button id="wb-fin">Abschließen</button></div></div>';
+    const q = id => root.querySelector('#' + id);
+    const hex = q('wb-h');
+    function drawHex(){
+      hex.innerHTML = '';
+      const mk = (L, cls, x, y) => {
+        const b = document.createElement('button');
+        b.className = 'wb-l' + (cls ? ' ' + cls : '');
+        b.textContent = L;
+        b.style.left = x + '%'; b.style.top = y + '%';
+        hex.appendChild(b);
+      };
+      mk(pz.c, 'ctr', 50, 50);
+      outer.forEach((L, i) => mk(L, '', POS[i][0], POS[i][1]));
+    }
+    function drawWord(){
+      q('wb-w').innerHTML = typed.split('').map(ch => '<span' + (ch === pz.c ? ' class="c"' : '') + '>' + ch + '</span>').join('');
+    }
+    function drawFound(){
+      q('wb-f').textContent = found.length + ' / ' + total;
+      q('wb-l').innerHTML = found.slice().reverse().map(w => '<span>' + w + '</span>').join('');
+    }
+    function say(text, kind){
+      const m = q('wb-m');
+      m.textContent = text; m.className = 'wb-msg ' + (kind || '');
+      clearTimeout(msgT);
+      msgT = setTimeout(() => { m.textContent = ''; m.className = 'wb-msg'; }, 1800);
+    }
+    function add(L){ if (ended || gone || typed.length >= 14) return; typed += L; drawWord(); buzz(4); }
+    function del(){ typed = typed.slice(0, -1); drawWord(); }
+    function shake(){ const w = q('wb-w'); w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake'); }
+    function win(){
+      ended = true; cleanup();
+      if (ctx.save) ctx.save(null);
+      nxOverlay(root.querySelector('.nx'), 'Alle Wörter!', total + ' von ' + total);
+      setTimeout(() => { if (gone) return; gone = true; ctx.done({ value: found.length, found: found.length, total, won: true }); }, 1500);
+    }
+    function submit(){
+      if (ended || gone) return;
+      const w = typed;
+      if (w.length < 4){ shake(); say('Mindestens 4 Buchstaben', 'bad'); return; }
+      if (!w.includes(pz.c)){ shake(); say('Die Mitte fehlt', 'bad'); return; }
+      if (found.includes(w)){ shake(); say('Schon gefunden', 'bad'); return; }
+      if (!ALL.has(w)){ shake(); say('Nicht in der Liste', 'bad'); return; }
+      found.push(w); typed = ''; drawWord(); drawFound();
+      bump(q('wb-f'));
+      say(w.length >= 6 ? 'Stark!' : 'Richtig!', 'ok');
+      beep(600 + found.length * 20, 0.08);
+      if (found.length === total){ win(); return; }
+      if (ctx.save) ctx.save({ found: found.slice() });
+    }
+    const keyFn = e => {
+      if (e.key === 'Enter'){ e.preventDefault(); submit(); return; }
+      if (e.key === 'Backspace'){ e.preventDefault(); del(); return; }
+      if (/^[a-zA-Z]$/.test(e.key)){
+        const L = e.key.toUpperCase();
+        if (allowed.has(L)) add(L);
+      }
+    };
+    function cleanup(){ window.removeEventListener('keydown', keyFn); }
+    window.addEventListener('keydown', keyFn);
+    hex.addEventListener('click', e => { const b = e.target.closest('.wb-l'); if (b) add(b.textContent); });
+    q('wb-del').addEventListener('click', del);
+    q('wb-go').addEventListener('click', submit);
+    q('wb-shuf').addEventListener('click', () => { outer = nxShuffle(outer, Math.random); drawHex(); });
+    q('wb-fin').addEventListener('click', () => {
+      if (ended || gone) return;
+      ended = true; cleanup();
+      if (ctx.save) ctx.save(null);
+      setTimeout(() => { if (gone) return; gone = true; ctx.done({ value: found.length, found: found.length, total, won: found.length === total }); }, 60);
+    });
+    drawHex(); drawWord(); drawFound();
+    return { leave(){
+      gone = true; cleanup();
+      if (!ended && ctx.save) ctx.save({ found: found.slice() });
+      return null;
+    } };
+  }
+
   /* ---------- Spiele-Register ---------- */
   /* ---------- REKORDE (Blockblast, Bubble Shooter) ---------- */
-  const RECORD_GAMES = ['block', 'bubble'];
+  const RECORD_GAMES = ['block', 'bubble', 'fruit', 'tower', 'snake', 'simon'];
   function recordBest(ctx, res){
     if (!RECORD_GAMES.includes(ctx.gid) || (ctx.mode !== 'daily' && ctx.mode !== 'practice')) return false;
     store.records = store.records || {};
@@ -2792,7 +4723,7 @@ details ul{padding-left:18px;line-height:1.5}
   }
 
   // Akzentfarbe jeder Spielkachel (RGB), für Rahmen, Verlauf und Knopf
-  const TILE_RGB = { sonar: '76,201,240', vier: '255,77,94', blitz: '255,210,63', knacker: '255,159,28', puzzle: '61,220,151', sudoku: '155,114,255', nono: '255,120,190', wort: '100,230,200', zahl: '140,190,255', verb: '150,220,110', kette: '255,200,120', mine: '111,176,66', lights: '255,230,120', block: '76,160,255', bubble: '200,120,255' };
+  const TILE_RGB = { sonar: '76,201,240', vier: '255,77,94', blitz: '255,210,63', knacker: '255,159,28', puzzle: '61,220,151', sudoku: '155,114,255', nono: '255,120,190', wort: '100,230,200', zahl: '140,190,255', verb: '150,220,110', kette: '255,200,120', mine: '111,176,66', lights: '255,230,120', block: '76,160,255', bubble: '200,120,255', fruit: '255,140,110', tower: '110,160,255', golf: '235,180,80', snake: '70,230,150', reflex: '255,240,110', simon: '120,130,255', wire: '90,240,230', path: '180,255,90', flood: '255,70,170', rush: '255,90,40', queens: '120,230,255', pipes: '60,160,120', sort: '255,200,220', conn: '230,200,90', wabe: '255,190,40' };
   const GAMES = {
     sonar: { code: 'S', icon: '📡', name: 'SONAR', desc: '3 U-Boote im 15×15-Nebel finden', better: 'low',
       fmt: r => r.value + (r.value === 1 ? ' Ping' : ' Pings'),
@@ -2862,9 +4793,87 @@ details ul{padding-left:18px;line-height:1.5}
       fmt: r => 'Level ' + r.level + ' · ' + r.value + ' Punkte · ' + r.shots + ' Schüsse',
       points: r => clamp(r.value / 3),
       share: r => '🫧 Bubble Shooter: Level ' + r.level + ' · ' + r.value + ' Punkte',
-      start: bubbleStart }
+      start: bubbleStart },
+    fruit: { code: 'F', icon: '🍒', name: 'Fruchtfall', desc: 'Gleiche Früchte verschmelzen · das Gefäß darf nicht überlaufen', better: 'high',
+      fmt: r => r.value + ' Punkte · ' + r.drops + (r.drops === 1 ? ' Frucht' : ' Früchte'),
+      points: r => clamp(r.value / 3),
+      share: r => '🍒 Fruchtfall: ' + r.value + ' Punkte',
+      start: fruitStart },
+    tower: { code: 'T', icon: '🏗️', name: 'Turmbau', desc: 'Blöcke im richtigen Moment stapeln · Perfekt-Serien', better: 'high',
+      fmt: r => r.value + (r.value === 1 ? ' Etage' : ' Etagen') + (r.combo > 1 ? ' · Serie ' + r.combo : ''),
+      points: r => clamp(r.value * 40),
+      share: r => '🏗️ Turmbau: ' + r.value + (r.value === 1 ? ' Etage' : ' Etagen'),
+      start: towerStart },
+    golf: { code: 'G', icon: '⛳', name: 'Wüstengolf', desc: 'Fünf Löcher über Dünen · Par 15', better: 'low',
+      fmt: r => r.value + (r.value === 1 ? ' Schlag' : ' Schläge') + ' · Par 15',
+      points: r => clamp(1000 - Math.max(0, r.value - 15) * 60),
+      share: r => '⛳ Wüstengolf: ' + r.value + ' Schläge (Par 15)',
+      start: golfStart },
+    snake: { code: 'J', icon: '🐍', name: 'Schlange', desc: 'Frisst Futter, wird länger und schneller', better: 'high',
+      fmt: r => r.value + ' Futter · Länge ' + r.length,
+      points: r => clamp(r.value * 50),
+      share: r => '🐍 Schlange: ' + r.value + ' Futter, Länge ' + r.length,
+      start: snakeStart },
+    reflex: { code: 'E', icon: '⚡', name: 'Reaktion', desc: 'Tippe sofort, wenn es grün wird · fünf Runden', better: 'low',
+      fmt: r => r.value >= 999 ? 'Abgebrochen' : r.value + ' ms Median' + (r.fouls ? ' · ' + r.fouls + (r.fouls === 1 ? ' Fehlstart' : ' Fehlstarts') : ''),
+      points: r => clamp(1000 - Math.max(0, r.value - 150) * 3 - (r.fouls || 0) * 100),
+      share: r => '⚡ Reaktion: ' + r.value + ' ms Median',
+      start: reflexStart },
+    simon: { code: 'I', icon: '🎵', name: 'Merkfolge', desc: 'Merke dir die leuchtende Folge · sie wird jede Runde länger', better: 'high',
+      fmt: r => r.rounds + (r.rounds === 1 ? ' Runde' : ' Runden'),
+      points: r => clamp(r.value * 80),
+      share: r => '🎵 Merkfolge: ' + r.rounds + (r.rounds === 1 ? ' Runde' : ' Runden'),
+      start: simonStart },
+    wire: { code: 'D', icon: '🧶', name: 'Entwirrt', desc: 'Knoten ziehen, bis sich keine Linien mehr kreuzen', better: 'low',
+      fmt: r => r.value + (r.value === 1 ? ' Zug' : ' Züge'),
+      points: r => clamp(1000 - Math.max(0, r.value - 8) * 40),
+      share: r => '🧶 Entwirrt: ' + r.value + (r.value === 1 ? ' Zug' : ' Züge'),
+      start: wireStart },
+    path: { code: 'A', icon: '🧭', name: 'Pfadfinder', desc: 'Ein Strich über alle Felder · Zahlen in Reihenfolge', better: 'low',
+      fmt: r => fmtTime(r.sec * 1000),
+      points: r => clamp(1000 - Math.max(0, r.sec - 15) * 12),
+      share: r => '🧭 Pfadfinder: ' + fmtTime(r.sec * 1000),
+      start: pathStart },
+    flood: { code: 'H', icon: '🌊', name: 'Farbflut', desc: 'Fülle das Feld von oben links · wenige Züge sind Gold wert', better: 'low',
+      fmt: r => r.value + (r.value === 1 ? ' Zug' : ' Züge') + ' · Ziel ' + r.par,
+      points: r => clamp(1000 - Math.max(0, r.value - r.par) * 60),
+      share: r => '🌊 Farbflut: ' + r.value + ' Züge (Ziel ' + r.par + ')',
+      start: floodStart },
+    rush: { code: 'Q', icon: '🚗', name: 'Ausparken', desc: 'Schiebe die Autos, damit das rote raus kann', better: 'low',
+      fmt: r => r.value + (r.value === 1 ? ' Zug' : ' Züge') + ' · Ziel ' + r.par,
+      points: r => clamp(1000 - Math.max(0, r.value - r.par) * 40),
+      share: r => '🚗 Ausparken: ' + r.value + ' Züge (Ziel ' + r.par + ')',
+      start: rushStart },
+    queens: { code: 'C', icon: '👑', name: 'Kronen', desc: 'Eine Krone pro Reihe, Spalte und Farbfläche', better: 'low',
+      fmt: r => fmtTime(r.sec * 1000),
+      points: r => clamp(1000 - Math.max(0, r.sec - 60) * 3),
+      share: r => '👑 Kronen: ' + fmtTime(r.sec * 1000),
+      start: queensStart },
+    pipes: { code: '1', icon: '🔧', name: 'Röhrenwerk', desc: 'Drehe die Rohre, bis alles an der Quelle hängt · wenige Drehungen zählen', better: 'low',
+      fmt: r => r.value + (r.value === 1 ? ' Drehung' : ' Drehungen'),
+      points: r => clamp(1000 - Math.max(0, r.value - 30) * 12),
+      share: r => '🔧 Röhrenwerk: ' + r.value + (r.value === 1 ? ' Drehung' : ' Drehungen'),
+      start: pipesStart },
+    sort: { code: '2', icon: '🧪', name: 'Farbsortierer', desc: 'Am Ende füllt jede Röhre nur eine Farbe', better: 'low',
+      fmt: r => r.value + (r.value === 1 ? ' Zug' : ' Züge') + ' · Ziel ' + r.par,
+      points: r => clamp(1000 - Math.max(0, r.value - r.par) * 30),
+      share: r => '🧪 Farbsortierer: ' + r.value + ' Züge (Ziel ' + r.par + ')',
+      start: sortStart },
+    conn: { code: '3', icon: '🟨', name: 'Vierergruppen', desc: 'Vier Gruppen à vier Begriffe · vier Fehler erlaubt', better: 'high',
+      fmt: r => r.won ? 'Alle 4 Gruppen · ' + r.mistakes + (r.mistakes === 1 ? ' Fehler' : ' Fehler') : r.solved + ' von 4 Gruppen',
+      points: r => clamp(r.value),
+      share: r => '🟨 Vierergruppen: ' + r.solved + '/4 · ' + r.mistakes + ' Fehler\n' + r.rows,
+      start: connStart },
+    wabe: { code: '4', icon: '🍯', name: 'Wabe', desc: 'Bilde Wörter mit der Mitte · finde alle', better: 'high',
+      fmt: r => r.value + ' / ' + r.total + ' Wörter',
+      points: r => clamp(Math.round(r.value / r.total * 1000)),
+      share: r => '🍯 Wabe: ' + r.value + ' / ' + r.total,
+      start: wabeStart }
   };
-  const CODE_TO_GAME = { S: 'sonar', L: 'lights', B: 'blitz', V: 'vier', K: 'knacker', P: 'puzzle', U: 'sudoku', N: 'nono', W: 'wort', Z: 'zahl', O: 'verb', R: 'kette', M: 'mine', X: 'block', Y: 'bubble' };
+  const CODE_TO_GAME = { S: 'sonar', L: 'lights', B: 'blitz', V: 'vier', K: 'knacker', P: 'puzzle', U: 'sudoku', N: 'nono', W: 'wort', Z: 'zahl', O: 'verb', R: 'kette', M: 'mine', X: 'block', Y: 'bubble', F: 'fruit', T: 'tower', G: 'golf', J: 'snake', E: 'reflex', I: 'simon', D: 'wire', A: 'path', H: 'flood', Q: 'rush', C: 'queens', '1': 'pipes', '2': 'sort', '3': 'conn', '4': 'wabe' };
+  const CATS = [['alle', 'Alle'], ['denken', 'Denken'], ['geschick', 'Geschick'], ['reaktion', 'Reaktion'], ['wort', 'Wörter']];
+  const CAT_OF = { vier: 'denken', sonar: 'denken', knacker: 'denken', puzzle: 'denken', sudoku: 'denken', nono: 'denken', lights: 'denken', kette: 'denken', wire: 'denken', path: 'denken', flood: 'denken', rush: 'denken', queens: 'denken', pipes: 'denken', sort: 'denken', block: 'geschick', bubble: 'geschick', fruit: 'geschick', tower: 'geschick', golf: 'geschick', snake: 'geschick', mine: 'geschick', zahl: 'geschick', blitz: 'reaktion', reflex: 'reaktion', simon: 'reaktion', wort: 'wort', verb: 'wort', conn: 'wort', wabe: 'wort' };
+  let hubCat = 'alle';
 
   /* ---------- Hub ---------- */
   /* ---------- Animationen: Hilfsfunktionen ---------- */
@@ -2905,8 +4914,16 @@ details ul{padding-left:18px;line-height:1.5}
     $('today').textContent = dateLabel() + ' · ' + Object.keys(GAMES).length + ' Spiele, ein Tages-Score';
     $('max').textContent = MAXP().toLocaleString('de-DE');
     const today = dayEntries(dayKey());
+    const bar = $('cats'); bar.innerHTML = '';
+    for (const [id, label] of CATS){
+      const cb = document.createElement('button');
+      cb.dataset.cat = id; cb.textContent = label;
+      if (id === hubCat) cb.className = 'on';
+      bar.appendChild(cb);
+    }
     const list = $('games'); list.innerHTML = '';
     for (const gid of Object.keys(GAMES)){
+      if (hubCat !== 'alle' && CAT_OF[gid] !== hubCat) continue;
       const G = GAMES[gid], r = today[gid];
       const card = document.createElement('section');
       card.className = 'panel gcard';
@@ -3347,9 +5364,15 @@ details ul{padding-left:18px;line-height:1.5}
     else if (act === 'practice') openGame(gid, { mode: 'practice', seed: gid + '|p|' + Math.random() });
     else if (act === 'duel'){ const code6 = randCode(); openGame(gid, { mode: 'host', code6, seed: gid + '|d|' + code6 }); }
   });
+  $('cats').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    hubCat = b.dataset.cat;
+    renderHub();
+  });
   $('accept').addEventListener('click', () => {
     const raw = $('code').value.trim().toUpperCase();
-    const m = raw.match(/^([SLBVKPUNWZORM])-([A-Z0-9]{6})-(\d+)$/);
+    const m = raw.match(new RegExp('^([' + Object.keys(CODE_TO_GAME).join('') + '])-([A-Z0-9]{6})-(-?\\d+)$'));
     if (!m){ $('duel-msg').textContent = 'Das sieht nicht nach einem Code aus. Beispiel: V-K7P2QX-840'; return; }
     const gid = CODE_TO_GAME[m[1]];
     $('duel-msg').textContent = '';
