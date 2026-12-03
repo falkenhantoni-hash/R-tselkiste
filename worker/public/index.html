@@ -420,7 +420,7 @@ details ul{padding-left:18px;line-height:1.5}
 .qn-rules{width:min(100%,360px);margin:8px auto 0;padding:10px 12px;border-radius:14px;box-sizing:border-box;background:var(--panel);border:1px solid var(--line);font-size:.9rem;line-height:1.45;text-align:left}
 .qn-rules b{color:var(--accent)}
 .qn-rules .muted{font-size:.82rem;margin-top:4px}
-.qn-msg{width:min(100%,360px);min-height:1.5em;margin:8px auto 0;text-align:center;font-size:.92rem;font-weight:700;color:var(--muted);transition:color .2s}
+.qn-msg{width:min(100%,360px);min-height:2.9em;margin:8px auto 0;text-align:center;font-size:.92rem;font-weight:700;color:var(--muted);transition:color .2s}
 .qn-msg.ok{color:var(--accent)}
 .qn-msg.bad{color:#ff6b7a;animation:fbad .35s}
 .qn-frame{display:grid;grid-template-columns:24px minmax(0,1fr);grid-template-rows:24px auto;gap:4px;width:min(100%,360px);margin:6px auto 0;box-sizing:border-box}
@@ -429,8 +429,8 @@ details ul{padding-left:18px;line-height:1.5}
 .qn-lbs.left{grid-column:1;grid-row:2;grid-template-rows:repeat(var(--n),1fr)}
 .qn-lbs span{transition:color .2s}
 .qn-lbs span.bad{color:#ff6b7a}
-.qn-board{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(var(--n),1fr);aspect-ratio:1;border:3px solid #1b2330;border-radius:14px;overflow:hidden;box-sizing:border-box;box-shadow:0 14px 36px rgba(0,0,0,.35)}
-.qn-c{position:relative;border:0;border-radius:0;margin:0;padding:0;background:var(--rg);color:#1b2330;font-size:1.6rem;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color .2s,filter .2s;-webkit-tap-highlight-color:transparent}
+.qn-board{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:repeat(var(--n),minmax(0,1fr));aspect-ratio:1;border:3px solid #1b2330;border-radius:14px;overflow:hidden;box-sizing:border-box;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+.qn-c{position:relative;min-width:0;min-height:0;border:0;border-radius:0;margin:0;padding:0;overflow:hidden;line-height:1;background:var(--rg);color:#1b2330;font-size:1.6rem;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color .2s,filter .2s;-webkit-tap-highlight-color:transparent}
 .qn-c:active{filter:brightness(.92)}
 .qn-c.bt{box-shadow:inset 0 3px 0 #1b2330}
 .qn-c.bl{box-shadow:inset 3px 0 0 #1b2330}
