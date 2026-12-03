@@ -284,6 +284,8 @@ details ul{padding-left:18px;line-height:1.5}
 .bb-stat b{font-size:1.7rem;line-height:1.05;font-variant-numeric:tabular-nums}
 .bb-card .lvbar{height:6px}
 .bb-goal{text-align:center;font-size:.78rem;margin-top:-2px}
+.bu-bar{height:8px;margin:0 0 4px;border-radius:99px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.bu-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s ease}
 .bb-msg{grid-area:msg;min-height:0;border:0;background:transparent;padding:2px 4px;font-size:.95rem;font-weight:700}
 .bb-msg.win{background:var(--accent);color:var(--ink);border-radius:12px;padding:6px 10px}
 .bb-msg.c1{color:var(--c1)}
@@ -4825,6 +4827,7 @@ details ul{padding-left:18px;line-height:1.5}
   const BU_COL = ['#ff4d5e', '#ffd23f', '#3ddc97', '#4cc9f0', '#b388ff'];
   const buColors = L => Math.min(5, L + 2);          // Level 1: 3 Farben … ab Level 3: 5
   const buEvery = L => Math.max(4, 7 - L);           // neue Reihe alle N Schüsse, mit dem Level schneller
+  const buGoal = L => 200 + 100 * L;                 // Punkteziel pro Level; Erreichen bringt einen Bonus
   function buBoard(sd, L){
     const r = rng(hash(sd + ':lvl' + L));
     const n = Math.min(9, 4 + L), nc = buColors(L);
@@ -4833,7 +4836,7 @@ details ul{padding-left:18px;line-height:1.5}
     return rows;
   }
   function buInit(sd){
-    return { rows: buBoard(sd, 1), level: 1, score: 0, shots: 0, shotsLv: 0, popped: 0, rowN: 0, over: false };
+    return { rows: buBoard(sd, 1), level: 1, score: 0, shots: 0, shotsLv: 0, lvPts: 0, goalHit: false, popped: 0, rowN: 0, over: false };
   }
   function bubbleStart(ctx, root){
     const sd = ctx.seed;
@@ -4841,13 +4844,14 @@ details ul{padding-left:18px;line-height:1.5}
     const st = saved || buInit(sd);
     root.innerHTML = '<div class="bar"><span>Punkte <b id="bu-s">' + st.score + '</b></span><span>Level <b id="bu-lv">' + st.level + '</b></span></div>'
       + '<div class="muted bb-goal" id="bu-goal"></div>'
+      + '<div class="bu-bar"><i id="bu-fill"></i></div>'
       + '<div id="bu-r" class="readout">Ziehen zum Zielen, loslassen zum Schießen.</div>'
       + '<canvas id="bu-c" class="bu-c"></canvas>';
     const q = id => root.querySelector('#' + id);
     const cv = q('bu-c'), g = cv.getContext('2d');
-    const scoreEl = q('bu-s'), levelEl = q('bu-lv'), goalEl = q('bu-goal'), readout = q('bu-r');
+    const scoreEl = q('bu-s'), levelEl = q('bu-lv'), goalEl = q('bu-goal'), fillEl = q('bu-fill'), readout = q('bu-r');
     let W = 0, Hc = 0, D = 0, R = 0, H = 0, SX = 0, SY = 0, dpr = 1;
-    let aim = Math.PI / 2, aiming = false, flying = null, fx = [], gone = false, ending = false;
+    let aim = Math.PI / 2, aiming = false, flying = null, fx = [], gone = false, ending = false, buBonus = 0;
     let last = performance.now();
     function layout(){
       const w = Math.round(cv.clientWidth);
@@ -4893,7 +4897,7 @@ details ul{padding-left:18px;line-height:1.5}
     function levelUp(){
       st.score += 200 + 100 * st.level;   // Bonus für das geräumte Feld
       st.level++;
-      st.shotsLv = 0;
+      st.shotsLv = 0; st.lvPts = 0; st.goalHit = false;
       st.rows = buBoard(sd, st.level);
     }
     function pickColor(n){
@@ -4961,8 +4965,12 @@ details ul{padding-left:18px;line-height:1.5}
     function hud(pts, newRow, lvUp){
       scoreEl.textContent = st.score; levelEl.textContent = st.level; bump(scoreEl);
       const every = buEvery(st.level), left = every - (st.shotsLv % every);
-      goalEl.textContent = 'Ziel: Feld räumen · neue Reihe in ' + left + ' · Rekord ' + bestOf('bubble');
+      const goal = buGoal(st.level), have = Math.min(st.lvPts || 0, goal);
+      goalEl.textContent = 'Ziel: Feld räumen · ' + have + ' von ' + goal + ' Punkten' + (st.goalHit ? ' ✓' : '') + ' · neue Reihe in ' + left + ' · Rekord ' + bestOf('bubble');
+      fillEl.style.width = Math.round(have / goal * 100) + '%';
+      const bonus = buBonus; buBonus = 0;
       readout.textContent = lvUp ? 'Level ' + (st.level - 1) + ' geschafft! Neues Feld.'
+        : bonus ? 'Punkteziel erreicht! Bonus +' + bonus
         : newRow ? 'Neue Reihe von oben!'
         : pts ? 'Treffer! +' + pts
         : 'Ziehen zum Zielen, loslassen zum Schießen.';
@@ -4993,6 +5001,8 @@ details ul{padding-left:18px;line-height:1.5}
       if (tgt){
         pts = land(tgt[0], tgt[1], col);
         st.score += pts;
+        st.lvPts = (st.lvPts || 0) + pts;
+        if (pts && !st.goalHit && st.lvPts >= buGoal(st.level)){ st.goalHit = true; buBonus = 100 * st.level; st.score += buBonus; }
         if (pts){ const p = ctr(tgt[0], tgt[1]); popText(p.x, p.y, '+' + pts); }
       }
       afterShot(pts);
@@ -5167,7 +5177,7 @@ details ul{padding-left:18px;line-height:1.5}
       points: r => clamp(r.value),
       share: r => '🟦 Blockblast: Level ' + r.level + ' · ' + r.value + ' Punkte · ' + r.lines + ' Linien',
       start: blockStart },
-    bubble: { code: 'Y', icon: '🫧', name: 'Bubble Shooter', desc: 'Räume jedes Feld leer · jedes Level hat mehr Reihen und Farben', better: 'high',
+    bubble: { code: 'Y', icon: '🫧', name: 'Bubble Shooter', desc: 'Räume jedes Feld leer · jedes Level hat ein Punkteziel mit Bonus', better: 'high',
       fmt: r => 'Level ' + r.level + ' · ' + r.value + ' Punkte · ' + r.shots + ' Schüsse',
       points: r => clamp(r.value / 3),
       share: r => '🫧 Bubble Shooter: Level ' + r.level + ' · ' + r.value + ' Punkte',
