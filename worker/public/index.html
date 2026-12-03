@@ -392,14 +392,14 @@ details ul{padding-left:18px;line-height:1.5}
 
 /* Ausparken */
 .rs-wrap{position:relative;width:min(100%,340px);width:min(100%,calc(100dvh - 300px),420px);margin:10px auto 0;box-sizing:border-box}
-.rs-board{position:relative;overflow:hidden;width:100%;aspect-ratio:1;border-radius:16px;background-color:#0a1d2b;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:12.5% 12.5%;border:3px solid #1f4663;box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 14px 36px rgba(0,0,0,.35)}
-.rs-car{position:absolute;box-sizing:border-box;padding:5px;border-radius:12px;background-image:linear-gradient(rgba(255,255,255,.32),rgba(255,255,255,0) 55%);border:2px solid rgba(0,0,0,.25);box-shadow:0 6px 12px rgba(0,0,0,.4),inset 0 -3px 0 rgba(0,0,0,.18);transition:left .24s cubic-bezier(.2,.9,.3,1.15),top .24s cubic-bezier(.2,.9,.3,1.15);cursor:grab;touch-action:none}
-.rs-car.red{box-shadow:0 0 0 3px rgba(255,77,94,.35),0 6px 12px rgba(0,0,0,.4)}
-.rs-car.drag{transition:none;z-index:3;filter:brightness(1.12);box-shadow:0 14px 22px rgba(0,0,0,.5)}
+.rs-board{position:relative;overflow:hidden;width:100%;aspect-ratio:1;border-radius:16px;background-color:#62666d;border:none;box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 0 0 12px #d9dee5,0 0 0 14px #6f757e,0 14px 36px rgba(0,0,0,.35)}
+.rs-car{position:absolute;box-sizing:border-box;filter:drop-shadow(0 5px 4px rgba(0,0,0,.42));transition:left .24s cubic-bezier(.2,.9,.3,1.15),top .24s cubic-bezier(.2,.9,.3,1.15);cursor:grab;touch-action:none}
+.rs-car.drag{transition:none;z-index:3;filter:drop-shadow(0 12px 8px rgba(0,0,0,.5))}
 .rs-car.drag{transform:scale(1.05);transition:none}
 .rs-car.settle{animation:rsSettle .32s cubic-bezier(.2,.9,.3,1.2)}
 .rs-car.nope{animation:rsNope .34s}
-.rs-gate{position:absolute;z-index:1;pointer-events:none;background:repeating-linear-gradient(45deg,#ffd23f 0 6px,#e0a800 6px 12px);border-radius:3px;box-shadow:0 0 10px rgba(255,210,63,.55)}
+.rs-gate{position:absolute;z-index:2;pointer-events:none;background-color:#62666d;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.rs-gate svg{width:9px;height:9px;filter:drop-shadow(0 0 3px rgba(110,255,160,.9))}
 .rs-car.exit{opacity:0;z-index:2;pointer-events:none;transition:left .46s cubic-bezier(.5,0,.8,.4),top .46s cubic-bezier(.5,0,.8,.4),opacity .25s .24s}
 .rs-puff{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:radial-gradient(circle,#ffffff 0%,rgba(200,235,255,.6) 45%,rgba(200,235,255,0) 70%);pointer-events:none;z-index:4;animation:rsPuff .6s ease-out forwards}
 @keyframes rsSettle{0%{transform:scale(1.08,.92)}50%{transform:scale(.96,1.05)}100%{transform:none}}
@@ -3552,6 +3552,76 @@ details ul{padding-left:18px;line-height:1.5}
   }
 
   /* Ausparken: Autos nur entlang ihrer Richtung schieben, das rote Auto muss nach rechts raus */
+  // Asphalt-Textur (einmal erzeugt, nahtlos gekachelt) und gezeichnete Autos
+  let rsAsphaltURL = null;
+  function rsAsphalt(){
+    if (rsAsphaltURL) return rsAsphaltURL;
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 256;
+    const x = cv.getContext('2d'), rnd = rng(4242);
+    x.fillStyle = '#62666d'; x.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 700; i++){
+      const gx = rnd() * 256, gy = rnd() * 256, gr = 6 + rnd() * 26, dark = rnd() < 0.55;
+      for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]){
+        const g = x.createRadialGradient(gx + ox, gy + oy, 0, gx + ox, gy + oy, gr);
+        g.addColorStop(0, dark ? 'rgba(20,22,26,0.10)' : 'rgba(255,255,255,0.05)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = g; x.fillRect(gx + ox - gr, gy + oy - gr, gr * 2, gr * 2);
+      }
+    }
+    for (let i = 0; i < 9000; i++){
+      x.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,' + (0.05 + rnd() * 0.12).toFixed(3) + ')' : 'rgba(0,0,0,' + (0.08 + rnd() * 0.18).toFixed(3) + ')';
+      x.fillRect(Math.floor(rnd() * 256), Math.floor(rnd() * 256), 1, 1 + (rnd() < 0.2 ? 1 : 0));
+    }
+    rsAsphaltURL = cv.toDataURL('image/png');
+    return rsAsphaltURL;
+  }
+  const RS_PAINT = ['#e3262f', '#2456c8', '#f2f3f5', '#f5c40f', '#2fa055', '#7d42b8', '#ff7a1f', '#15a3a6', '#c4c8ce', '#2a2e36', '#ff6fa9'];
+  const RS_TRUCK = ['#2456c8', '#e3262f', '#f5c40f', '#2fa055', '#ff7a1f', '#2a2e36', '#7d42b8'];
+  function rsShade(hex, f){
+    const n = parseInt(hex.slice(1), 16), t = f < 0 ? 0 : 255, p = Math.abs(f);
+    const ch = v => Math.round(v + (t - v) * p);
+    return '#' + ((1 << 24) | (ch(n >> 16 & 255) << 16) | (ch(n >> 8 & 255) << 8) | ch(n & 255)).toString(16).slice(1);
+  }
+  const RS_WHEEL = (x, y, w) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="13" rx="4" fill="#121418"/>';
+  function rsDefs(id, col){
+    return '<defs><linearGradient id="gb' + id + '" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0" stop-color="' + rsShade(col, -0.45) + '"/><stop offset=".28" stop-color="' + rsShade(col, 0.16) + '"/>'
+      + '<stop offset=".52" stop-color="' + col + '"/><stop offset=".8" stop-color="' + rsShade(col, -0.08) + '"/><stop offset="1" stop-color="' + rsShade(col, -0.5) + '"/></linearGradient>'
+      + '<linearGradient id="gg' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b7893"/><stop offset=".45" stop-color="#1d2a38"/><stop offset="1" stop-color="#0c131c"/></linearGradient></defs>';
+  }
+  function rsSedan(L, col, id){
+    return rsDefs(id, col)
+      + RS_WHEEL(L * 0.18, 2, 30) + RS_WHEEL(L * 0.18, 85, 30) + RS_WHEEL(L * 0.66, 2, 30) + RS_WHEEL(L * 0.66, 85, 30)
+      + '<rect x="8" y="10" width="' + (L - 16) + '" height="80" rx="22" fill="url(#gb' + id + ')"/>'
+      + '<rect x="' + (L * 0.25) + '" y="18" width="' + (L * 0.13) + '" height="64" rx="9" fill="url(#gg' + id + ')"/>'
+      + '<rect x="' + (L * 0.38) + '" y="26" width="' + (L * 0.24) + '" height="48" rx="12" fill="' + rsShade(col, 0.1) + '"/>'
+      + '<rect x="' + (L * 0.42) + '" y="32" width="' + (L * 0.16) + '" height="10" rx="5" fill="#fff" opacity=".22"/>'
+      + '<rect x="' + (L * 0.62) + '" y="18" width="' + (L * 0.14) + '" height="64" rx="10" fill="url(#gg' + id + ')"/>'
+      + '<circle cx="' + (L - 15) + '" cy="24" r="6" fill="#fff7d6"/><circle cx="' + (L - 15) + '" cy="76" r="6" fill="#fff7d6"/>'
+      + '<rect x="9" y="16" width="7" height="13" rx="3" fill="#e11d2e"/><rect x="9" y="71" width="7" height="13" rx="3" fill="#e11d2e"/>';
+  }
+  function rsTruck(L, col, id){
+    const box = '#e6e9ee';
+    return rsDefs(id, col)
+      + RS_WHEEL(L * 0.12, 2, 34) + RS_WHEEL(L * 0.12, 85, 34) + RS_WHEEL(L * 0.34, 2, 34) + RS_WHEEL(L * 0.34, 85, 34)
+      + RS_WHEEL(L * 0.76, 2, 34) + RS_WHEEL(L * 0.76, 85, 34)
+      + '<rect x="8" y="8" width="' + (L * 0.64) + '" height="84" rx="8" fill="' + box + '"/>'
+      + '<rect x="12" y="12" width="' + (L * 0.64 - 8) + '" height="10" rx="4" fill="#fff" opacity=".45"/>'
+      + '<rect x="' + (L * 0.2) + '" y="10" width="2" height="80" fill="#000" opacity=".12"/><rect x="' + (L * 0.42) + '" y="10" width="2" height="80" fill="#000" opacity=".12"/>'
+      + '<rect x="' + (L * 0.655) + '" y="10" width="' + (L * 0.345 - 8) + '" height="80" rx="16" fill="url(#gb' + id + ')"/>'
+      + '<rect x="' + (L * 0.84) + '" y="18" width="' + (L * 0.1) + '" height="64" rx="9" fill="url(#gg' + id + ')"/>'
+      + '<rect x="9" y="16" width="6" height="12" rx="2" fill="#e11d2e"/><rect x="9" y="72" width="6" height="12" rx="2" fill="#e11d2e"/>'
+      + '<circle cx="' + (L - 14) + '" cy="24" r="6" fill="#fff7d6"/><circle cx="' + (L - 14) + '" cy="76" r="6" fill="#fff7d6"/>';
+  }
+  function rsCarSVG(k){
+    const L = k.len * 100;
+    // Lastwagen: Kabine in kräftiger Farbe, damit sie sich vom weißen Aufbau abhebt
+    const col = k.len === 3 ? RS_TRUCK[k.id % RS_TRUCK.length] : RS_PAINT[k.id % RS_PAINT.length];
+    const inner = k.len === 3 ? rsTruck(L, col, k.id) : rsSedan(L, col, k.id);
+    const vb = k.h ? '0 0 ' + L + ' 100' : '0 0 100 ' + L;
+    const tr = k.h ? '' : ' transform="translate(100 0) rotate(90)"';
+    return '<svg viewBox="' + vb + '" preserveAspectRatio="none" aria-hidden="true" style="display:block;width:100%;height:100%;overflow:visible"><g' + tr + '>' + inner + '</g></svg>';
+  }
   function rushStart(ctx, root){
     const rnd = rng(hash(ctx.seed + ':rush'));
     const gen = rushGen(rnd);
@@ -3570,7 +3640,9 @@ details ul{padding-left:18px;line-height:1.5}
       + '<div class="rs-wrap"><div class="rs-board" id="rs-b"></div></div></div>';
     const q = id => root.querySelector('#' + id);
     const board = q('rs-b');
-    const RS_COL = ['#4cc9f0', '#ff4d5e', '#3ddc97', '#9b5de5', '#ff9f1c', '#f5f5f5', '#7fd1ff', '#ffb3c6', '#b5e48c', '#e0c3fc', '#ffe066'];
+    board.style.backgroundImage = 'url(' + rsAsphalt() + ')';
+    board.style.backgroundSize = '256px 256px';
+    const wrap = board.parentElement;
     const els = new Map();
     const place = (el, k) => {
       el.style.left = (k.c * 100 / RS_N) + '%';
@@ -3578,27 +3650,29 @@ details ul{padding-left:18px;line-height:1.5}
       el.style.width = (k.h ? k.len * 100 / RS_N : 100 / RS_N) + '%';
       el.style.height = (k.h ? 100 / RS_N : k.len * 100 / RS_N) + '%';
     };
-    // Tore am Rand: nur hier kann ein Auto hinausfahren
+    // Tore am Rand: nur hier kann ein Auto hinausfahren. Die Lücke liegt im Rahmen, daher außerhalb des Bretts.
     gates.forEach(g => {
       const el = document.createElement('div');
       el.className = 'rs-gate ' + g.s;
       el.dataset.s = g.s; el.dataset.i = g.i;
-      const span = 100 / RS_N;
+      const span = 100 / RS_N, ring = 12;
       if (g.s === 'L' || g.s === 'R'){
-        el.style.top = (g.i * span) + '%'; el.style.height = span + '%';
-        if (g.s === 'L') el.style.left = '0px'; else el.style.right = '0px';
-        el.style.width = '9px';
+        el.style.top = (g.i * span) + '%'; el.style.height = span + '%'; el.style.width = ring + 'px';
+        if (g.s === 'L') el.style.left = -ring + 'px'; else el.style.right = -ring + 'px';
       } else {
-        el.style.left = (g.i * span) + '%'; el.style.width = span + '%';
-        if (g.s === 'T') el.style.top = '0px'; else el.style.bottom = '0px';
-        el.style.height = '9px';
+        el.style.left = (g.i * span) + '%'; el.style.width = span + '%'; el.style.height = ring + 'px';
+        if (g.s === 'T') el.style.top = -ring + 'px'; else el.style.bottom = -ring + 'px';
       }
-      board.appendChild(el);
+      const deg = { R: 0, B: 90, L: 180, T: -90 }[g.s];
+      el.style.backgroundImage = 'url(' + rsAsphalt() + ')';
+      el.style.backgroundSize = '256px 256px';
+      el.innerHTML = '<svg viewBox="0 0 10 10" style="transform:rotate(' + deg + 'deg)"><path d="M1.5 1 L9 5 L1.5 9 Z" fill="#6dff9c"/></svg>';
+      wrap.appendChild(el);
     });
     cars.forEach(k => {
       const el = document.createElement('div');
       el.className = 'rs-car' + (k.h ? ' h' : ' v');
-      el.style.backgroundColor = RS_COL[k.id % RS_COL.length];
+      el.innerHTML = rsCarSVG(k);
       el.dataset.id = k.id;
       board.appendChild(el); els.set(k.id, el);
       place(el, k);
