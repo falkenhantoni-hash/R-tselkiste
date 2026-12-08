@@ -329,6 +329,13 @@ details ul{padding-left:18px;line-height:1.5}
 .gcard .btns .primary{background:rgb(var(--rgb));color:var(--ink)}
 /* Neu-Knopf im Spielkopf */
 .reset-btn{padding:6px 10px;font-size:.85rem;white-space:nowrap}
+.endbar{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0 0 10px;padding:14px 12px;border-radius:16px;background:var(--panel);border:1px solid var(--line);text-align:center;animation:kfade .35s ease-out}
+.endbar h2{margin:2px 0 0;font-size:1.2rem}
+.endbar .big{font-size:1.9rem;margin-top:2px}
+.endbar.sad .big{color:#ff6b7a}
+.endbar .sq{margin:6px 0 2px}
+.eb-actions{margin-top:8px;gap:8px;flex-wrap:wrap;justify-content:center}
+#play.ended{pointer-events:none}
 .reset-btn[data-armed="1"]{border-color:var(--c1);color:var(--c1)}
 /* Minenfeld: verdeckt = Gras, geöffnet = Erde, gesprengte Mine = Krater */
 .mgrid{--grass:repeating-linear-gradient(112deg,rgba(255,255,255,.08) 0 2px,transparent 2px 7px),repeating-linear-gradient(68deg,rgba(0,50,0,.12) 0 1px,transparent 1px 6px),linear-gradient(160deg,#63b84d,#3b8530);--dirt:radial-gradient(circle at 22% 30%,rgba(0,0,0,.24) 0 1.2px,transparent 1.8px) 0 0/9px 9px,radial-gradient(circle at 70% 65%,rgba(255,255,255,.10) 0 1.2px,transparent 1.8px) 0 0/11px 11px,linear-gradient(150deg,#9a7049,#6b4a2b)}
@@ -584,20 +591,6 @@ details ul{padding-left:18px;line-height:1.5}
   <div id="play" style="display:flex;flex-direction:column;gap:10px"></div>
 </div>
 
-<div id="res" class="overlay">
-  <div class="card">
-    <div id="rs-head" class="muted"></div>
-    <h2 id="rs-title"></h2>
-    <div id="rs-big" class="big"></div>
-    <div id="rs-sub" class="muted"></div>
-    <div id="rs-code" class="codebox" hidden></div>
-    <div id="rs-lines" class="sq"></div>
-    <div class="row" style="justify-content:center">
-      <button id="rs-share" class="primary">Teilen</button>
-      <button id="rs-close">Zur Kiste</button>
-    </div>
-  </div>
-</div>
 
 <script>
 (() => {
@@ -1001,7 +994,7 @@ details ul{padding-left:18px;line-height:1.5}
   function vierStart(ctx, root){
     // Tages- und Übungsmodus: erst wählen, ob gegen die KI oder live gegen einen Freund gespielt wird.
     // Ein laufendes gespeichertes KI-Spiel wird direkt fortgesetzt. Duelle gehen direkt zur KI-Partie.
-    if ((ctx.mode !== 'daily' && ctx.mode !== 'practice') || ctx.load()) return vierKI(ctx, root);
+    if ((ctx.mode !== 'daily' && ctx.mode !== 'practice') || ctx.load() || ctx.quick) return vierKI(ctx, root);
     let inner = null;
     const showChoice = () => {
       if (inner && inner.leave){ try { inner.leave(); } catch (e) {} }
@@ -5355,6 +5348,7 @@ details ul{padding-left:18px;line-height:1.5}
   /* ---------- Spielfluss ---------- */
   function openGame(gid, ctx){
     if (current) leaveGame();
+    clearEnd();
     const G = GAMES[gid];
     ctx.gid = gid;
     ctx.save = s => {
@@ -5380,11 +5374,13 @@ details ul{padding-left:18px;line-height:1.5}
 
   function leaveGame(){
     if (!current) return;
-    const { ctx, inst } = current;
+    const { ctx, inst, ended } = current;
     current = null;
     let forfeit = null;
-    try { forfeit = inst.leave ? inst.leave() : null; } catch (e) {}
-    if (forfeit && ctx.mode === 'daily'){ recordDaily(ctx, forfeit); ctx.save(null); }
+    try { forfeit = inst && inst.leave ? inst.leave() : null; } catch (e) {}
+    // Ein beendetes Spiel hat sein Ergebnis schon gemeldet, hier nur aufräumen
+    if (!ended && forfeit && ctx.mode === 'daily'){ recordDaily(ctx, forfeit); ctx.save(null); }
+    clearEnd();
     $('play').innerHTML = '';
     $('game').hidden = true; $('game').classList.remove('wide'); $('hub').hidden = false;
     renderHub();
@@ -5405,7 +5401,7 @@ details ul{padding-left:18px;line-height:1.5}
     resetGame();
   }
   function resetGame(){
-    if (!current) return;
+    if (!current || current.ended) return;
     const { ctx: old, inst } = current;
     if (old.mode !== 'daily' && old.mode !== 'practice') return;
     current = null;
@@ -5424,18 +5420,29 @@ details ul{padding-left:18px;line-height:1.5}
   }
 
   function finish(ctx, res){
-    if (!current || current.ctx !== ctx) return;
-    current = null;
-    $('play').innerHTML = '';
-    $('game').hidden = true; $('hub').hidden = false;
+    if (!current || current.ctx !== ctx || current.ended) return;
+    // Das Spielfeld bleibt stehen, das Ergebnis erscheint darüber. So kann man direkt neu starten.
+    current.ended = true;
     let pts = null;
     if (ctx.mode === 'daily'){ pts = recordDaily(ctx, res); ctx.save(null); publishResult(ctx, res, Math.round(pts)); }
     res.newBest = recordBest(ctx, res);
     renderHub();
-    showResult(ctx, res, pts);
+    showEnd(ctx, res, pts);
   }
 
-  function showResult(ctx, res, pts){
+  function clearEnd(){
+    const bar = $('endbar');
+    if (bar) bar.remove();
+    $('play').classList.remove('ended');
+  }
+
+  // Schnell weiter: das alte Spiel verlassen und sofort eine neue Übung starten, ohne Kiste
+  function playAgain(gid){
+    leaveGame();
+    openGame(gid, { mode: 'practice', seed: gid + '|p|' + Math.random(), quick: true });
+  }
+
+  function showEnd(ctx, res, pts){
     const G = GAMES[ctx.gid];
     const head = { daily: 'Tagesrätsel ' + dateLabel(), practice: 'Übung', host: 'Duell erstellt', guest: 'Duell' }[ctx.mode];
     let title = G.icon + ' ' + G.name;
@@ -5455,15 +5462,42 @@ details ul{padding-left:18px;line-height:1.5}
     }
     const lines = G.share(res);
     shareTxt = (code ? 'Duell ' + code + '\n' : '') + G.name + ': ' + G.fmt(res) + '\n' + lines;
-    $('rs-head').textContent = head;
-    $('rs-title').textContent = title;
-    $('rs-big').textContent = G.fmt(res);
-    $('rs-sub').textContent = sub;
-    $('rs-code').textContent = code;
-    $('rs-code').hidden = !code;
-    $('rs-lines').textContent = lines;
-    $('res').classList.add('show');
-    document.querySelector('#res .card').classList.toggle('sad', sad);
+
+    // Siegesmeldungen der Spiele liegen über dem Brett und verdecken es. Das Ergebnis steht jetzt in der Leiste.
+    $('play').querySelectorAll('.nx-over').forEach(o => o.remove());
+    clearEnd();
+    const bar = document.createElement('div');
+    bar.id = 'endbar';
+    bar.className = 'endbar' + (sad ? ' sad' : '');
+    const put = (tag, cls, text) => { const el = document.createElement(tag); el.className = cls; el.textContent = text; bar.appendChild(el); };
+    put('div', 'muted', head);
+    put('h2', '', title);
+    put('div', 'big', G.fmt(res));
+    put('div', 'muted', sub);
+    if (code) put('div', 'codebox', code);
+    if (lines) put('div', 'sq', lines);
+    const row = document.createElement('div');
+    row.className = 'row eb-actions';
+    if (ctx.mode === 'daily' || ctx.mode === 'practice'){
+      const again = document.createElement('button');
+      again.className = 'primary';
+      again.textContent = '▶ Neues Spiel';
+      again.addEventListener('click', () => playAgain(ctx.gid));
+      row.appendChild(again);
+    }
+    const share = document.createElement('button');
+    share.textContent = 'Teilen';
+    share.addEventListener('click', e => shareOut(e.currentTarget, shareTxt));
+    const back = document.createElement('button');
+    back.textContent = 'Zur Kiste';
+    back.addEventListener('click', leaveGame);
+    row.append(share, back);
+    bar.appendChild(row);
+    $('play').before(bar);
+    $('play').classList.add('ended');
+    $('reset').hidden = true;
+    $('gmeta').textContent = 'Ergebnis';
+    window.scrollTo(0, 0);
     if (celebrate) setTimeout(() => confetti(), 250);
   }
 
@@ -5769,7 +5803,6 @@ details ul{padding-left:18px;line-height:1.5}
   });
   $('back').addEventListener('click', leaveGame);
   $('reset').addEventListener('click', resetTap);
-  $('rs-share').addEventListener('click', e => shareOut(e.currentTarget, shareTxt));
   // Meldungen (.readout) hüpfen bei jeder Textänderung – in allen Spielen
   const bumpObs = new MutationObserver(recs => {
     const hit = new Set();
@@ -5786,8 +5819,6 @@ details ul{padding-left:18px;line-height:1.5}
     hit.forEach(el => bump(el));
   });
   bumpObs.observe($('play'), { subtree: true, childList: true, characterData: true });
-  $('rs-close').addEventListener('click', () => $('res').classList.remove('show'));
-  $('res').addEventListener('click', e => { if (e.target === e.currentTarget) $('res').classList.remove('show'); });
   $('share-day').addEventListener('click', e => shareOut(e.currentTarget, shareDayText()));
   $('sound').addEventListener('click', () => { soundOn = !soundOn; store.sound = soundOn; save(); paintSound(); });
 
