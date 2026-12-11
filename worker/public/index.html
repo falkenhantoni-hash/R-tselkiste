@@ -4249,11 +4249,13 @@ details ul{padding-left:18px;line-height:1.5}
     function submit(){
       if (ended || gone) return;
       const w = typed;
+      // Jede Eingabe wird geleert, auch falsche. Sonst hängt das nächste Wort am alten Rest.
+      typed = ''; drawWord();
       if (w.length < 4){ shake(); say('Mindestens 4 Buchstaben', 'bad'); return; }
       if (!w.includes(pz.c)){ shake(); say('Die Mitte fehlt', 'bad'); return; }
       if (found.includes(w)){ shake(); say('Schon gefunden', 'bad'); return; }
-      if (!ALL.has(w)){ shake(); say('Nicht in der Liste', 'bad'); return; }
-      found.push(w); typed = ''; drawWord(); drawFound();
+      if (!ALL.has(w)){ shake(); say(w + ' ist nicht in der Liste', 'bad'); return; }
+      found.push(w); drawWord(); drawFound();
       bump(q('wb-f'));
       say(w.length >= 6 ? 'Stark!' : 'Richtig!', 'ok');
       beep(600 + found.length * 20, 0.08);
